@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Inter, Anton, Bodoni_Moda } from 'next/font/google'
 import './globals.css'
 import 'katex/dist/katex.min.css'
 import 'tippy.js/dist/tippy.css'
@@ -9,6 +9,8 @@ import { Toaster } from '@/components/Toaster'
 import { PointerFx } from '@/components/pf/PointerFx'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
+const anton = Anton({ weight: '400', subsets: ['latin'], variable: '--font-anton', display: 'swap' })
+const bodoni = Bodoni_Moda({ subsets: ['latin'], style: ['normal', 'italic'], weight: ['500', '700'], variable: '--font-bodoni', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'Content OS',
@@ -26,7 +28,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${anton.variable} ${bodoni.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

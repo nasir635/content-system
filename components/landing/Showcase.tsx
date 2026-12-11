@@ -91,7 +91,7 @@ function Checks() {
   )
 }
 
-export function Showcase({ selected, onSelect, onInteract }: { selected: number; onSelect: (i: number) => void; onInteract: () => void }) {
+export function Showcase({ selected, onSelect, onInteract, hideSelector = false }: { selected: number; onSelect: (i: number) => void; onInteract: () => void; hideSelector?: boolean }) {
   const [tab, setTab] = useState<Tab>('Strategy')
   const p = PROFILES[selected]
   const vars = useProfileVars(p)
@@ -99,7 +99,7 @@ export function Showcase({ selected, onSelect, onInteract }: { selected: number;
 
   return (
     <div>
-      <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2">
+      {!hideSelector && <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2">
         {PROFILES.map((q, i) => {
           const on = i === selected
           return (
@@ -112,15 +112,15 @@ export function Showcase({ selected, onSelect, onInteract }: { selected: number;
             </button>
           )
         })}
-      </div>
+      </div>}
 
       <div className="mt-5 flex gap-1.5">
-        {TABS.map(t => <button key={t} onClick={() => { onInteract(); setTab(t) }} className="px-3.5 py-1.5 text-[12px] font-bold rounded-full"
-          style={{ background: tab === t ? 'var(--text)' : 'transparent', color: tab === t ? 'var(--bg)' : 'var(--text-2)', border: '1px solid var(--border-strong)' }}>{t}</button>)}
+        {TABS.map(t => <button key={t} onClick={() => { onInteract(); setTab(t) }} className="px-4 py-2 text-[13px] font-semibold rounded-full"
+          style={{ background: tab === t ? '#0F3D3A' : 'rgba(255,255,255,.5)', color: tab === t ? '#F2E6D6' : '#0F3D3A', border: '1px solid rgba(255,255,255,.8)' }}>{t}</button>)}
       </div>
 
       {/* the "app" — scoped to the chosen profile's palette */}
-      <div className="mt-3 flex overflow-hidden" style={{ ...vars, background: 'var(--bg)', backgroundImage: 'var(--grain)', color: 'var(--text)', border: '1px solid var(--border-strong)', boxShadow: '8px 8px 0 var(--border-strong)', minHeight: 360, transition: 'background-color .4s' }}>
+      <div className="mt-3 flex overflow-hidden" style={{ ...vars, background: 'var(--bg)', backgroundImage: 'var(--grain)', color: 'var(--text)', border: '1px solid rgba(255,255,255,.8)', borderRadius: 32, boxShadow: '0 40px 80px -40px rgba(15,61,58,.55)', minHeight: 360, transition: 'background-color .4s' }}>
         <div className="hidden sm:flex flex-col w-[150px] shrink-0 p-3" style={{ background: 'var(--side-bg)', color: 'var(--side-fg)' }}>
           <p className="text-[13px] font-bold truncate" style={{ fontFamily: 'var(--font-display)' }}>{p.name}</p>
           <div className="flex h-1 mt-2 mb-3 rounded-full overflow-hidden"><span style={{ flex: 6, background: p.palette.dominant }} /><span style={{ flex: 1.5, background: p.palette.light }} /><span style={{ flex: .5, background: p.palette.accent1 }} /><span style={{ flex: .5, background: p.palette.accent2 }} /></div>
