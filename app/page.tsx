@@ -89,6 +89,7 @@ export default function Landing() {
               <Link href="/login?tab=signup" className="rbtn" aria-label="Sign up"><UserPlus /></Link>
             </div>
 
+            <div className="dev-main">
             <h1 className="dev-brand">content os</h1>
             <p className="dev-welcome">Welcome</p>
             <p className="dev-sub">A studio for every account you run. Plan, shoot, post and learn, one profile at a time.</p>
@@ -99,7 +100,9 @@ export default function Landing() {
               <Link href="/login" className="rbtn" aria-label="Log in with your code"><KeyRound /></Link>
             </div>
             <p className="dev-actions cap" style={{ marginTop: 10 }}>From ${PRICES.standard} / month · bank deposit · non-refundable</p>
+            </div>
 
+            <div className="dev-side">
             <div className="dev-list">
               <div className="dev-item"><h3>Plan</h3><p>Strategy dashboard, goals calendar and daily research for each profile.</p></div>
               <div className="dev-item"><h3>Shoot</h3><p>Shooting requirements, scripts with status and moodboards.</p></div>
@@ -111,6 +114,7 @@ export default function Landing() {
               <button type="button" className="tile" onClick={() => guest('/calendar')}><CalendarDays />Calendar</button>
               <button type="button" className="tile" onClick={() => guest('/research')}><Search />Research</button>
               <button type="button" className="tile" onClick={() => guest('/before-post')}><ListChecks />Checks</button>
+            </div>
             </div>
           </div>
           <div className="dev-sheen" />

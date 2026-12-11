@@ -36,7 +36,9 @@
 .pill.dark { background: var(--night); }
 .dev-actions { margin-top: 26px; display: flex; align-items: center; gap: 12px; }
 .dev-actions .cap { font-size: 12.5px; line-height: 1.35; color: rgba(255,255,255,.9); margin-left: 2px; }
-.dev-list { margin-top: auto; display: grid; gap: 16px; }
+.dev-main { display: block; }
+.dev-side { margin-top: auto; }
+.dev-list { margin-top: 0; display: grid; gap: 16px; }
 .dev-item h3 { font-size: 19px; color: #fff; font-weight: 500; }
 .dev-item p { margin-top: 3px; font-size: 13.5px; line-height: 1.45; color: rgba(255,255,255,.86); }
 .dev-tiles { margin-top: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
@@ -123,3 +125,28 @@
   .dev, .lp-tilt, .pill, .rbtn, .tile { transition: none !important; transform: none !important; }
   .lp.js .rv { opacity: 1; transform: none; transition: none; }
 }
+
+/* full-screen on desktop: same screen, edge to edge */
+@media (min-width: 641px) {
+  .dev-wrap { padding: 0; }
+  .dev { width: 100%; height: 100vh; min-height: 740px; border-radius: 0; border: 0; box-shadow: none; transform: none !important; }
+  .dev-in { padding: 24px max(32px, calc((100% - 1120px) / 2)) 36px;
+    background: linear-gradient(180deg, rgba(255,255,255,.08) 0, rgba(255,255,255,0) 34%, rgba(18,48,58,.5) 58%, rgba(18,48,58,.9) 100%); }
+  .dev-top { padding: 4px 0; }
+  .dev-main { margin-top: clamp(20px, 5vh, 64px); max-width: 760px; }
+  .dev-brand, .dev-welcome { font-size: clamp(60px, 8.4vw, 124px); }
+  .dev-welcome { margin-top: 0; }
+  .dev-sub { max-width: 520px; font-size: 19px; margin-top: 20px; }
+  .dev-actions { margin-top: 30px; }
+  .dev-actions .cap { font-size: 14px; }
+  .pill { min-height: 56px; padding: 0 40px; font-size: 17px; }
+  .dev-actions .rbtn { width: 56px; height: 56px; }
+  .dev-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .dev-item h3 { font-size: 22px; }
+  .dev-item p { font-size: 15px; }
+  .dev-tiles { margin-top: 28px; gap: 14px; }
+  .tile { aspect-ratio: auto; min-height: 104px; flex-direction: row; gap: 12px; font-size: 15px; border-radius: 22px; }
+  .tile svg { width: 24px; height: 24px; }
+  .fog-sun { left: 66%; top: 14%; width: 320px; height: 320px; }
+}
+@media (min-width: 641px) and (max-width: 900px) { .dev-list { grid-template-columns: 1fr; gap: 14px; } .dev-tiles { grid-template-columns: repeat(2, 1fr); } }
