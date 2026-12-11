@@ -1,5 +1,5 @@
 'use client'
-import { Bento, VCard } from '@/components/pf/bento'
+import { PosterCard, PosterGrid } from '@/components/pf/poster'
 import { useState, useMemo, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useStore } from '@/lib/store'
@@ -93,25 +93,17 @@ export default function ScriptsPage() {
             {scripts.length === 0 && <button className="cs-btn mt-1" onClick={createNew}>Write first script</button>}
           </div>
         ) : (
-          <Bento>
+          <PosterGrid>
             {filtered.map((sc, i) => {
               let preview = ''
               try { const doc = JSON.parse(sc.content); const t: string[] = []; const walk = (n: { type?: string; text?: string; content?: unknown[] }) => { if (n.type === 'text' && n.text) t.push(n.text); (n.content as typeof n[] | undefined)?.forEach(walk) }; doc.content?.forEach(walk); preview = t.join(' ').slice(0, 160) } catch { preview = (sc.content ?? '').slice(0, 160) }
               return (
-                <VCard key={sc.id} i={i} n={filtered.length} photo={sc.coverImage || FALLBACK[i % FALLBACK.length]} tag={STATUS_LABEL[sc.status]} onClick={() => router.push(`/scripts/${sc.id}`)}>
-                  <div className="flex items-start gap-2">
-                    <h3 className="flex-1">{sc.title || 'Untitled script'}</h3>
-                    <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={e => { e.stopPropagation(); remove(sc.id) }} aria-label={`Delete ${sc.title}`}>Delete</button>
-                  </div>
-                  {preview && <p className="text-[13px] mt-2" style={{ color: 'var(--text-2)', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>{preview}</p>}
-                  <div className="flex items-center justify-between mt-auto pt-3">
-                    <span className="chip capitalize">{sc.category}</span>
-                    <span className="text-[11.5px]" style={{ color: 'var(--faint)' }}>{new Date(sc.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
-                  </div>
-                </VCard>
+                <PosterCard key={sc.id} photo={sc.coverImage || FALLBACK[i % FALLBACK.length]} title={sc.title || 'Untitled script'} badge={STATUS_LABEL[sc.status]}
+                  desc={preview} tags={[sc.category, new Date(sc.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })].filter(Boolean)}
+                  action="Open" onAction={() => router.push(`/scripts/${sc.id}`)} onDelete={() => remove(sc.id)} />
               )
             })}
-          </Bento>
+          </PosterGrid>
         )}
       </div>
     </div>

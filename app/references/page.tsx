@@ -1,5 +1,5 @@
 'use client'
-import { Bento, VCard } from '@/components/pf/bento'
+import { CollectionView } from '@/components/pf/poster'
 import { useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useStore } from '@/lib/store'
@@ -26,6 +26,8 @@ export default function ReferencesPage() {
   const categories = useMemo(() =>
     Array.from(new Set(references.map(r => r.category).filter(Boolean))).sort()
   , [references])
+
+  const searched = useMemo(() => search ? references.filter(x => x.title.toLowerCase().includes(search.toLowerCase()) || x.note.toLowerCase().includes(search.toLowerCase())) : references, [references, search])
 
   const filtered = useMemo(() => {
     let r = references
@@ -179,21 +181,8 @@ export default function ReferencesPage() {
             )}
           </div>
         ) : (
-          <Bento>
-            {filtered.map((r, i) => (
-              <VCard key={r.id} i={i} n={filtered.length} photo={r.imageUrl || FALLBACK[i % FALLBACK.length]} tag={r.category || undefined} onClick={() => router.push(`/references/${r.id}`)}>
-                <div className="flex items-start gap-2">
-                  <h3 className="flex-1">{r.title || 'Untitled reference'}</h3>
-                  <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={e => { e.stopPropagation(); remove(r.id) }} aria-label={`Delete ${r.title}`}>Delete</button>
-                </div>
-                {r.note && <p className="text-[13px] mt-2" style={{ color: 'var(--text-2)', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>{r.note}</p>}
-                <div className="flex items-center justify-between mt-auto pt-3">
-                  <span className="text-[11.5px]" style={{ color: 'var(--faint)' }}>{new Date(r.updatedAt ?? r.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
-                  {r.tags?.length ? <span className="chip">{r.tags[0]}</span> : <span />}
-                </div>
-              </VCard>
-            ))}
-          </Bento>
+          <CollectionView items={searched.map(r => ({ id: r.id, title: r.title || 'Untitled reference', image: r.imageUrl, note: r.note, collection: r.category || 'Uncategorised', tags: r.tags?.slice(0, 2), onDetails: () => router.push(`/references/${r.id}`), onDelete: () => remove(r.id) }))}
+            active={filterCat} onSelect={setFilterCat} fallback={FALLBACK} />
         )}
       </div>
 

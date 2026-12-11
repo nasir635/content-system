@@ -1,7 +1,6 @@
 'use client'
-import { Bento, VCard } from '@/components/pf/bento'
+import { CollectionView } from '@/components/pf/poster'
 import { useEffect, useRef, useState } from 'react'
-import Masonry from 'react-masonry-css'
 import { v4 as uuid } from 'uuid'
 import { useStore } from '@/lib/store'
 import { getProfile } from '@/lib/profiles'
@@ -53,7 +52,18 @@ export default function MoodboardPage() {
   const [url, setUrl] = useState('')
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
-  const [embedFor, setEmbedFor] = useState<string | null>(null)
+  const [embedUrl, setEmbedUrl] = useState<string | null>(null)
+  const [q, setQ] = useState('')
+  const [moodActive, setMoodActive] = useState('')
+  const sourceLabel = (x?: string) => x === 'pinterest' ? 'Pinterest boards' : x === 'cosmos' ? 'Cosmos clusters' : x === 'upload' ? 'Uploads' : 'Links and images'
+  const moodCards = [
+    ...moodboards.map(b => ({ id: b.id, title: b.name, image: b.image, note: b.description, collection: sourceLabel(b.source),
+      tags: [<a key="o" href={b.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>Open ↗</a>, ...(b.source === 'pinterest' && (isPinterestBoard(b.url) || isPinterestPin(b.url)) ? [<button key="l" onClick={e => { e.stopPropagation(); setEmbedUrl(b.url) }}>Live preview</button>] : [])],
+      onDelete: () => patch(d => ({ moodboards: d.moodboards.filter(x => x.id !== b.id) })) })),
+    ...moodItems.map(it => ({ id: it.id, title: it.title || it.url, image: it.image, note: '', collection: sourceLabel(it.source),
+      tags: [<a key="o" href={it.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>Open ↗</a>],
+      onDelete: () => patch(d => ({ moodItems: d.moodItems.filter(x => x.id !== it.id) })) })),
+  ].filter(c => !q || c.title.toLowerCase().includes(q.toLowerCase()) || c.collection.toLowerCase().includes(q.toLowerCase()))
 
   async function addBoard() {
     if (!url.trim()) return
@@ -89,56 +99,27 @@ export default function MoodboardPage() {
         <button className="cs-btn" onClick={() => { setUrl(''); setName(''); setBoardOpen(true) }}>+ Link board</button>
       </PageTop>
       <div className="pf-body space-y-6">
-        <div className="pf-card flex items-center gap-4" style={{ padding: 14 }}>
-          <div className="flex h-9 rounded-md overflow-hidden flex-1 max-w-md">
+        <div className="pf-card flex flex-wrap items-center gap-4" style={{ padding: 14 }}>
+          <div className="flex h-9 rounded-md overflow-hidden flex-1 max-w-md" style={{ minWidth: 260 }}>
             {[p.palette.dominant, p.palette.light, p.palette.dark, p.palette.accent1, p.palette.accent2].map((c, i) => <div key={i} className="flex-1 flex items-end p-1 text-[12px] font-semibold" style={{ background: c, color: contrast(c, '#000000') >= contrast(c, '#FFFFFF') ? '#000000' : '#FFFFFF' }}>{c}</div>)}
           </div>
           <p className="text-xs" style={{ color: 'var(--muted)' }}>{p.palette.names.join(' · ')}</p>
         </div>
 
         <section>
-          <p className="pf-label mb-3">Boards</p>
-          {moodboards.length === 0 ? (
-            <div className="pf-card"><Empty title="No boards linked" hint="Paste a Pinterest board or a Cosmos cluster URL. Pinterest boards show a live embedded preview; Cosmos shows its cover image with a link out." /></div>
+          <div className="flex flex-wrap items-center gap-3 mb-5">
+            <input className="cs-input flex-1" style={{ minWidth: 200, maxWidth: 420 }} placeholder="Search boards and images…" aria-label="Search moodboard" value={q} onChange={e => setQ(e.target.value)} />
+            {moodActive && <button className="pf-pill" onClick={() => setMoodActive('')}>← All collections</button>}
+          </div>
+          {moodCards.length === 0 ? (
+            <div className="pf-card"><Empty title={moodboards.length + moodItems.length === 0 ? 'Nothing here yet' : 'No results'} hint="Link a Pinterest board or Cosmos cluster, or add images and links with the buttons above." /></div>
           ) : (
-            <Bento>
-              {moodboards.map((b, idx) => (
-                <VCard key={b.id} i={idx} n={moodboards.length} photo={b.image || FALLBACK[idx % FALLBACK.length]} tag={b.source}>
-                  <div className="flex items-start gap-2">
-                    <h3 className="flex-1">{b.name}</h3>
-                    <button style={{ color: 'var(--muted)' }} aria-label="Remove board" onClick={e => { e.stopPropagation(); patch(d => ({ moodboards: d.moodboards.filter(x => x.id !== b.id) })) }}>✕</button>
-                  </div>
-                  {embedFor === b.id && b.source === 'pinterest' && <div className="mt-2"><PinEmbed url={b.url} /></div>}
-                  <div className="flex items-center gap-2 mt-auto pt-3">
-                    {b.source === 'pinterest' && (isPinterestBoard(b.url) || isPinterestPin(b.url)) && <button className="pf-pill" onClick={e => { e.stopPropagation(); setEmbedFor(embedFor === b.id ? null : b.id) }}>{embedFor === b.id ? 'Hide live' : 'Live preview'}</button>}
-                    <a className="pf-pill" href={b.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>Open ↗</a>
-                  </div>
-                </VCard>
-              ))}
-            </Bento>
-          )}
-        </section>
-
-        <section>
-          <p className="pf-label mb-3">Collage</p>
-          {moodItems.length === 0 ? (
-            <div className="pf-card"><Empty title="Nothing in the collage yet" hint="Add image URLs, links with a cover image, or upload files." /></div>
-          ) : (
-            <Masonry breakpointCols={{ default: 4, 1100: 3, 700: 2 }} className="my-masonry-grid" columnClassName="my-masonry-grid-column">
-              {moodItems.map(it => (
-                <div key={it.id} className="rounded-lg overflow-hidden relative group" style={{ border: '1px solid var(--border)', background: 'var(--card)' }}>
-                  {it.image
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <a href={it.url} target="_blank" rel="noreferrer"><img src={it.image} alt={it.title ?? ''} style={{ width: '100%', display: 'block' }} /></a>
-                    : <a href={it.url} target="_blank" rel="noreferrer" className="block p-4 text-xs break-all" style={{ color: 'var(--pf-primary)' }}>{it.title || it.url}</a>}
-                  <button className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full text-xs opacity-0 group-hover:opacity-100" style={{ background: 'rgba(0,0,0,.6)', color: '#fff' }}
-                    onClick={() => patch(d => ({ moodItems: d.moodItems.filter(x => x.id !== it.id) }))}>✕</button>
-                </div>
-              ))}
-            </Masonry>
+            <CollectionView items={moodCards} active={moodActive} onSelect={setMoodActive} fallback={FALLBACK} />
           )}
         </section>
       </div>
+
+      <Modal open={!!embedUrl} onClose={() => setEmbedUrl(null)} title="Live Pinterest preview" width={900}>{embedUrl && <PinEmbed url={embedUrl} />}</Modal>
 
       <Modal open={boardOpen} onClose={() => setBoardOpen(false)} title="Link a Pinterest board or Cosmos cluster">
         <Field label="URL"><input autoFocus className="cs-input" placeholder="https://www.pinterest.com/you/board-name/  or  https://www.cosmos.so/…" value={url} onChange={e => setUrl(e.target.value)} /></Field>

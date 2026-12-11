@@ -1,5 +1,5 @@
 'use client'
-import { Bento, VCard } from '@/components/pf/bento'
+import { CollectionView } from '@/components/pf/poster'
 import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { useStore } from '@/lib/store'
@@ -28,6 +28,12 @@ export default function InspirationsPage() {
   const categories = useMemo(() =>
     Array.from(new Set(inspirations.map(i => i.category).filter(Boolean))).sort()
   , [inspirations])
+
+  const searched = useMemo(() => {
+    if (!search) return inspirations
+    const q = search.toLowerCase()
+    return inspirations.filter(i => i.howToUse.toLowerCase().includes(q) || i.url.toLowerCase().includes(q) || (i.title ?? '').toLowerCase().includes(q) || i.tags.some(t => t.toLowerCase().includes(q)))
+  }, [inspirations, search])
 
   const filtered = useMemo(() => {
     let list = inspirations
@@ -85,24 +91,9 @@ export default function InspirationsPage() {
             {inspirations.length === 0 && <button className="cs-btn mt-1" onClick={() => setAddOpen(true)}>Add first inspiration</button>}
           </div>
         ) : (
-          <Bento>
-            {filtered.map((it, idx) => {
-              const cover = it.coverImage || it.screenshots?.[0]?.imageUrl
-              return (
-                <VCard key={it.id} i={idx} n={filtered.length} photo={cover || FALLBACK[idx % FALLBACK.length]} tag={it.category || undefined} onClick={() => router.push(`/inspirations/${it.id}`)}>
-                  <div className="flex items-start gap-2">
-                    <h3 className="flex-1">{label(it)}</h3>
-                    <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={e => { e.stopPropagation(); deleteInspiration(it.id) }} aria-label="Delete inspiration">Delete</button>
-                  </div>
-                  {it.howToUse && <p className="text-[13px] mt-2" style={{ color: 'var(--text-2)', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>{it.howToUse}</p>}
-                  <div className="flex items-center justify-between mt-auto pt-3">
-                    <span className="text-[11.5px]" style={{ color: 'var(--faint)' }}>{new Date(it.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
-                    {it.screenshots?.length > 0 ? <span className="chip">{it.screenshots.length} shot{it.screenshots.length > 1 ? 's' : ''}</span> : <span />}
-                  </div>
-                </VCard>
-              )
-            })}
-          </Bento>
+          <CollectionView items={searched.map(it => ({ id: it.id, title: label(it), image: it.coverImage || it.screenshots?.[0]?.imageUrl, note: it.howToUse, collection: it.category || 'Uncategorised',
+            tags: it.screenshots?.length ? [`${it.screenshots.length} shot${it.screenshots.length > 1 ? 's' : ''}`] : [], onDetails: () => router.push(`/inspirations/${it.id}`), onDelete: () => deleteInspiration(it.id) }))}
+            active={filterCat} onSelect={setFilterCat} fallback={FALLBACK} />
         )}
       </div>
 
