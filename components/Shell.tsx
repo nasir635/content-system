@@ -24,6 +24,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const { loaded: sessionReady, role, active } = useSession()
   const bare = isBare(pathname)
   const [nav, setNav] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
+  useEffect(() => { try { setCollapsed(localStorage.getItem('cos-side-collapsed') === '1') } catch {} }, [])
+  useEffect(() => {
+    document.documentElement.dataset.side = collapsed && !bare ? 'collapsed' : 'open'
+    try { localStorage.setItem('cos-side-collapsed', collapsed ? '1' : '0') } catch {}
+  }, [collapsed, bare])
   const profileName = getProfile(profileId)?.name ?? 'Content OS'
 
   useEffect(() => { setNav(false) }, [pathname])
@@ -55,6 +61,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </header>
           {nav && <div className="app-backdrop" onClick={() => setNav(false)} aria-hidden />}
           <Sidebar open={nav} onClose={() => setNav(false)} />
+          <button className="side-toggle" onClick={() => setCollapsed(v => !v)} aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'} aria-expanded={!collapsed}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+          </button>
           <main className="app-main" style={{ background: 'var(--bg)', ['--img' as string]: `url(${routeImg(pathname)})` }}>
             {role === 'guest' && (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 sm:px-6 py-2 text-[13px]" style={{ background: 'var(--pf-dark, #222)', color: 'var(--side-fg, #fff)' }}>

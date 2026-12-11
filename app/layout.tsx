@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 // iOS: draw under the notch/home bar (safe areas handled in CSS), allow pinch zoom for accessibility.
 export const viewport: Viewport = {
-  width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#8FA9B3',
+  width: 'device-width', initialScale: 1, viewportFit: 'cover', interactiveWidget: 'resizes-content', themeColor: '#8FA9B3',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1038,3 +1038,32 @@ html[data-route="/strategy"] .grid > .pf-card:first-child .pf-label { color: rgb
   .app-main .sticky.top-0.z-30 .cs-btn { white-space: nowrap; }
 }
 @media (max-width: 900px) { .app-main .sticky.top-0.z-30 > div > div { flex-wrap: wrap; } .app-main .sticky.top-0.z-30 > div > div > .cs-btn { width: 100%; justify-content: center; } .ccg { padding-top: 26px; } }
+
+/* ═════════ iPhone / touch: no auto-zoom, no fixed backgrounds, nothing wider than the screen ═════════ */
+html, body { max-width: 100%; overflow-x: clip; }
+@media (max-width: 1023px), (hover: none) {
+  body { zoom: 1 !important; background-attachment: scroll !important; min-height: -webkit-fill-available; }
+  html { min-height: -webkit-fill-available; }
+  input, select, textarea, .cs-input, [contenteditable="true"] { font-size: 16px !important; }
+  img, video, canvas, svg, iframe { max-width: 100%; }
+  .ProseMirror { overflow-wrap: anywhere; }
+  .ProseMirror pre, .ProseMirror table { max-width: 100%; overflow-x: auto; display: block; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .pc { min-height: 360px; } .app-mobilebar { min-height: 44px; }
+}
+
+/* ═════════ Collapsible sidebar (desktop) ═════════ */
+.app-main { transition: margin-left .3s cubic-bezier(.2,.8,.2,1); }
+.app-side { transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.side-toggle { display: none; }
+@media (min-width: 1024px) {
+  html[data-side="collapsed"] { --side-w: 0px; }
+  html[data-side="collapsed"] .app-side { transform: translateX(-102%); box-shadow: none; visibility: hidden; transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; }
+  .side-toggle { display: flex; align-items: center; justify-content: center; position: fixed; z-index: 70; top: 18px; left: calc(var(--side-w) - 18px); width: 36px; height: 36px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,.88); color: #1c2a30; box-shadow: 0 6px 18px rgba(10,30,40,.25); backdrop-filter: blur(10px); transition: left .3s cubic-bezier(.2,.8,.2,1), transform .2s; }
+  .side-toggle:hover { transform: scale(1.08); }
+  html[data-side="collapsed"] .side-toggle { left: 14px; }
+  html[data-side="collapsed"] .side-toggle svg { transform: rotate(180deg); }
+}
+@media (prefers-reduced-motion: reduce) { .app-main, .app-side, .side-toggle { transition: none; } }
