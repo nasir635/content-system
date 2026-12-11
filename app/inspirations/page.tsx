@@ -1,7 +1,7 @@
 'use client'
+import { Bento, VCard } from '@/components/pf/bento'
 import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import Masonry from 'react-masonry-css'
 import { useStore } from '@/lib/store'
 import { AddInspirationModal } from '@/components/AddInspirationModal'
 import { Tabs } from '@/components/Tabs'
@@ -9,7 +9,7 @@ import { CardSkeletonGrid } from '@/components/Skeleton'
 import { toast } from '@/lib/toast'
 import type { Inspiration } from '@/lib/types'
 
-const BREAKPOINT_COLS = { default: 3, 1024: 2, 640: 1 }
+const FALLBACK = ['inspirations', 'p1', 'p9', 'moodboard', 'p6', 'p3']
 
 function label(i: Inspiration): string {
   if (i.title) return i.title
@@ -17,65 +17,6 @@ function label(i: Inspiration): string {
   try { return new URL(i.url).hostname.replace('www.', '') } catch { return i.url }
 }
 
-function InspirationCard({ item, onClick, onDelete }: {
-  item: Inspiration; onClick: () => void; onDelete: (id: string) => void
-}) {
-  const cover = item.coverImage || item.screenshots?.[0]?.imageUrl
-  const date = new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-  return (
-    <div className="glossy-card cursor-pointer group" onClick={onClick}>
-      <div className="relative" style={{ minHeight: 180 }}>
-        {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" className="w-full object-cover" style={{ display: 'block', minHeight: 180, maxHeight: 280 }} draggable={false} />
-        ) : (
-          <div className="w-full flex items-center justify-center" style={{ background: 'linear-gradient(160deg, var(--text-2) 0%, var(--border-strong) 100%)', minHeight: 180 }}>
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="1.4" strokeLinecap="round">
-              <path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 015 11.95V17a1 1 0 01-1 1H8a1 1 0 01-1-1v-3.05A7 7 0 0112 2z"/>
-            </svg>
-          </div>
-        )}
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(20,30,42,0.7) 0%, rgba(20,30,42,0.06) 55%, transparent 100%)' }} />
-        <div className="absolute bottom-0 left-0 right-0 px-4 pb-3">
-          <h3 className="font-bold text-white leading-tight" style={{ fontSize: 14, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>
-            {label(item)}
-          </h3>
-        </div>
-        {item.screenshots?.length > 0 && (
-          <span className="absolute top-3 right-3 text-[10px] font-bold px-2 py-1 rounded-full" style={{ background: 'rgba(255,255,255,0.85)', color: 'var(--text)' }}>
-            {item.screenshots.length} shot{item.screenshots.length > 1 ? 's' : ''}
-          </span>
-        )}
-        <button
-          className="absolute top-3 left-3 w-7 h-7 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
-          style={{ background: 'rgba(20,20,20,0.6)', backdropFilter: 'blur(6px)' }}
-          onClick={e => { e.stopPropagation(); onDelete(item.id) }}
-        >
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
-            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/>
-          </svg>
-        </button>
-      </div>
-      <div className="px-4 pt-3 pb-4 bg-white">
-        {item.howToUse && (
-          <p className="mb-3 leading-relaxed" style={{ fontSize: 12, color: 'var(--text-2)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>
-            {item.howToUse}
-          </p>
-        )}
-        <div className="flex items-center justify-between mb-3">
-          <span className="chip capitalize">{item.category}</span>
-          <span style={{ fontSize: 11, color: 'var(--faint)' }}>{date}</span>
-        </div>
-        <button className="glossy-btn w-full" onClick={e => { e.stopPropagation(); onClick() }}>
-          Open
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: 6 }}>
-            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  )
-}
 
 export default function InspirationsPage() {
   const { inspirations, addInspiration, addReference, deleteInspiration, loaded } = useStore()
@@ -131,7 +72,7 @@ export default function InspirationsPage() {
         )}
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 py-6">
+      <div className="max-w-6xl mx-auto px-6 py-6">
         {!loaded ? (
           <CardSkeletonGrid />
         ) : filtered.length === 0 ? (
@@ -144,11 +85,24 @@ export default function InspirationsPage() {
             {inspirations.length === 0 && <button className="cs-btn mt-1" onClick={() => setAddOpen(true)}>Add first inspiration</button>}
           </div>
         ) : (
-          <Masonry breakpointCols={BREAKPOINT_COLS} className="my-masonry-grid" columnClassName="my-masonry-grid-column">
-            {filtered.map(i => (
-              <InspirationCard key={i.id} item={i} onClick={() => router.push(`/inspirations/${i.id}`)} onDelete={deleteInspiration} />
-            ))}
-          </Masonry>
+          <Bento>
+            {filtered.map((it, idx) => {
+              const cover = it.coverImage || it.screenshots?.[0]?.imageUrl
+              return (
+                <VCard key={it.id} i={idx} n={filtered.length} photo={cover || FALLBACK[idx % FALLBACK.length]} tag={it.category || undefined} onClick={() => router.push(`/inspirations/${it.id}`)}>
+                  <div className="flex items-start gap-2">
+                    <h3 className="flex-1">{label(it)}</h3>
+                    <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={e => { e.stopPropagation(); deleteInspiration(it.id) }} aria-label="Delete inspiration">Delete</button>
+                  </div>
+                  {it.howToUse && <p className="text-[13px] mt-2" style={{ color: 'var(--text-2)', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>{it.howToUse}</p>}
+                  <div className="flex items-center justify-between mt-auto pt-3">
+                    <span className="text-[11.5px]" style={{ color: 'var(--faint)' }}>{new Date(it.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                    {it.screenshots?.length > 0 ? <span className="chip">{it.screenshots.length} shot{it.screenshots.length > 1 ? 's' : ''}</span> : <span />}
+                  </div>
+                </VCard>
+              )
+            })}
+          </Bento>
         )}
       </div>
 

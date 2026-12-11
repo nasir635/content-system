@@ -1,4 +1,5 @@
 'use client'
+import { Bento, VCard } from '@/components/pf/bento'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -7,6 +8,8 @@ import { toast } from '@/lib/toast'
 import { CATEGORY_COLORS } from '@/lib/types'
 import type { Category } from '@/lib/types'
 import { v4 as uuid } from 'uuid'
+
+const FALLBACK = ['categories', 'p2', 'p4', 'p7', 'p9', 'p1', 'moodboard']
 
 function CategoryModal({ initial, onSave, onClose }: {
   initial?: Category; onSave: (c: Omit<Category, 'id' | 'createdAt'>) => void; onClose: () => void
@@ -83,63 +86,6 @@ function CategoryModal({ initial, onSave, onClose }: {
   )
 }
 
-function CategoryCard({ cat, count, onEdit, onDelete, onClick }: {
-  cat: Category; count: number; onEdit: () => void; onDelete: () => void; onClick: () => void
-}) {
-  return (
-    <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-      className="group rounded-[14px] overflow-hidden cursor-pointer"
-      style={{ background: 'var(--card)', border: '1px solid var(--border)', boxShadow: '0 1px 3px rgba(47,65,86,0.05)', transition: 'box-shadow .2s, transform .2s' }}
-      onClick={onClick}
-      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.boxShadow = 'var(--shadow-2)'; (e.currentTarget as HTMLElement).style.transform = 'none' }}
-      onMouseLeave={e => { (e.currentTarget as HTMLElement).style.boxShadow = '0 1px 3px rgba(47,65,86,0.05)'; (e.currentTarget as HTMLElement).style.transform = 'translateY(0)' }}
-    >
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="rounded-full flex-shrink-0" style={{ width: 10, height: 10, background: cat.color }} />
-            <div className="min-w-0">
-              <p className="font-bold truncate" style={{ color: 'var(--text)', fontSize: 15 }}>{cat.name}</p>
-              {cat.description && <p className="text-xs truncate" style={{ color: 'var(--muted)' }}>{cat.description}</p>}
-            </div>
-          </div>
-          <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
-            <button onClick={e => { e.stopPropagation(); onEdit() }} className="p-1.5 rounded-lg transition-colors" style={{ color: 'var(--muted)' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--bg-soft2)' }} onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent' }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            </button>
-            <button onClick={e => { e.stopPropagation(); onDelete() }} className="p-1.5 rounded-lg transition-colors" style={{ color: 'var(--muted)' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#FCEEEE'; (e.currentTarget as HTMLElement).style.color = '#B04A4A' }} onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.color = 'var(--muted)' }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 mb-4">
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium px-2.5 py-1 rounded-full" style={{ background: `${cat.color}18`, color: 'var(--text)' }}>
-            <i aria-hidden className="w-2 h-2 rounded-full" style={{ background: cat.color }} />
-            {count} {count === 1 ? 'script' : 'scripts'}
-          </span>
-        </div>
-
-        <div className="space-y-3">
-          <div>
-            <p className="text-[13px] font-medium mb-1" style={{ color: 'var(--text-2)' }}>Rules</p>
-            <p className="text-[14px] leading-relaxed" style={{ color: cat.rules ? 'var(--text-2)' : 'var(--muted)', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>
-              {cat.rules || 'No rules set yet'}
-            </p>
-          </div>
-          <div>
-            <p className="text-[13px] font-medium mb-1" style={{ color: 'var(--text-2)' }}>Shot Types</p>
-            <p className="text-[14px] leading-relaxed" style={{ color: cat.shotTypes ? 'var(--text-2)' : 'var(--muted)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>
-              {cat.shotTypes || 'No shot types set yet'}
-            </p>
-          </div>
-        </div>
-      </div>
-    </motion.div>
-  )
-}
 
 export default function CategoriesPage() {
   const { categories, scripts, addCategory, updateCategory, deleteCategory } = useStore()
@@ -178,21 +124,28 @@ export default function CategoriesPage() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 py-6">
+      <div className="max-w-6xl mx-auto px-6 py-6">
         {categories.length === 0 ? (
           <div className="flex flex-col items-center py-32 gap-3 text-center">
             <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>No categories yet</p>
             <button className="cs-btn mt-1" onClick={openNew}>Create first category</button>
           </div>
         ) : (
-          <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {categories.map(c => (
-              <CategoryCard key={c.id} cat={c} count={countFor(c.name)}
-                onEdit={() => openEdit(c)}
-                onDelete={() => { if (confirm(`Delete "${c.name}"? Scripts keep their tag; planner entries for it are removed.`)) { deleteCategory(c.id); toast('Category deleted') } }}
-                onClick={() => router.push(`/scripts?category=${encodeURIComponent(c.name)}`)} />
+          <Bento>
+            {categories.map((c, idx) => (
+              <VCard key={c.id} i={idx} n={categories.length} photo={FALLBACK[idx % FALLBACK.length]} tag={`${countFor(c.name)} ${countFor(c.name) === 1 ? 'script' : 'scripts'}`}
+                onClick={() => router.push(`/scripts?category=${encodeURIComponent(c.name)}`)}>
+                <div className="flex items-start gap-2">
+                  <h3 className="flex-1"><span className="inline-block rounded-full mr-2 align-middle" style={{ width: 10, height: 10, background: c.color }} />{c.name}</h3>
+                  <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={e => { e.stopPropagation(); openEdit(c) }}>Edit</button>
+                  <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={e => { e.stopPropagation(); if (confirm(`Delete "${c.name}"? Scripts keep their tag; planner entries for it are removed.`)) { deleteCategory(c.id); toast('Category deleted') } }}>Delete</button>
+                </div>
+                {c.description && <p className="text-[12.5px] mt-1" style={{ color: 'var(--muted)' }}>{c.description}</p>}
+                <p className="text-[13px] mt-2" style={{ color: 'var(--text-2)', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}><b>Rules · </b>{c.rules || 'No rules set yet'}</p>
+                <p className="text-[13px] mt-1" style={{ color: 'var(--text-2)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}><b>Shots · </b>{c.shotTypes || 'No shot types set yet'}</p>
+              </VCard>
             ))}
-          </motion.div>
+          </Bento>
         )}
       </div>
 

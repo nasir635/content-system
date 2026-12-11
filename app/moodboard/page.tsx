@@ -1,4 +1,5 @@
 'use client'
+import { Bento, VCard } from '@/components/pf/bento'
 import { useEffect, useRef, useState } from 'react'
 import Masonry from 'react-masonry-css'
 import { v4 as uuid } from 'uuid'
@@ -39,6 +40,8 @@ function PinEmbed({ url }: { url: string }) {
     </div>
   )
 }
+
+const FALLBACK = ['moodboard', 'p6', 'p3', 'p9', 'p1']
 
 export default function MoodboardPage() {
   const profileId = useStore(s => s.profileId)
@@ -98,27 +101,21 @@ export default function MoodboardPage() {
           {moodboards.length === 0 ? (
             <div className="pf-card"><Empty title="No boards linked" hint="Paste a Pinterest board or a Cosmos cluster URL. Pinterest boards show a live embedded preview; Cosmos shows its cover image with a link out." /></div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {moodboards.map(b => (
-                <div key={b.id} className="pf-card" style={{ padding: 0, overflow: 'hidden' }}>
-                  {embedFor === b.id && b.source === 'pinterest' ? <div className="p-3"><PinEmbed url={b.url} /></div> : (
-                    b.image
-                      // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={b.image} alt={b.name} style={{ width: '100%', height: 220, objectFit: 'cover' }} />
-                      : <div style={{ height: 120, background: 'var(--pf-light)' }} className="flex items-center justify-center text-xs">{b.source === 'cosmos' ? 'Cosmos cluster' : 'No preview image'}</div>
-                  )}
-                  <div className="p-3 flex items-center gap-2">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-bold truncate" style={{ color: 'var(--pf-dark)' }}>{b.name}</p>
-                      <p className="text-[11px] capitalize" style={{ color: 'var(--muted)' }}>{b.source}</p>
-                    </div>
-                    {b.source === 'pinterest' && (isPinterestBoard(b.url) || isPinterestPin(b.url)) && <button className="pf-pill" onClick={() => setEmbedFor(embedFor === b.id ? null : b.id)}>{embedFor === b.id ? 'Hide live' : 'Live preview'}</button>}
-                    <a className="pf-pill" href={b.url} target="_blank" rel="noreferrer">Open ↗</a>
-                    <button style={{ color: 'var(--muted)' }} onClick={() => patch(d => ({ moodboards: d.moodboards.filter(x => x.id !== b.id) }))}>✕</button>
+            <Bento>
+              {moodboards.map((b, idx) => (
+                <VCard key={b.id} i={idx} n={moodboards.length} photo={b.image || FALLBACK[idx % FALLBACK.length]} tag={b.source}>
+                  <div className="flex items-start gap-2">
+                    <h3 className="flex-1">{b.name}</h3>
+                    <button style={{ color: 'var(--muted)' }} aria-label="Remove board" onClick={e => { e.stopPropagation(); patch(d => ({ moodboards: d.moodboards.filter(x => x.id !== b.id) })) }}>✕</button>
                   </div>
-                </div>
+                  {embedFor === b.id && b.source === 'pinterest' && <div className="mt-2"><PinEmbed url={b.url} /></div>}
+                  <div className="flex items-center gap-2 mt-auto pt-3">
+                    {b.source === 'pinterest' && (isPinterestBoard(b.url) || isPinterestPin(b.url)) && <button className="pf-pill" onClick={e => { e.stopPropagation(); setEmbedFor(embedFor === b.id ? null : b.id) }}>{embedFor === b.id ? 'Hide live' : 'Live preview'}</button>}
+                    <a className="pf-pill" href={b.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>Open ↗</a>
+                  </div>
+                </VCard>
               ))}
-            </div>
+            </Bento>
           )}
         </section>
 
