@@ -971,3 +971,4 @@ html.design-editing body { cursor: crosshair; }
 /* headers with a title + actions stay in a row; headers with one wrapper stretch it */
 .app-main .sticky.top-0.z-30 { flex-direction: row !important; align-items: flex-end !important; justify-content: space-between; padding-bottom: 22px; }
 .app-main .sticky.top-0.z-30:has(> :only-child) { flex-direction: column !important; align-items: stretch !important; justify-content: flex-end; }
+.bc-top .bc-body { background: linear-gradient(180deg, transparent 0, rgba(236,244,247,.82) 46px); padding-top: 64px; margin-top: auto; }

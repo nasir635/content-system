@@ -1,9 +1,8 @@
 'use client'
+import { Bento, VCard } from '@/components/pf/bento'
 import { useState, useMemo, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import Masonry from 'react-masonry-css'
 import { useStore } from '@/lib/store'
-import { ScriptCard } from '@/components/ScriptCard'
 import { Tabs } from '@/components/Tabs'
 import { CardSkeletonGrid } from '@/components/Skeleton'
 import { toast } from '@/lib/toast'
@@ -11,6 +10,9 @@ import type { Script } from '@/lib/types'
 import { v4 as uuid } from 'uuid'
 
 const BREAKPOINT_COLS = { default: 3, 1024: 2, 640: 1 }
+
+const FALLBACK = ['scripts', 'p1', 'references', 'moodboard', 'p3', 'p6']
+const STATUS_LABEL = { draft: 'Draft', ready: 'Ready to shoot', shot: 'Shot ✓' } as const
 
 export default function ScriptsPage() {
   const { scripts, categories, addScript, deleteScript, loaded } = useStore()
@@ -78,7 +80,7 @@ export default function ScriptsPage() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 py-6">
+      <div className="max-w-6xl mx-auto px-6 py-6">
         {!loaded ? (
           <CardSkeletonGrid />
         ) : filtered.length === 0 ? (
@@ -91,11 +93,25 @@ export default function ScriptsPage() {
             {scripts.length === 0 && <button className="cs-btn mt-1" onClick={createNew}>Write first script</button>}
           </div>
         ) : (
-          <Masonry breakpointCols={BREAKPOINT_COLS} className="my-masonry-grid" columnClassName="my-masonry-grid-column">
-            {filtered.map(s => (
-              <ScriptCard key={s.id} script={s} onClick={sc => router.push(`/scripts/${sc.id}`)} onDelete={remove} />
-            ))}
-          </Masonry>
+          <Bento>
+            {filtered.map((sc, i) => {
+              let preview = ''
+              try { const doc = JSON.parse(sc.content); const t: string[] = []; const walk = (n: { type?: string; text?: string; content?: unknown[] }) => { if (n.type === 'text' && n.text) t.push(n.text); (n.content as typeof n[] | undefined)?.forEach(walk) }; doc.content?.forEach(walk); preview = t.join(' ').slice(0, 160) } catch { preview = (sc.content ?? '').slice(0, 160) }
+              return (
+                <VCard key={sc.id} i={i} n={filtered.length} photo={sc.coverImage || FALLBACK[i % FALLBACK.length]} tag={STATUS_LABEL[sc.status]} onClick={() => router.push(`/scripts/${sc.id}`)}>
+                  <div className="flex items-start gap-2">
+                    <h3 className="flex-1">{sc.title || 'Untitled script'}</h3>
+                    <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={e => { e.stopPropagation(); remove(sc.id) }} aria-label={`Delete ${sc.title}`}>Delete</button>
+                  </div>
+                  {preview && <p className="text-[13px] mt-2" style={{ color: 'var(--text-2)', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>{preview}</p>}
+                  <div className="flex items-center justify-between mt-auto pt-3">
+                    <span className="chip capitalize">{sc.category}</span>
+                    <span className="text-[11.5px]" style={{ color: 'var(--faint)' }}>{new Date(sc.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                  </div>
+                </VCard>
+              )
+            })}
+          </Bento>
         )}
       </div>
     </div>

@@ -27,7 +27,7 @@ export function VCard({ i, n, photo, tag, children, onClick }: { i: number; n?: 
   useDesign(s => s.rev)
   const s = bentoSlot(i)
   return (
-    <div className={`bc bc-${s.v}${s.tall ? ' tall' : ''}`} style={{ ['--span' as string]: n ? spanFor(i, n) : s.span, ['--img' as string]: `url(${img(photo)})` }} onClick={onClick}>
+    <div className={`bc bc-${s.v}${s.tall ? ' tall' : ''}`} style={{ ['--span' as string]: n ? spanFor(i, n) : s.span, ['--img' as string]: `url(${/^(https?:|\/|data:)/.test(photo) ? photo : img(photo)})` }} onClick={onClick}>
       <span className="bc-photo" aria-hidden />
       {tag && <span className="bc-tag">{tag}</span>}
       <div className="bc-body">{children}</div>
