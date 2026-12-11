@@ -1,6 +1,7 @@
 import type { MetricSnapshot, PostRecord, FeedData } from './types'
 import { envKey } from './profiles'
 import { mergeFeed } from './feedStore'
+import { syncWindsor } from './windsor'
 
 // Pulls real account + post analytics through Meta's Graph API.
 // Per profile (id upper-cased, "-" → "_"), set these env vars on the server:
@@ -13,7 +14,8 @@ const today = () => new Date().toISOString().slice(0, 10)
 export function configFor(profile: string) {
   const k = envKey(profile)
   return {
-    instagram: !!(process.env[`IG_TOKEN_${k}`] && process.env[`IG_USER_ID_${k}`]),
+    instagram: !!(process.env[`IG_TOKEN_${k}`] && process.env[`IG_USER_ID_${k}`]) || !!process.env.WINDSOR_API_KEY,
+    windsor: !!process.env.WINDSOR_API_KEY,
     facebook: !!(process.env[`FB_TOKEN_${k}`] && process.env[`FB_PAGE_ID_${k}`]),
     tiktok: false, pinterest: false,
   }
@@ -119,7 +121,9 @@ export async function syncProfile(profile: string) {
   const cfg = configFor(profile)
   const results: Record<string, { ok: boolean; errors: string[] }> = {}
   const merged: FeedData = { metrics: [], posts: [], research: [] }
-  for (const [name, fn] of [['instagram', syncInstagram], ['facebook', syncFacebook]] as const) {
+  const k = envKey(profile)
+  const hasGraph = !!(process.env[`IG_TOKEN_${k}`] && process.env[`IG_USER_ID_${k}`])
+  for (const [name, fn] of [['instagram', hasGraph ? syncInstagram : syncWindsor], ['facebook', syncFacebook]] as const) {
     if (!cfg[name]) continue
     try {
       const r = await fn(profile)
