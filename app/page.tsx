@@ -32,85 +32,85 @@ export default function Landing() {
   }, [auto])
 
   function guest() { startGuest(); window.location.href = '/strategy' }
-  const btn = 'inline-flex items-center justify-center px-5 py-3 text-[14px] font-bold rounded-[3px] transition-transform hover:-translate-y-0.5'
+  const btn = 'inline-flex items-center justify-center px-5 py-3 text-[14px] font-bold rounded-[10px] min-h-[44px] transition-colors duration-150 active:scale-[.98]'
 
   return (
-    <div style={{ ...vars, background: 'var(--bg)', backgroundImage: 'var(--grain)', color: 'var(--text)', transition: 'background-color .5s, color .5s', minHeight: '100vh' }}>
+    <div style={{ ...vars, background: 'var(--bg)', color: 'var(--text)', transition: 'background-color .5s, color .5s', minHeight: '100vh' }}>
       <header className="max-w-6xl mx-auto px-6 py-6 flex items-center gap-3">
-        <span className="text-[24px] font-bold tracking-tight" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>Content OS</span>
+        <span className="text-[20px] font-semibold" style={{ letterSpacing: '-.02em' }}>Content OS</span>
         <span className="flex-1" />
         <button onClick={guest} className="text-[13px] font-bold px-3 py-2 underline underline-offset-4">Try as guest</button>
-        <Link href="/login" className="text-[13px] font-bold px-4 py-2 rounded-[3px]" style={{ background: 'var(--text)', color: 'var(--bg)' }}>Log in</Link>
+        <Link href="/login" className="text-[13px] font-semibold px-4 py-2.5 rounded-[10px]" style={{ background: 'var(--text)', color: 'var(--bg)' }}>Log in</Link>
       </header>
 
       <section className="max-w-6xl mx-auto px-6 pt-10 pb-16">
-        <p className="text-[11px] font-bold tracking-[.25em]" style={{ color: 'var(--primary)' }}>A STUDIO FOR EVERY ACCOUNT YOU RUN</p>
-        <h1 className="mt-4 max-w-3xl" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(40px, 7vw, 76px)', lineHeight: 1.02, fontWeight: 700, letterSpacing: '-.02em' }}>
+        <p className="text-[14px] font-medium" style={{ color: 'var(--primary)' }}>A studio for every account you run</p>
+        <h1 className="mt-4 max-w-3xl" style={{ fontSize: 'clamp(36px, 6vw, 60px)', lineHeight: 1.06, fontWeight: 600, letterSpacing: '-.03em' }}>
           Plan, shoot, post and learn — one profile at a time.
         </h1>
-        <p className="mt-5 max-w-xl text-[17px] leading-relaxed" style={{ color: 'var(--text-2)' }}>
+        <p className="mt-5 max-w-xl text-[17px] leading-[1.6]" style={{ color: 'var(--text-2)' }}>
           Content OS gives every profile its own colours, calendar, research, scripts and analytics.
           Completely separate workspaces under one roof — built for creators who run more than one voice.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <button onClick={guest} className={btn} style={{ background: 'var(--primary)', color: '#fff' }}>Try the guest demo</button>
-          <Link href="/login" className={btn} style={{ border: '2px solid var(--text)' }}>Log in or sign up</Link>
+          <Link href="/login" className={btn} style={{ border: '1px solid var(--control-border)' }}>Log in or sign up</Link>
         </div>
-        <p className="mt-4 text-[12px]" style={{ color: 'var(--muted)' }}>From ${PRICES.standard}/month · bank deposit · non-refundable · see pricing below</p>
+        <p className="mt-4 text-[13px]" style={{ color: 'var(--text-2)' }}>From ${PRICES.standard}/month · bank deposit · non-refundable · see pricing below</p>
       </section>
 
       <section className="max-w-6xl mx-auto px-6 pb-20">
         <div className="mb-6">
-          <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(26px, 4vw, 40px)', lineHeight: 1.1 }}>Pick a profile. Watch the whole system re-dress itself.</h2>
+          <h2 style={{ fontSize: 'clamp(24px, 3.4vw, 32px)', lineHeight: 1.15, fontWeight: 600 }}>Pick a profile. Watch the whole system re-dress itself.</h2>
           <p className="mt-2 text-[14px]" style={{ color: 'var(--text-2)' }}>Nine example profiles, each with its own palette and typeface. This page is wearing the one you choose.</p>
         </div>
         <Showcase selected={sel} onSelect={setSel} onInteract={() => setAuto(false)} />
       </section>
 
       <section className="max-w-6xl mx-auto px-6 pb-20">
-        <h2 className="mb-8" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(26px, 4vw, 40px)' }}>Everything a profile needs</h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px" style={{ background: 'var(--border-strong)', border: '1px solid var(--border-strong)' }}>
+        <h2 className="mb-8" style={{ fontSize: 'clamp(24px, 3.4vw, 32px)', fontWeight: 600 }}>Everything a profile needs</h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {FEATURES.map(([t, d], i) => (
-            <div key={t} className="p-6" style={{ background: 'var(--bg)' }}>
-              <span className="text-[11px] font-bold tracking-[.2em]" style={{ color: 'var(--primary)' }}>{String(i + 1).padStart(2, '0')}</span>
-              <h3 className="mt-2 text-[19px] font-bold" style={{ fontFamily: 'var(--font-display)' }}>{t}</h3>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed" style={{ color: 'var(--text-2)' }}>{d}</p>
+            <div key={t} className="pf-card" style={{ padding: 24 }}>
+              <span className="text-[13px] font-medium tabular" style={{ color: 'var(--primary)' }}>{String(i + 1).padStart(2, '0')}</span>
+              <h3 className="mt-2 text-[17px]">{t}</h3>
+              <p className="mt-1.5 text-[14px] leading-[1.55]" style={{ color: 'var(--text-2)' }}>{d}</p>
             </div>
           ))}
         </div>
       </section>
 
       <section className="max-w-6xl mx-auto px-6 pb-20">
-        <h2 className="mb-8" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(26px, 4vw, 40px)' }}>How you get in</h2>
+        <h2 className="mb-8" style={{ fontSize: 'clamp(24px, 3.4vw, 32px)', fontWeight: 600 }}>How you get in</h2>
         <div className="grid md:grid-cols-3 gap-6">
           {[['1', 'Sign up & pay by bank deposit', 'Pick a plan, send the deposit, tell us the reference.'], ['2', 'Get your code by email', 'Once your deposit is confirmed, your personal login code arrives within 24 hours.'], ['3', 'Add your profiles', 'Log in with your email + code and create your own profiles — each one fully separate.']].map(([n, t, d]) => (
             <div key={n} className="flex gap-4">
-              <span className="text-[44px] leading-none font-bold" style={{ fontFamily: "'Playfair Display', Georgia, serif", color: 'var(--primary)' }}>{n}</span>
-              <div><h3 className="font-bold text-[16px]">{t}</h3><p className="text-[13.5px] mt-1" style={{ color: 'var(--text-2)' }}>{d}</p></div>
+              <span className="text-[44px] leading-none font-bold" style={{ color: 'var(--primary)' }}>{n}</span>
+              <div><h3 className="font-semibold text-[16px]">{t}</h3><p className="text-[14px] mt-1" style={{ color: 'var(--text-2)' }}>{d}</p></div>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="px-6 py-20" style={{ background: 'var(--pf-dark)', color: 'var(--pf-light)' }}>
+      <section className="px-6 pb-20">
         <div className="max-w-6xl mx-auto">
-          <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(26px, 4vw, 40px)' }}>Simple pricing</h2>
-          <p className="mt-2 text-[14px]" style={{ opacity: .7 }}>Monthly only — there is no yearly plan. Bank deposit only. Non-refundable.</p>
+          <h2 style={{ fontSize: 'clamp(24px, 3.4vw, 32px)', fontWeight: 600 }}>Simple pricing</h2>
+          <p className="mt-2 text-[14px]" style={{ color: 'var(--text-2)' }}>Monthly only — there is no yearly plan. Bank deposit only. Non-refundable.</p>
           <div className="grid md:grid-cols-3 gap-4 mt-8">
             {[
-              { n: 'Guest', p: 'Free', s: 'sample-data demo', li: ['Strategy dashboard', 'Goals calendar', 'Daily research feed', 'First checklist', 'Nothing is saved'], cta: <button onClick={guest} className={btn} style={{ border: '2px solid var(--pf-light)' }}>Try the demo</button> },
-              { n: 'Standard', p: `$${PRICES.standard}`, s: '/ month', li: [`Up to ${LIMITS.standard} profiles`, 'Every tool, saved to the cloud', 'Your own palette per profile', 'Separate data per profile'], cta: <Link href="/login?tab=signup" className={btn} style={{ background: 'var(--pf-a1)', color: '#111' }}>Sign up</Link>, hi: true },
-              { n: 'Premium', p: `$${PRICES.premium}`, s: '/ month', li: [`Up to ${LIMITS.premium} profiles`, 'Everything in Standard', 'Built for multi-brand creators'], cta: <Link href="/login?tab=signup" className={btn} style={{ border: '2px solid var(--pf-light)' }}>Sign up</Link> },
+              { n: 'Guest', p: 'Free', s: 'sample-data demo', li: ['Strategy dashboard', 'Goals calendar', 'Daily research feed', 'First checklist', 'Nothing is saved'], cta: <button onClick={guest} className={btn} style={{ border: '1px solid var(--control-border)' }}>Try the demo</button> },
+              { n: 'Standard', p: `$${PRICES.standard}`, s: '/ month', li: [`Up to ${LIMITS.standard} profiles`, 'Every tool, saved to the cloud', 'Your own palette per profile', 'Separate data per profile'], cta: <Link href="/login?tab=signup" className={btn} style={{ background: 'var(--primary)', color: '#fff' }}>Sign up</Link>, hi: true },
+              { n: 'Premium', p: `$${PRICES.premium}`, s: '/ month', li: [`Up to ${LIMITS.premium} profiles`, 'Everything in Standard', 'Built for multi-brand creators'], cta: <Link href="/login?tab=signup" className={btn} style={{ border: '1px solid var(--control-border)' }}>Sign up</Link> },
             ].map(c => (
-              <div key={c.n} className="p-6 flex flex-col" style={{ border: `2px solid ${c.hi ? 'var(--pf-a1)' : 'rgba(255,255,255,.2)'}` }}>
-                <p className="text-[12px] font-bold tracking-[.2em]" style={{ opacity: .7 }}>{c.n.toUpperCase()}</p>
-                <p className="mt-2 text-[44px] leading-none font-bold" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>{c.p}<span className="text-[14px] font-normal" style={{ opacity: .7 }}> {c.s}</span></p>
-                <ul className="mt-5 space-y-1.5 text-[13.5px] flex-1">{c.li.map(x => <li key={x}>— {x}</li>)}</ul>
+              <div key={c.n} className="pf-card flex flex-col" style={c.hi ? { borderColor: 'var(--primary)', boxShadow: '0 0 0 1px var(--primary)' } : undefined}>
+                <p className="text-[14px] font-medium" style={{ color: 'var(--text-2)' }}>{c.n}</p>
+                <p className="mt-2 text-[40px] leading-none font-semibold tabular" style={{ letterSpacing: '-.02em' }}>{c.p}<span className="text-[14px] font-normal" style={{ color: 'var(--text-2)' }}> {c.s}</span></p>
+                <ul className="mt-5 space-y-2 text-[14px] flex-1">{c.li.map(x => <li key={x}>{x}</li>)}</ul>
                 <div className="mt-6">{c.cta}</div>
               </div>
             ))}
           </div>
-          <p className="mt-6 text-[12px] max-w-3xl" style={{ opacity: .65 }}>
+          <p className="mt-6 text-[13px] max-w-3xl" style={{ color: 'var(--text-2)' }}>
             Your fee covers the Content OS app and storage. Live platform data and AI research use third-party services (for example Claude, vidIQ and Meta&apos;s API)
             that can need their own paid plans — the full disclaimer is shown before you pay.
           </p>

@@ -85,7 +85,7 @@ const IcoPlug = () => (
 
 const NAV_GROUPS = [
   {
-    label: 'STRATEGY',
+    label: 'Strategy',
     items: [
       { href: '/strategy',      label: 'Strategy Dashboard', Icon: IcoChart  },
       { href: '/research',      label: 'Daily Research',     Icon: IcoSearch },
@@ -93,7 +93,7 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: 'PLAN',
+    label: 'Plan',
     items: [
       { href: '/calendar',      label: 'Goals Calendar',     Icon: IcoCalendar },
       { href: '/shooting',      label: 'Shooting Requirements', Icon: IcoCam },
@@ -102,7 +102,7 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: 'CREATE',
+    label: 'Create',
     items: [
       { href: '/inspirations',  label: 'Inspirations',       Icon: IcoBulb     },
       { href: '/scripts',       label: 'Scripts',            Icon: IcoScript   },
@@ -111,7 +111,7 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: 'CHECKS',
+    label: 'Checks',
     items: [
       { href: '/before-script', label: 'Before Writing',     Icon: IcoCheck },
       { href: '/before-post',   label: 'Before Posting',     Icon: IcoCheck },
@@ -119,7 +119,7 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: 'SYSTEM',
+    label: 'System',
     items: [
       { href: '/categories',    label: 'Content Categories', Icon: IcoTags     },
       { href: '/planner',       label: 'Category Planner',   Icon: IcoCalendar },
@@ -149,32 +149,23 @@ export function Sidebar() {
       <div className="px-4 py-4" style={{ borderBottom: '1px solid var(--side-line)' }}>
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 font-bold text-sm"
-            style={{ background: profile?.palette.dominant === profile?.palette.light ? profile?.palette.accent2 : profile?.palette.dominant ?? 'var(--text)', color: '#fff', fontFamily: 'var(--font-display)', fontSize: 17 }}>
+            style={{ background: 'var(--primary)', color: '#fff', fontSize: 15, borderRadius: 10 }}>
             {(profile?.name ?? portalName).charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] tracking-tight truncate" style={{ color: 'var(--side-fg)', fontFamily: 'var(--font-display)', fontWeight: 700 }}>{profile?.name ?? portalName}</p>
-            <p className="text-[10px] truncate" style={{ color: 'var(--side-muted)' }}>{profile?.handle ? `@${profile.handle}` : portalName}</p>
+            <p className="text-[15px] truncate" title={profile?.name ?? portalName} style={{ color: 'var(--side-fg)', fontWeight: 600 }}>{profile?.name ?? portalName}</p>
+            <p className="text-[12px] truncate" style={{ color: 'var(--side-muted)' }}>{profile?.handle ? `@${profile.handle}` : portalName}</p>
           </div>
         </div>
-        {profile && (
-          <div className="flex h-1.5 rounded-full overflow-hidden mt-3" title="60 / 30 / 10 palette">
-            <span style={{ flex: 6, background: profile.palette.dominant, borderRight: '1px solid rgba(0,0,0,.06)' }} />
-            <span style={{ flex: 1.5, background: profile.palette.light }} />
-            <span style={{ flex: 1.5, background: profile.palette.dark }} />
-            <span style={{ flex: 0.5, background: profile.palette.accent1 }} />
-            <span style={{ flex: 0.5, background: profile.palette.accent2 }} />
-          </div>
-        )}
         {guest ? (
-          <Link href="/login?tab=signup" className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-bold py-1.5 rounded-md"
-            style={{ background: 'var(--pf-dominant, var(--primary))', color: '#fff' }}>
+          <Link href="/login?tab=signup" className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-bold py-2 rounded-[10px]"
+            style={{ background: 'var(--primary)', color: '#fff' }}>
             Create an account
           </Link>
         ) : (
-          <Link href="/profiles" className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold py-1.5 rounded-md transition-colors"
-            style={{ border: '1px solid var(--side-line)', color: 'var(--side-fg)' }}>
-            ⇄ Switch profile
+          <Link href="/profiles" className="cs-btn-outline mt-3 flex items-center justify-center gap-1.5 text-[13px] font-semibold py-1.5"
+            style={{ color: 'var(--side-fg)' }}>
+            Switch profile
           </Link>
         )}
       </div>
@@ -183,7 +174,7 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" style={{ scrollbarWidth: 'none' }}>
         {NAV_GROUPS.map(group => (
           <div key={group.label}>
-            <p className="px-2 mb-2 text-[9px] font-bold tracking-widest" style={{ color: 'var(--side-muted)' }}>
+            <p className="px-2.5 mb-1.5 text-[12px] font-medium" style={{ color: 'var(--side-muted)' }}>
               {group.label}
             </p>
             <div className="space-y-0.5">
@@ -194,13 +185,15 @@ export function Sidebar() {
                   <Link
                     key={href}
                     href={locked ? `/locked?f=${encodeURIComponent(href)}` : href}
-                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors"
+                    className="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-[10px]"
+                    aria-current={active ? 'page' : undefined}
                     style={{
-                      background: active ? 'var(--pf-dominant, var(--primary))' : 'transparent',
-                      color: active ? '#fff' : 'var(--side-fg)',
-                      opacity: locked ? 0.5 : 1,
+                      background: active ? 'var(--primary-soft)' : undefined,
+                      color: active ? 'var(--primary)' : 'var(--side-fg)',
+                      boxShadow: active ? 'inset 2px 0 0 var(--primary)' : 'none',
+                      opacity: locked ? 0.6 : 1,
                       fontWeight: active ? 600 : 500,
-                      fontSize: 13,
+                      fontSize: 14,
                     }}
                   >
                     <Icon />

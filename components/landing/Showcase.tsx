@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { PROFILES, surfaceOf, luminance, type ProfileDef } from '@/lib/profiles'
+import { PROFILES, type ProfileDef } from '@/lib/profiles'
 import { themeVars } from '@/lib/theme'
 
 const TABS = ['Strategy', 'Calendar', 'Research', 'Checks'] as const
@@ -11,22 +11,17 @@ const NAV_ON: Record<Tab, number> = { Strategy: 0, Calendar: 2, Research: 1, Che
 export const useProfileVars = (p: ProfileDef) => themeVars(p) as React.CSSProperties
 
 function Strategy({ p }: { p: ProfileDef }) {
-  const bg = surfaceOf(p), fg = luminance(bg) < 150 ? '#fff' : p.palette.dark
   const pts = [22, 26, 24, 31, 29, 36, 34, 41, 39, 47, 52, 50, 58, 64]
   const path = pts.map((y, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1)) * 300},${80 - y}`).join(' ')
   return (
     <div className="space-y-3">
-      <div className="relative overflow-hidden rounded-[3px] px-5 py-5" style={{ background: bg, color: fg }}>
-        <p className="text-[9px] font-bold tracking-[.22em]" style={{ opacity: .7 }}>TODAY · SAMPLE</p>
-        <p className="mt-1 text-[28px] leading-none font-bold" style={{ fontFamily: 'var(--font-display)' }}>{p.name}</p>
-        <p className="text-[11px] mt-1.5" style={{ opacity: .8 }}>{p.tagline}</p>
-        <div className="absolute right-0 top-0 bottom-0 flex" aria-hidden>
-          {[[p.palette.light, 34], [p.palette.accent1, 18], [p.palette.accent2, 10], [p.palette.dark, 8]].map(([c, w], i) => <span key={i} style={{ background: c as string, width: w as number }} />)}
-        </div>
+      <div className="flex items-baseline justify-between">
+        <div><p className="text-[18px] font-semibold">{p.name}</p><p className="text-[12px]" style={{ color: 'var(--text-2)' }}>{p.tagline}</p></div>
+        <span className="text-[12px]" style={{ color: 'var(--muted)' }}>Sample data</span>
       </div>
       <div className="grid grid-cols-4 gap-2">
         {[['Followers', '12.4k'], ['Net · 30d', '+842'], ['Reach', '96k'], ['Eng. rate', '5.8%']].map(([k, v]) => (
-          <div key={k} className="px-2.5 py-2" style={{ background: 'var(--card)', borderLeft: '3px solid var(--pf-dominant)' }}>
+          <div key={k} className="px-2.5 py-2" style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 10 }}>
             <p className="text-[8px] font-bold tracking-wider" style={{ color: 'var(--muted)' }}>{k.toUpperCase()}</p>
             <p className="text-[17px] font-bold leading-tight" style={{ fontFamily: 'var(--font-display)' }}>{v}</p>
           </div>
@@ -70,7 +65,7 @@ function Research({ p }: { p: ProfileDef }) {
   return (
     <div className="space-y-2">
       {items.map(([t, b, s], i) => (
-        <div key={i} className="px-3 py-2.5" style={{ background: 'var(--card)', border: '1px solid var(--border)', borderLeft: '4px solid var(--pf-dominant)' }}>
+        <div key={i} className="px-3 py-2.5" style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 10 }}>
           <div className="flex items-center gap-2"><span className="text-[8px] font-bold tracking-wider px-1.5 py-0.5" style={{ background: 'var(--primary-soft)', color: 'var(--pf-dominant)' }}>{t.toUpperCase()}</span>
             {s && <span className="text-[9px] font-bold" style={{ color: 'var(--pf-dominant)' }}>{s}</span>}</div>
           <p className="text-[13px] mt-1 leading-snug" style={{ fontFamily: 'var(--font-display)' }}>{b}</p>

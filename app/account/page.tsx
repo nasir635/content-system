@@ -69,7 +69,7 @@ export default function AccountPage() {
             [expired ? 'Status' : 'Active until', expired ? (s.status === 'suspended' ? 'Suspended' : s.paidUntil ? `Expired ${fmt(s.paidUntil)}` : 'Awaiting payment confirmation') : fmt(s.paidUntil)],
             ['Profiles', `${s.profiles.length} of ${s.limit}`],
           ].map(([k, v]) => (
-            <div key={k} className="p-4 rounded-md" style={{ background: 'var(--card)', border: '1px solid var(--border)', borderLeft: '4px solid var(--primary)' }}>
+            <div key={k} className="p-4 rounded-md" style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 12 }}>
               <p className="text-[11px] uppercase tracking-wider" style={{ color: 'var(--muted)' }}>{k}</p>
               <p className="font-bold mt-1" style={{ fontFamily: 'var(--font-display)', fontSize: 18 }}>{v}</p>
             </div>

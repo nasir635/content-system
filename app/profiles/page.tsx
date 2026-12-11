@@ -1,20 +1,15 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { motion } from 'framer-motion'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { PROFILES, THEMES, FONT_CHOICES, registerProfiles, type ProfileDef } from '@/lib/profiles'
+import { readableAccent } from '@/lib/theme'
+import { useStore } from '@/lib/store'
+import { fmtNum } from '@/lib/dates'
 import { useSession, loadSession, signOut } from '@/lib/session'
 import { PLAN_LABEL, PRICES } from '@/lib/plans'
 import { toast } from '@/lib/toast'
-import { useStore } from '@/lib/store'
-import { fmtNum } from '@/lib/dates'
-
-function isDark(hex: string) {
-  const n = parseInt(hex.replace('#', ''), 16)
-  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255
-  return (r * 299 + g * 587 + b * 114) / 1000 < 150
-}
+import { Modal, Field } from '@/components/pf/ui'
 
 interface Peek { scripts: number; followers?: number }
 function peek(id: string): Peek | null {
@@ -27,62 +22,53 @@ function peek(id: string): Peek | null {
   } catch { return null }
 }
 
-function Card({ p, i, stats, onPick }: { p: ProfileDef; i: number; stats: Peek | null; onPick: () => void }) {
+function ProfileCard({ p, stats, onPick, onRemove }: { p: ProfileDef; stats: Peek | null; onPick: () => void; onRemove?: () => void }) {
   const c = p.palette
-  // Card surface = the profile's dominant colour; if that is a light cotton, use its dark neutral.
-  const bg = isDark(c.dominant) || c.dominant !== c.light ? c.dominant : c.dark
-  const fg = isDark(bg) ? '#fff' : c.dark
-  const sub = isDark(bg) ? 'rgba(255,255,255,.72)' : 'rgba(0,0,0,.6)'
+  const accent = readableAccent(c.primary)
   return (
-    <motion.button
-      initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-      whileHover={{ y: -4 }} onClick={onPick}
-      className="text-left rounded-2xl overflow-hidden flex flex-col w-full h-full"
-      style={{ background: bg, color: fg, boxShadow: '0 10px 30px rgba(0,0,0,.18)', minHeight: 210 }}>
-      <div className="p-5 flex-1 flex flex-col">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold tracking-[.18em]" style={{ color: sub }}>PROFILE {String(i + 1).padStart(2, '0')}</span>
-          <span className="text-lg" style={{ color: sub }}>↗</span>
+    <div className="pf-card fx-lift group" style={{ padding: 0 }}>
+      <button onClick={onPick} className="block w-full text-left" style={{ padding: 'var(--s5)', borderRadius: 'inherit' }}>
+        <div className="flex items-center gap-3">
+          <span className="w-11 h-11 rounded-[12px] flex items-center justify-center text-[18px] font-semibold text-white flex-shrink-0 transition-transform duration-200 group-hover:scale-105" style={{ background: accent }}>
+            {p.name.charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-[18px] font-semibold truncate" title={p.name}>{p.name}</h2>
+            <p className="text-[13px] truncate" style={{ color: 'var(--text-2)' }}>{p.handle ? `@${p.handle}` : 'Handle not set yet'}</p>
+          </div>
         </div>
-        <h2 className="text-[30px] font-bold tracking-tight mt-4 leading-none" style={{ fontFamily: p.font }}>{p.name}</h2>
-        <p className="text-xs mt-0.5 font-medium" style={{ color: sub }}>{p.handle ? `@${p.handle}` : 'handle not set yet'}</p>
-        <p className="text-[13px] mt-3 leading-snug" style={{ color: sub }}>{p.tagline}</p>
-        <div className="mt-auto pt-4 flex items-center gap-4 text-[11px] font-semibold" style={{ color: sub }}>
+        <p className="text-[14px] mt-4 leading-snug" style={{ color: 'var(--text-2)', minHeight: 40 }}>{p.tagline}</p>
+        <div className="mt-4 flex items-center gap-4 text-[13px]" style={{ color: 'var(--muted)' }}>
+          <span className="flex gap-1" aria-label="Profile palette">
+            {[c.dominant, c.light, c.dark, c.accent1, c.accent2].map((x, i) => <i key={i} className="w-3 h-3 rounded-full" style={{ background: x, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.12)' }} />)}
+          </span>
+          <span className="flex-1" />
           {stats ? <><span>{stats.scripts} scripts</span>{stats.followers != null && <span>{fmtNum(stats.followers)} followers</span>}</> : <span>New workspace</span>}
+          <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5" style={{ color: accent }}>→</span>
         </div>
-      </div>
-      {/* 60 / 30 / 10 palette strip */}
-      <div className="flex h-2.5">
-        <span style={{ flex: 6, background: c.dominant, borderTop: '1px solid rgba(255,255,255,.2)' }} />
-        <span style={{ flex: 1.5, background: c.light }} />
-        <span style={{ flex: 1.5, background: c.dark }} />
-        <span style={{ flex: 0.6, background: c.accent1 }} />
-        <span style={{ flex: 0.6, background: c.accent2 }} />
-      </div>
-    </motion.button>
+      </button>
+      {onRemove && <button onClick={onRemove} className="absolute top-3 right-3 text-[13px] px-2 py-1 rounded-md" style={{ color: 'var(--muted)', zIndex: 2 }} title={`Remove ${p.name}`}>Remove</button>}
+    </div>
   )
 }
-
 
 function AddProfile({ limit, used, plan, onOpen }: { limit: number; used: number; plan?: string; onOpen: () => void }) {
   const full = used >= limit
   return (
-    <button onClick={full ? undefined : onOpen} disabled={full}
-      className="rounded-2xl flex flex-col items-center justify-center text-center p-6"
-      style={{ minHeight: 210, border: '2px dashed rgba(255,255,255,.25)', color: 'rgba(255,255,255,.8)', cursor: full ? 'default' : 'pointer' }}>
-      <span className="text-4xl leading-none">{full ? '⌂' : '+'}</span>
-      <span className="mt-3 font-bold">{full ? 'Profile limit reached' : 'Add a profile'}</span>
-      <span className="text-xs mt-1 max-w-[220px]" style={{ color: 'rgba(255,255,255,.55)' }}>
-        {full && plan === 'standard'
-          ? `Standard includes ${limit}. Upgrade to Premium ($${PRICES.premium}/month) for up to 9.`
-          : full ? `You have all ${limit} profiles.` : `${used} of ${limit} used · its own palette, data and tools`}
-      </span>
-      {full && plan === 'standard' && <Link href="/account" className="mt-3 text-xs font-bold underline underline-offset-2" style={{ color: '#fff' }}>Upgrade →</Link>}
-    </button>
+    <div className={`rounded-[14px] flex flex-col items-center justify-center text-center p-6 ${full ? '' : 'fx'}`} style={{ minHeight: 200, border: '1.5px dashed var(--border-strong)' }}>
+      <button onClick={onOpen} disabled={full} className="flex flex-col items-center disabled:cursor-default">
+        <span className="text-3xl leading-none" style={{ color: full ? 'var(--muted)' : 'var(--primary)' }}>{full ? '–' : '+'}</span>
+        <span className="mt-2 font-semibold">{full ? 'Profile limit reached' : 'Add a profile'}</span>
+      </button>
+      <p className="text-[13px] mt-1 max-w-[240px]" style={{ color: 'var(--text-2)' }}>
+        {full && plan === 'standard' ? `Standard includes ${limit}. Premium ($${PRICES.premium}/month) allows up to 9.` : full ? `You have all ${limit} profiles.` : `${used} of ${limit} used · its own palette, data and tools`}
+      </p>
+      {full && plan === 'standard' && <Link href="/account" className="cs-btn mt-3 inline-flex items-center px-4">Upgrade to Premium</Link>}
+    </div>
   )
 }
 
-function NewProfileModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+function NewProfileModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
   const [name, setName] = useState('')
   const [handle, setHandle] = useState('')
   const [tagline, setTagline] = useState('')
@@ -91,57 +77,53 @@ function NewProfileModal({ onClose, onCreated }: { onClose: () => void; onCreate
   const [font, setFont] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  const lab = 'text-[11px] font-bold uppercase tracking-wider mb-1.5 block'
 
   async function create() {
+    if (busy) return
     setErr(''); setBusy(true)
     try {
       const r = await fetch('/api/account/profiles', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, handle, tagline, theme, primary: custom, font }) })
       const d = await r.json()
       if (!r.ok || !d.ok) { setErr(d.error || 'Could not create the profile.'); setBusy(false); return }
+      setName(''); setHandle(''); setTagline(''); setBusy(false)
       onCreated()
-    } catch { setErr('Network error.'); setBusy(false) }
+    } catch { setErr('Network error — your entries are kept, try again.'); setBusy(false) }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,.6)' }} onClick={onClose}>
-      <div className="w-full max-w-lg rounded-xl p-6 max-h-[90vh] overflow-y-auto" style={{ background: '#17171A', color: '#fff', border: '1px solid rgba(255,255,255,.12)' }} onClick={e => e.stopPropagation()}>
-        <h2 className="text-2xl font-bold">New profile</h2>
-        <div className="space-y-4 mt-5">
-          <div><label className={lab} style={{ color: 'rgba(255,255,255,.5)' }}>Profile name</label><input className="cs-input" style={{ background: '#222', color: '#fff', borderColor: '#333' }} value={name} onChange={e => setName(e.target.value)} placeholder="e.g. My Studio" autoFocus /></div>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className={lab} style={{ color: 'rgba(255,255,255,.5)' }}>Instagram handle</label><input className="cs-input" style={{ background: '#222', color: '#fff', borderColor: '#333' }} value={handle} onChange={e => setHandle(e.target.value)} placeholder="optional" /></div>
-            <div><label className={lab} style={{ color: 'rgba(255,255,255,.5)' }}>Headline font</label>
-              <select className="cs-input" style={{ background: '#222', color: '#fff', borderColor: '#333' }} value={font} onChange={e => setFont(e.target.value)}>
-                <option value="">Match the colour theme</option>{FONT_CHOICES.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
-              </select></div>
-          </div>
-          <div><label className={lab} style={{ color: 'rgba(255,255,255,.5)' }}>One-line description</label><input className="cs-input" style={{ background: '#222', color: '#fff', borderColor: '#333' }} value={tagline} onChange={e => setTagline(e.target.value)} placeholder="What is this profile about?" /></div>
-          <div>
-            <label className={lab} style={{ color: 'rgba(255,255,255,.5)' }}>Colour theme</label>
-            <div className="grid grid-cols-4 gap-2">
-              {THEMES.map(t => (
-                <button key={t.id} type="button" onClick={() => { setTheme(t.id); setCustom('') }} className="rounded-md overflow-hidden text-left"
-                  style={{ outline: theme === t.id && !custom ? '2px solid #fff' : '1px solid rgba(255,255,255,.15)', outlineOffset: 1 }}>
-                  <div className="flex h-9"><span style={{ flex: 6, background: t.palette.dominant }} /><span style={{ flex: 2, background: t.palette.light }} /><span style={{ flex: 1.5, background: t.palette.dark }} /><span style={{ flex: 1, background: t.palette.accent1 }} /></div>
-                  <div className="text-[10px] font-semibold px-1.5 py-1" style={{ background: '#222' }}>{t.label}</div>
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-3 mt-3 text-xs" style={{ color: 'rgba(255,255,255,.6)' }}>
-              <span>Or your own main colour:</span>
-              <input type="color" value={custom || '#C2552B'} onChange={e => setCustom(e.target.value)} style={{ width: 34, height: 26, background: 'none', border: 0 }} />
-              {custom && <button className="underline" onClick={() => setCustom('')}>clear</button>}
-            </div>
-          </div>
-        </div>
-        {err && <p className="text-xs font-semibold mt-4" style={{ color: '#FF8A80' }}>{err}</p>}
-        <div className="flex gap-3 mt-6">
-          <button className="cs-btn flex-1 py-2.5" disabled={busy || name.trim().length < 2} onClick={create}>{busy ? 'Creating…' : 'Create profile'}</button>
-          <button className="px-4 rounded-md text-sm font-semibold" style={{ border: '1px solid rgba(255,255,255,.2)' }} onClick={onClose}>Cancel</button>
-        </div>
+    <Modal open={open} onClose={onClose} title="New profile" width={520}>
+      <Field label="Profile name"><input className="cs-input" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. My Studio" autoFocus /></Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Instagram handle"><input className="cs-input" value={handle} onChange={e => setHandle(e.target.value)} placeholder="optional" /></Field>
+        <Field label="Headline font">
+          <select className="cs-input" value={font} onChange={e => setFont(e.target.value)}>
+            <option value="">Match the colour theme</option>{FONT_CHOICES.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
+          </select>
+        </Field>
       </div>
-    </div>
+      <Field label="One-line description"><input className="cs-input" value={tagline} onChange={e => setTagline(e.target.value)} placeholder="What is this profile about?" /></Field>
+      <Field label="Colour theme">
+        <div className="grid grid-cols-4 gap-2">
+          {THEMES.map(t => (
+            <button key={t.id} type="button" onClick={() => { setTheme(t.id); setCustom('') }} aria-pressed={theme === t.id && !custom}
+              className="rounded-[10px] overflow-hidden text-left transition-shadow" style={{ boxShadow: theme === t.id && !custom ? '0 0 0 2px var(--primary)' : '0 0 0 1px var(--border-strong)' }}>
+              <div className="flex h-8"><span style={{ flex: 5, background: t.palette.dominant }} /><span style={{ flex: 2, background: t.palette.light }} /><span style={{ flex: 1.5, background: t.palette.dark }} /><span style={{ flex: 1, background: t.palette.accent1 }} /></div>
+              <div className="text-[12px] px-1.5 py-1 truncate" style={{ background: 'var(--card)' }}>{t.label}</div>
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-3 mt-3 text-[13px]" style={{ color: 'var(--text-2)' }}>
+          <span>Or your own main colour</span>
+          <input type="color" aria-label="Custom main colour" value={custom || '#C2552B'} onChange={e => setCustom(e.target.value)} style={{ width: 36, height: 28, background: 'none', border: 0 }} />
+          {custom && <button className="underline" onClick={() => setCustom('')}>Clear</button>}
+        </div>
+      </Field>
+      {err && <p role="alert" className="text-[13px] font-medium" style={{ color: 'var(--error)' }}>{err}</p>}
+      <div className="flex gap-3 pt-2">
+        <button className="cs-btn flex-1" disabled={busy || name.trim().length < 2} onClick={create}>{busy ? 'Creating…' : 'Create profile'}</button>
+        <button className="cs-btn-outline px-5" onClick={onClose}>Cancel</button>
+      </div>
+    </Modal>
   )
 }
 
@@ -168,39 +150,34 @@ export default function ProfilePicker() {
   async function remove(p: ProfileDef) {
     if (!confirm(`Remove “${p.name}” from your account? It frees a slot; the profile will no longer be reachable.`)) return
     const r = await fetch(`/api/account/profiles?id=${encodeURIComponent(p.id)}`, { method: 'DELETE' })
-    if (r.ok) { await loadSession(); toast('Profile removed') }
+    if (r.ok) { await loadSession(); toast('Profile removed') } else toast('Could not remove the profile', 'error')
   }
 
-  if (!loaded || role === 'none' || role === 'guest') return <div className="min-h-screen" style={{ background: '#0F0F10' }} />
+  if (!loaded || role === 'none' || role === 'guest') return <div className="min-h-screen" style={{ background: 'var(--bg)' }} />
 
   return (
-    <div className="min-h-screen" style={{ background: '#0F0F10' }}>
-      <div className="max-w-6xl mx-auto px-6 py-14">
-        <div className="flex items-center gap-4 text-[12px] font-semibold" style={{ color: 'rgba(255,255,255,.6)' }}>
-          <p className="text-[11px] font-bold tracking-[.25em]" style={{ color: 'rgba(255,255,255,.45)' }}>CONTENT OS</p>
+    <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
+      <div className="max-w-6xl mx-auto px-6 py-10">
+        <div className="flex items-center gap-5 text-[13px]" style={{ color: 'var(--text-2)' }}>
+          <Link href="/" className="text-[18px] font-semibold" style={{ color: 'var(--text)' }}>Content OS</Link>
           <span className="flex-1" />
-          {role === 'owner' && <Link href="/admin" className="underline underline-offset-2">Admin</Link>}
-          {role === 'user' && <Link href="/account" className="underline underline-offset-2">{email} · {plan ? PLAN_LABEL[plan] : ''}</Link>}
-          <button onClick={signOut} className="underline underline-offset-2">Sign out</button>
+          {role === 'owner' && <Link href="/admin" className="underline underline-offset-2 hover:text-[color:var(--text)]">Admin</Link>}
+          {role === 'user' && <Link href="/account" className="underline underline-offset-2 hover:text-[color:var(--text)]">{email}{plan ? ` · ${PLAN_LABEL[plan]}` : ''}</Link>}
+          <button onClick={signOut} className="underline underline-offset-2 hover:text-[color:var(--text)]">Sign out</button>
         </div>
-        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mt-6 text-white">Choose a profile</h1>
-        <p className="mt-3 text-sm max-w-xl" style={{ color: 'rgba(255,255,255,.55)' }}>
+        <h1 className="text-[32px] font-semibold tracking-tight mt-10">Choose a profile</h1>
+        <p className="mt-2 text-[15px] max-w-xl" style={{ color: 'var(--text-2)' }}>
           {role === 'owner'
-            ? 'One umbrella, nine complete workspaces. Each profile has its own strategy dashboard, calendars, scripts, research, moodboard and platform data — nothing is shared between them.'
+            ? 'Nine complete workspaces under one roof. Each profile keeps its own strategy, calendars, scripts, research, moodboard and platform data — nothing is shared.'
             : 'Every profile is a complete, separate workspace with its own palette, data and tools — nothing is shared between them.'}
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
-          {list.map((p, i) => (
-            <div key={p.id} className="relative h-full">
-              <Card p={p} i={i} stats={stats[p.id] ?? null} onPick={() => pick(p.id)} />
-              {role === 'user' && <button onClick={() => remove(p)} title="Remove profile" className="absolute top-3 right-12 text-[11px] font-bold px-2 py-0.5 rounded" style={{ background: 'rgba(0,0,0,.25)', color: '#fff' }}>remove</button>}
-            </div>
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
+          {list.map(p => <ProfileCard key={p.id} p={p} stats={stats[p.id] ?? null} onPick={() => pick(p.id)} onRemove={role === 'user' ? () => remove(p) : undefined} />)}
           {role === 'user' && <AddProfile limit={limit} used={profiles.length} plan={plan} onOpen={() => setAdding(true)} />}
         </div>
-        {role === 'user' && list.length === 0 && <p className="mt-6 text-sm" style={{ color: 'rgba(255,255,255,.6)' }}>Welcome! Create your first profile to start.</p>}
+        {role === 'user' && list.length === 0 && <p className="mt-6 text-[14px]" style={{ color: 'var(--text-2)' }}>Welcome. Create your first profile to start.</p>}
       </div>
-      {adding && <NewProfileModal onClose={() => setAdding(false)} onCreated={async () => { setAdding(false); const s = await loadSession(); registerProfiles(s.profiles); toast('Profile created') }} />}
+      <NewProfileModal open={adding} onClose={() => setAdding(false)} onCreated={async () => { setAdding(false); const s = await loadSession(); registerProfiles(s.profiles); toast('Profile created') }} />
     </div>
   )
 }

@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useStore } from '@/lib/store'
-import { getProfile, surfaceOf, luminance } from '@/lib/profiles'
+import { getProfile } from '@/lib/profiles'
 import { PLATFORMS, type Platform } from '@/lib/types'
 import { useMerged, kpis, followerSeries, scoreOf, engagementOf } from '@/lib/analytics'
 import { fmtNum, pct, todayKey, addDays, WEEKDAYS } from '@/lib/dates'
@@ -16,7 +16,7 @@ function Kpi({ label, value, note, tone }: { label: string; value: string; note?
   return (
     <div className="pf-kpi">
       <span className="pf-label">{label}</span>
-      <b style={{ color: tone === 'up' ? '#1E8A4C' : tone === 'down' ? '#C0392B' : undefined }}>{value}</b>
+      <b style={{ color: tone === 'up' ? 'var(--success)' : tone === 'down' ? 'var(--error)' : undefined }}>{value}</b>
       {note && <small>{note}</small>}
     </div>
   )
@@ -66,27 +66,13 @@ export default function StrategyPage() {
 
   return (
     <div className="pf-page">
-      <PageTop title={`Strategy · ${p?.name ?? ''}`} sub={`${p?.tagline ?? ''}${igConn?.handle ? ` · @${igConn.handle}` : ''}`}>
+      <PageTop title="Strategy" sub={`${p?.name ?? ''}${igConn?.handle ? ` · @${igConn.handle}` : ''}${p?.tagline ? ` — ${p.tagline}` : ''}`}>
         <SyncButton />
       </PageTop>
       <div className="pf-body space-y-5">
 
-        {p && (() => {
-          const bg = surfaceOf(p), dark = luminance(bg) < 150, fg = dark ? '#fff' : p.palette.dark
-          return (
-            <div className="pf-hero" style={{ background: bg, color: fg }}>
-              <p className="text-[10px] font-bold tracking-[.22em]" style={{ opacity: .7 }}>{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase()}</p>
-              <h2 className="text-4xl sm:text-5xl mt-2">{p.name}</h2>
-              <p className="text-sm mt-2 max-w-md" style={{ opacity: .8 }}>{p.tagline}</p>
-              <div className="pf-blocks" aria-hidden>
-                {[[p.palette.light, 54], [p.palette.accent1, 30], [p.palette.accent2, 18], [p.palette.dark, 12]].map(([c, w], i) => <span key={i} style={{ background: c as string, width: w as number }} />)}
-              </div>
-            </div>
-          )
-        })()}
-
         {isOwner && !legacyImported && scripts.length === 0 && inspirations.length === 0 && (
-          <div className="pf-card flex items-center justify-between gap-4" style={{ borderLeft: '4px solid var(--pf-a1)' }}>
+          <div className="pf-card flex items-center justify-between gap-4">
             <div>
               <h3>Bring over your existing workspace?</h3>
               <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>Your original scripts, inspirations, references and plans (from before profiles existed) can be copied into this profile. Do this for the profile they belong to.</p>
@@ -106,13 +92,16 @@ export default function StrategyPage() {
         </div>
 
         {!k.hasData && (
-          <div className="pf-card text-center py-10">
-            <h3>No platform data yet</h3>
-            <p className="text-xs mt-1.5 max-w-md mx-auto" style={{ color: 'var(--muted)' }}>Add the profile’s Instagram, TikTok, Pinterest and Facebook handles, then sync — or let the daily research agent ingest data for you.</p>
-            <Link href="/connections" className="cs-btn inline-block mt-4">Open Connections</Link>
+          <div className="pf-card flex flex-wrap items-center justify-between gap-4">
+            <div className="max-w-xl">
+              <h3>No platform data yet</h3>
+              <p className="text-[14px] mt-1.5" style={{ color: 'var(--text-2)' }}>Metrics appear here once this profile has data. Add its Instagram, TikTok, Pinterest and Facebook handles in Connections, then use Sync now — or log a snapshot by hand, or let the daily research agent ingest data.</p>
+            </div>
+            <Link href="/connections" className="cs-btn inline-flex items-center px-5">Open Connections</Link>
           </div>
         )}
 
+        {k.hasData && (<>
         {/* KPI grid — everything an Instagram dashboard offers */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Kpi label="Followers" value={fmtNum(k.followers)} />
@@ -175,6 +164,8 @@ export default function StrategyPage() {
             <HBars rows={dayRows} color="var(--pf-a1)" />
           </div>
         </div>
+
+        </>)}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div className="pf-card">

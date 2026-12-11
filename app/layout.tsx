@@ -6,6 +6,7 @@ import 'tippy.js/dist/tippy.css'
 import { Shell } from '@/components/Shell'
 import { StoreHydrator } from '@/components/StoreHydrator'
 import { Toaster } from '@/components/Toaster'
+import { PointerFx } from '@/components/pf/PointerFx'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <StoreHydrator />
         <Shell>{children}</Shell>
         <Toaster />
+        <PointerFx />
       </body>
     </html>
   )
