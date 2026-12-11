@@ -105,7 +105,7 @@ export default function Admin() {
             const last = [...a.payments].reverse().find(p => p.status === 'submitted')
             const pickPlan = planPick[a.id] ?? last?.plan ?? a.requestedPlan
             return (
-              <div key={a.id} className="p-5 rounded-md" style={{ background: 'var(--card)', border: '1px solid var(--border)', borderLeft: `4px solid ${needs(a) ? 'var(--primary)' : a.active ? '#4F7A5C' : 'var(--border-strong)'}` }}>
+              <div key={a.id} className="p-5 rounded-md" style={{ background: 'var(--card)', border: '1px solid var(--border)' }}>
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <b style={{ fontFamily: 'var(--font-display)', fontSize: 18 }}>{a.name}</b>
                   <span className="text-[13px]" style={{ color: 'var(--text-2)' }}>{a.email}</span>

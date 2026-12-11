@@ -26,7 +26,8 @@ function ProfileCard({ p, stats, onPick, onRemove }: { p: ProfileDef; stats: Pee
   const c = p.palette
   const accent = readableAccent(c.primary)
   return (
-    <div className="pf-card fx-lift group" style={{ padding: 0 }}>
+    <div className="pf-card fx-lift group" style={{ padding: 0, overflow: 'hidden' }}>
+      <span aria-hidden className="absolute pointer-events-none transition-transform duration-500 group-hover:scale-125" style={{ width: 100, height: 100, borderRadius: '50%', right: -24, top: -30, background: `radial-gradient(circle at 35% 30%, #fff 0, ${c.dominant === c.light ? c.accent1 : c.dominant} 62%)` }} />
       <button onClick={onPick} className="block w-full text-left" style={{ padding: 'var(--s5)', borderRadius: 'inherit' }}>
         <div className="flex items-center gap-3">
           <span className="w-11 h-11 rounded-[12px] flex items-center justify-center text-[18px] font-semibold text-white flex-shrink-0 transition-transform duration-200 group-hover:scale-105" style={{ background: accent }}>

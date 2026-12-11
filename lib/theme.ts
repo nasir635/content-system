@@ -27,22 +27,19 @@ export const THEME_VARS = ['--primary', '--primary-hover', '--primary-soft', '--
   '--text', '--text-2', '--muted', '--faint', '--side-bg', '--side-fg', '--side-muted', '--side-line', '--font-display', '--grain',
   '--pf-primary', '--pf-dominant', '--pf-light', '--pf-dark', '--pf-a1', '--pf-a2', '--accent-2']
 
-// One quiet neutral system shared by every profile (canvas / surface / ink / stroke).
-// A profile contributes a controlled accent plus a barely-there tint of its own light and dark neutrals.
+// One foggy teal-grey glass system shared by every profile. A profile contributes only its data colours (--pf-*).
 export function themeVars(p: ProfileDef): Record<string, string> {
   const c = p.palette
-  const accent = readableAccent(c.primary, '#FFFFFF', 5.6)
-  const canvas = mix('#F7F7F5', c.light, 0.35)
-  const ink = mix('#20211F', c.dark, 0.3)
+  const accent = '#2F7C8E'
   return {
-    '--primary': accent, '--primary-hover': mix(accent, '#000000', 0.14), '--primary-soft': rgba(accent, 0.09), '--accent': accent,
+    '--primary': accent, '--primary-hover': '#266B7B', '--primary-soft': 'rgba(47,124,142,0.14)', '--accent': accent,
     '--accent-2': readableAccent(c.accent1, '#FFFFFF', 3),
-    '--bg': canvas, '--bg-soft': mix(canvas, '#FFFFFF', 0.55), '--bg-soft2': mix(canvas, ink, 0.06),
-    '--card': '#FFFFFF', '--topbar': rgba(canvas, 0.86),
-    '--border': mix(canvas, ink, 0.12), '--border-strong': mix(canvas, ink, 0.2),
-    '--text': ink, '--text-2': mix(ink, '#FFFFFF', 0.2), '--muted': mix(ink, '#FFFFFF', 0.28), '--faint': mix(ink, '#FFFFFF', 0.3),
-    '--side-bg': mix(canvas, '#FFFFFF', 0.5), '--side-fg': ink, '--side-muted': mix(ink, '#FFFFFF', 0.28), '--side-line': mix(canvas, ink, 0.12),
-    '--font-display': "var(--font-inter), -apple-system, 'Segoe UI', sans-serif", '--grain': 'none',
-    '--pf-primary': accent, '--pf-dominant': accent, '--pf-light': c.light, '--pf-dark': c.dark, '--pf-a1': c.accent1, '--pf-a2': c.accent2,
+    '--bg': '#9FB7C0', '--bg-soft': 'rgba(255,255,255,0.35)', '--bg-soft2': 'rgba(255,255,255,0.28)',
+    '--card': 'rgba(255,255,255,0.62)', '--topbar': 'rgba(190,210,217,0.55)',
+    '--border': 'rgba(255,255,255,0.6)', '--border-strong': 'rgba(11,37,48,0.22)',
+    '--text': '#0B2530', '--text-2': '#23424E', '--muted': '#223F4A', '--faint': '#2E4C58',
+    '--side-bg': 'rgba(255,255,255,0.26)', '--side-fg': '#0B2530', '--side-muted': '#223F4A', '--side-line': 'rgba(255,255,255,0.55)',
+    '--font-display': "var(--font-outfit), var(--font-inter), -apple-system, 'Segoe UI', sans-serif", '--grain': 'none',
+    '--pf-primary': mix(c.primary, '#0B2530', 0.0), '--pf-dominant': c.dominant, '--pf-light': c.light, '--pf-dark': c.dark, '--pf-a1': c.accent1, '--pf-a2': c.accent2,
   }
 }

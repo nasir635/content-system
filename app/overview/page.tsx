@@ -9,7 +9,7 @@ import { v4 as uuid } from 'uuid'
 
 function StatCard({ value, label, accent }: { value: number; label: string; accent?: string }) {
   return (
-    <div className="stat-card flex-1 min-w-0" style={{ borderLeft: `4px solid ${accent ?? 'var(--text-2)'}` }}>
+    <div className="stat-card flex-1 min-w-0" style={undefined}>
       <p className="text-3xl font-bold" style={{ color: 'var(--text)' }}>{value}</p>
       <p className="text-xs mt-1 font-medium" style={{ color: 'var(--muted)' }}>{label}</p>
     </div>

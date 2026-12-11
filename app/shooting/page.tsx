@@ -57,13 +57,13 @@ export default function ShootingPage() {
             <p className="pf-label mb-2">{g.label}</p>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               {g.items.map(s => (
-                <div key={s.id} className="pf-card" style={{ borderLeft: `4px solid ${s.status === 'shot' ? '#1E8A4C' : s.status === 'prepped' ? 'var(--pf-a1)' : 'var(--pf-primary)'}` }}>
+                <div key={s.id} className="pf-card">
                   <div className="flex items-start gap-2">
-                    <h3 className="flex-1">{s.title}</h3>
+                    <h3 className="flex-1 flex items-center gap-2"><i aria-hidden className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: s.status === 'shot' ? '#18794E' : s.status === 'prepped' ? 'var(--pf-a1)' : 'var(--pf-primary)' }} />{s.title}</h3>
                     <button className="chip" style={{ cursor: 'pointer' }} onClick={() => save({ ...s, status: NEXT[s.status] })}>{s.status}</button>
                     <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={() => setEdit(s)}>Edit</button>
                   </div>
-                  {s.location && <p className="text-[11px] mt-1" style={{ color: 'var(--muted)' }}>📍 {s.location}{s.scriptId ? ` · script: ${scripts.find(x => x.id === s.scriptId)?.title ?? '—'}` : ''}</p>}
+                  {s.location && <p className="text-[11px] mt-1" style={{ color: 'var(--muted)' }}>{s.location}{s.scriptId ? ` · script: ${scripts.find(x => x.id === s.scriptId)?.title ?? '—'}` : ''}</p>}
                   {s.details && <p className="text-[13px] mt-2" style={{ color: 'var(--text)' }}>{s.details}</p>}
                   {s.prep && <><p className="pf-label mt-3 mb-0.5">Prepare before</p><p className="text-[12.5px]" style={{ color: 'var(--text-2)' }}>{s.prep}</p></>}
                   {s.afterShoot && <><p className="pf-label mt-3 mb-0.5">After the shoot</p><p className="text-[12.5px]" style={{ color: 'var(--text-2)' }}>{s.afterShoot}</p></>}

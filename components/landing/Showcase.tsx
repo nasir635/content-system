@@ -116,11 +116,11 @@ export function Showcase({ selected, onSelect, onInteract, hideSelector = false 
 
       <div className="mt-5 flex gap-1.5">
         {TABS.map(t => <button key={t} onClick={() => { onInteract(); setTab(t) }} className="px-4 py-2 text-[13px] font-semibold rounded-full"
-          style={{ background: tab === t ? '#0F3D3A' : 'rgba(255,255,255,.5)', color: tab === t ? '#F2E6D6' : '#0F3D3A', border: '1px solid rgba(255,255,255,.8)' }}>{t}</button>)}
+          style={{ background: tab === t ? '#12303A' : 'rgba(255,255,255,.45)', color: tab === t ? '#fff' : '#0B2530', border: '1px solid rgba(255,255,255,.8)' }}>{t}</button>)}
       </div>
 
       {/* the "app" — scoped to the chosen profile's palette */}
-      <div className="mt-3 flex overflow-hidden" style={{ ...vars, background: 'var(--bg)', backgroundImage: 'var(--grain)', color: 'var(--text)', border: '1px solid rgba(255,255,255,.8)', borderRadius: 32, boxShadow: '0 40px 80px -40px rgba(15,61,58,.55)', minHeight: 360, transition: 'background-color .4s' }}>
+      <div className="mt-3 flex overflow-hidden" style={{ ...vars, background: 'var(--bg)', backgroundImage: 'var(--grain)', color: 'var(--text)', border: '1px solid rgba(255,255,255,.8)', borderRadius: 32, boxShadow: '0 40px 80px -40px rgba(8,32,42,.6)', minHeight: 360, transition: 'background-color .4s' }}>
         <div className="hidden sm:flex flex-col w-[150px] shrink-0 p-3" style={{ background: 'var(--side-bg)', color: 'var(--side-fg)' }}>
           <p className="text-[13px] font-bold truncate" style={{ fontFamily: 'var(--font-display)' }}>{p.name}</p>
           <div className="flex h-1 mt-2 mb-3 rounded-full overflow-hidden"><span style={{ flex: 6, background: p.palette.dominant }} /><span style={{ flex: 1.5, background: p.palette.light }} /><span style={{ flex: .5, background: p.palette.accent1 }} /><span style={{ flex: .5, background: p.palette.accent2 }} /></div>

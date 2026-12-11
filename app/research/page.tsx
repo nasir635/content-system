@@ -95,7 +95,7 @@ Every research item must name its source video. Aim for ~5 hooks, 5 topics, 3 sc
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {shown.map(r => (
-              <div key={r.id} className="pf-card" style={{ borderLeft: `4px solid ${r.status === 'saved' ? 'var(--pf-a1)' : r.status === 'used' ? 'var(--pf-a2)' : 'var(--pf-primary)'}` }}>
+              <div key={r.id} className="pf-card">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="chip" style={{ textTransform: 'capitalize' }}>{r.type}</span>
                   <span className="text-[11px]" style={{ color: 'var(--muted)' }}>{r.date}{r.sourceHandle ? ` · @${r.sourceHandle}` : ''}</span>

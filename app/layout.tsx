@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Anton, Bodoni_Moda } from 'next/font/google'
+import { Inter, Outfit } from 'next/font/google'
 import './globals.css'
 import 'katex/dist/katex.min.css'
 import 'tippy.js/dist/tippy.css'
@@ -9,8 +9,7 @@ import { Toaster } from '@/components/Toaster'
 import { PointerFx } from '@/components/pf/PointerFx'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
-const anton = Anton({ weight: '400', subsets: ['latin'], variable: '--font-anton', display: 'swap' })
-const bodoni = Bodoni_Moda({ subsets: ['latin'], style: ['normal', 'italic'], weight: ['500', '700'], variable: '--font-bodoni', display: 'swap' })
+const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'Content OS',
@@ -23,12 +22,12 @@ export const metadata: Metadata = {
 
 // iOS: draw under the notch/home bar (safe areas handled in CSS), allow pinch zoom for accessibility.
 export const viewport: Viewport = {
-  width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#F7F7F5',
+  width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#8FA9B3',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${anton.variable} ${bodoni.variable}`}>
+    <html lang="en" className={`${inter.variable} ${outfit.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

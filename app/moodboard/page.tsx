@@ -88,7 +88,7 @@ export default function MoodboardPage() {
       <div className="pf-body space-y-6">
         <div className="pf-card flex items-center gap-4" style={{ padding: 14 }}>
           <div className="flex h-9 rounded-md overflow-hidden flex-1 max-w-md">
-            {[p.palette.dominant, p.palette.light, p.palette.dark, p.palette.accent1, p.palette.accent2].map((c, i) => <div key={i} className="flex-1 flex items-end p-1 text-[12px] font-semibold" style={{ background: c, color: contrast(c, '#20211F') >= contrast(c, '#FFFFFF') ? '#20211F' : '#FFFFFF' }}>{c}</div>)}
+            {[p.palette.dominant, p.palette.light, p.palette.dark, p.palette.accent1, p.palette.accent2].map((c, i) => <div key={i} className="flex-1 flex items-end p-1 text-[12px] font-semibold" style={{ background: c, color: contrast(c, '#000000') >= contrast(c, '#FFFFFF') ? '#000000' : '#FFFFFF' }}>{c}</div>)}
           </div>
           <p className="text-xs" style={{ color: 'var(--muted)' }}>{p.palette.names.join(' · ')}</p>
         </div>
