@@ -7,6 +7,7 @@ import { ThemeApplier } from './pf/ThemeApplier'
 import { useStore } from '@/lib/store'
 import { useSession } from '@/lib/session'
 import { getProfile } from '@/lib/profiles'
+import { routeImg } from '@/lib/cine'
 
 // Standalone screens (landing, login, picker, account, admin) have their own chrome.
 const BARE = ['/', '/login', '/profiles', '/account', '/demo']
@@ -52,7 +53,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </header>
           {nav && <div className="app-backdrop" onClick={() => setNav(false)} aria-hidden />}
           <Sidebar open={nav} onClose={() => setNav(false)} />
-          <main className="app-main" style={{ background: 'var(--bg)' }}>
+          <main className="app-main" style={{ background: 'var(--bg)', ['--img' as string]: `url(${routeImg(pathname)})` }}>
             {role === 'guest' && (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 sm:px-6 py-2 text-[13px]" style={{ background: 'var(--pf-dark, #222)', color: 'var(--side-fg, #fff)' }}>
                 <b>Guest demo</b>

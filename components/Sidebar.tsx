@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { profileImg } from '@/lib/cine'
 import { usePathname } from 'next/navigation'
 import { useStore } from '@/lib/store'
 import { getProfile } from '@/lib/profiles'
@@ -149,7 +150,7 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
       <div className="px-4 py-4" style={{ borderBottom: '1px solid var(--side-line)' }}>
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 font-bold text-sm"
-            style={{ background: 'var(--primary)', color: '#fff', fontSize: 15, borderRadius: 10 }}>
+            style={{ background: profile ? `var(--primary) url(${profileImg(profile.id)}) center/cover` : 'var(--primary)', color: profile ? 'transparent' : '#fff', fontSize: 15, borderRadius: '50%', boxShadow: '0 0 0 2px #fff, 0 6px 14px -6px rgba(8,32,42,.6)' }}>
             {(profile?.name ?? portalName).charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">

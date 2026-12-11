@@ -1,10 +1,13 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { usePathname } from 'next/navigation'
+import { routeImg } from '@/lib/cine'
 
 export function PageTop({ title, sub, children }: { title: string; sub?: string; children?: React.ReactNode }) {
+  const path = usePathname()
   return (
-    <div className="pf-top">
+    <div className="pf-top" style={{ ['--img' as string]: `url(${routeImg(path)})` }}>
       <div className="min-w-0">
         <h1 className="pf-h1 truncate" title={title}>{title}</h1>
         {sub && <p className="pf-sub">{sub}</p>}

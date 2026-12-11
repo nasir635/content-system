@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { BarChart3, CalendarDays, Search, ListChecks, LogIn, UserPlus, Play, KeyRound, Camera, Send, FileText, Palette, ShieldCheck, Target, ClipboardCheck } from 'lucide-react'
 import { PROFILES } from '@/lib/profiles'
-import { contrast } from '@/lib/theme'
+import { profileImg, img } from '@/lib/cine'
 import { startGuest } from '@/lib/session'
 import { PRICES, LIMITS } from '@/lib/plans'
 import { Showcase } from '@/components/landing/Showcase'
@@ -28,11 +28,8 @@ const STEPS = [
   ['3', 'Add your profiles', 'Log in with your email and code, then create your own profiles — each one fully separate.'],
 ]
 
-// profile accent that stays visible on the glass
-const orbColour = (i: number) => {
-  const c = PROFILES[i].palette
-  return [c.dominant, c.accent1, c.accent2, c.dark].find(x => contrast(x, '#A9BEC6') > 1.4) ?? c.dark
-}
+const FEAT_IMG = ['strategy', 'research', 'planner', 'shooting', 'posting', 'scripts', 'checks', 'moodboard', 'settings']
+const STEP_IMG = ['posting', 'connections', 'overview']
 
 export default function Landing() {
   const [sel, setSel] = useState(0)
@@ -131,11 +128,10 @@ export default function Landing() {
           <div className="lp-grid3">
             {PROFILES.map((q, i) => (
               <button key={q.id} type="button" aria-pressed={i === sel} onClick={() => { setAuto(false); setSel(i) }}
-                className="glass lp-tilt lp-prof rv" style={{ ['--d' as string]: `${(i % 3) * 80}ms` }} {...tp}>
-                <span className="orb" style={{ background: `radial-gradient(circle at 35% 30%, #fff 0, ${orbColour(i)} 62%)` }} aria-hidden="true" />
-                <span className="no">{String(i + 1).padStart(2, '0')}</span>
-                <h3>{q.name}</h3>
-                <p>{q.tagline}</p>
+                className="cine rv" style={{ ['--d' as string]: `${(i % 3) * 80}ms`, ['--img' as string]: `url(${profileImg(q.id)})` }}>
+                <span className="cine-img" aria-hidden="true" />
+                <span className="cine-top"><span className="cine-tag">{String(i + 1).padStart(2, '0')}</span></span>
+                <span className="cine-info"><h3>{q.name}</h3><p>{q.tagline}</p></span>
               </button>
             ))}
           </div>
@@ -151,7 +147,7 @@ export default function Landing() {
           </div>
           <div className="lp-bento">
             {FEATURES.map(([Icon, t, d], i) => (
-              <div key={t} className={`${i === 0 ? 'glass-dark big' : 'glass'} lp-f lp-tilt rv`} style={{ ['--d' as string]: `${(i % 4) * 70}ms` }} {...tp}>
+              <div key={t} className={`${i === 0 ? 'glass-dark big' : 'glass'} lp-f lp-tilt cine-side rv`} style={{ ['--d' as string]: `${(i % 4) * 70}ms`, ['--side-img' as string]: `url(${img(FEAT_IMG[i])})` }} {...tp}>
                 <div>
                   <span className="ic"><Icon size={22} aria-hidden="true" /></span>
                   <h3>{t}</h3>
@@ -169,7 +165,7 @@ export default function Landing() {
           </div>
           <div className="lp-grid3">
             {STEPS.map(([n, t, d], i) => (
-              <div key={n} className="glass lp-step lp-tilt rv" style={{ ['--d' as string]: `${i * 90}ms` }} {...tp}>
+              <div key={n} className="glass lp-step lp-tilt cine-side rv" style={{ ['--d' as string]: `${i * 90}ms`, ['--side-img' as string]: `url(${img(STEP_IMG[i])})` }} {...tp}>
                 <span className="n" aria-hidden="true">{n}</span>
                 <div><h3>{t}</h3><p>{d}</p></div>
               </div>
@@ -211,7 +207,7 @@ export default function Landing() {
       </div>
 
       <footer className="lp-foot">
-        <span style={{ fontSize: 18, fontWeight: 500 }}>Content OS</span><span style={{ flex: 1 }} />
+        <span style={{ fontSize: 18, fontWeight: 500 }}>Content OS</span><a href="/img/credits.json" style={{ fontSize: 12, opacity: .8 }}>Photos: CC0 / public domain, via Openverse</a><span style={{ flex: 1 }} />
         <button type="button" onClick={() => guest()}>Guest demo</button>
         <Link href="/login">Log in</Link>
         <Link href="/login?tab=signup">Sign up</Link>

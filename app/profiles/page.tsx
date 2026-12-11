@@ -3,13 +3,14 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { PROFILES, THEMES, FONT_CHOICES, registerProfiles, type ProfileDef } from '@/lib/profiles'
-import { readableAccent } from '@/lib/theme'
 import { useStore } from '@/lib/store'
 import { fmtNum } from '@/lib/dates'
 import { useSession, loadSession, signOut } from '@/lib/session'
 import { PLAN_LABEL, PRICES } from '@/lib/plans'
 import { toast } from '@/lib/toast'
 import { Modal, Field } from '@/components/pf/ui'
+import { profileImg } from '@/lib/cine'
+import { ArrowUpRight } from 'lucide-react'
 
 interface Peek { scripts: number; followers?: number }
 function peek(id: string): Peek | null {
@@ -24,31 +25,26 @@ function peek(id: string): Peek | null {
 
 function ProfileCard({ p, stats, onPick, onRemove }: { p: ProfileDef; stats: Peek | null; onPick: () => void; onRemove?: () => void }) {
   const c = p.palette
-  const accent = readableAccent(c.primary)
   return (
-    <div className="pf-card fx-lift group" style={{ padding: 0, overflow: 'hidden' }}>
-      <span aria-hidden className="absolute pointer-events-none transition-transform duration-500 group-hover:scale-125" style={{ width: 100, height: 100, borderRadius: '50%', right: -24, top: -30, background: `radial-gradient(circle at 35% 30%, #fff 0, ${c.dominant === c.light ? c.accent1 : c.dominant} 62%)` }} />
-      <button onClick={onPick} className="block w-full text-left" style={{ padding: 'var(--s5)', borderRadius: 'inherit' }}>
-        <div className="flex items-center gap-3">
-          <span className="w-11 h-11 rounded-[12px] flex items-center justify-center text-[18px] font-semibold text-white flex-shrink-0 transition-transform duration-200 group-hover:scale-105" style={{ background: accent }}>
-            {p.name.charAt(0).toUpperCase()}
+    <div className="relative">
+      <button onClick={onPick} className="cine w-full" style={{ ['--img' as string]: `url(${profileImg(p.id)})` }}>
+        <span className="cine-img" aria-hidden />
+        <span className="cine-top">
+          <span className="cine-tag">{p.handle ? `@${p.handle}` : 'Handle not set yet'}</span>
+          <span className="cine-go" aria-hidden><ArrowUpRight size={18} /></span>
+        </span>
+        <span className="cine-info">
+          <h3 title={p.name}>{p.name}</h3>
+          <p>{p.tagline}</p>
+          <span className="cine-meta">
+            <span className="flex gap-1" aria-label="Profile palette">
+              {[c.dominant, c.accent1, c.accent2].map((x, i) => <i key={i} style={{ background: x }} />)}
+            </span>
+            {stats ? <><span>{stats.scripts} scripts</span>{stats.followers != null && <span>{fmtNum(stats.followers)} followers</span>}</> : <span>New workspace</span>}
           </span>
-          <div className="min-w-0">
-            <h2 className="text-[18px] font-semibold truncate" title={p.name}>{p.name}</h2>
-            <p className="text-[13px] truncate" style={{ color: 'var(--text-2)' }}>{p.handle ? `@${p.handle}` : 'Handle not set yet'}</p>
-          </div>
-        </div>
-        <p className="text-[14px] mt-4 leading-snug" style={{ color: 'var(--text-2)', minHeight: 40 }}>{p.tagline}</p>
-        <div className="mt-4 flex items-center gap-4 text-[13px]" style={{ color: 'var(--muted)' }}>
-          <span className="flex gap-1" aria-label="Profile palette">
-            {[c.dominant, c.light, c.dark, c.accent1, c.accent2].map((x, i) => <i key={i} className="w-3 h-3 rounded-full" style={{ background: x, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.12)' }} />)}
-          </span>
-          <span className="flex-1" />
-          {stats ? <><span>{stats.scripts} scripts</span>{stats.followers != null && <span>{fmtNum(stats.followers)} followers</span>}</> : <span>New workspace</span>}
-          <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5" style={{ color: accent }}>→</span>
-        </div>
+        </span>
       </button>
-      {onRemove && <button onClick={onRemove} className="absolute top-3 right-3 text-[13px] px-2 py-1 rounded-md" style={{ color: 'var(--muted)', zIndex: 2 }} title={`Remove ${p.name}`}>Remove</button>}
+      {onRemove && <button onClick={onRemove} className="absolute top-3 right-14 text-[12px] px-3 py-1 rounded-full" style={{ color: '#fff', background: 'rgba(8,24,30,.55)', border: '1px solid rgba(255,255,255,.4)', zIndex: 3 }} title={`Remove ${p.name}`}>Remove</button>}
     </div>
   )
 }
