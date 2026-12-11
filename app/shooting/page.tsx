@@ -5,8 +5,10 @@ import { useStore } from '@/lib/store'
 import { getProfile } from '@/lib/profiles'
 import type { ShootItem } from '@/lib/types'
 import { PageTop, Modal, Field, Empty } from '@/components/pf/ui'
+import { Bento, VCard } from '@/components/pf/bento'
 import { WEEKDAYS_LONG } from '@/lib/dates'
 
+const PHOTOS = ['shooting', 'p9', 'p8', 'p2', 'p3', 'references', 'moodboard', 'p1']
 const NEXT: Record<ShootItem['status'], ShootItem['status']> = { todo: 'prepped', prepped: 'shot', shot: 'todo' }
 const blank = (): ShootItem => ({ id: uuid(), title: '', details: '', location: '', weekday: undefined, prep: '', afterShoot: '', status: 'todo', createdAt: new Date().toISOString() })
 
@@ -31,7 +33,7 @@ export default function ShootingPage() {
         <button className="cs-btn-outline" onClick={() => setBriefOpen(v => !v)}>Brief cards ({answered}/{p.questions.length})</button>
         <button className="cs-btn" onClick={() => setEdit(blank())}>+ Requirement</button>
       </PageTop>
-      <div className="pf-body space-y-5">
+      <div className="pf-body wide space-y-5">
         {briefOpen && (
           <div className="pf-card">
             <h3>Shooting brief — answer in your own words</h3>
@@ -52,26 +54,23 @@ export default function ShootingPage() {
         {shoots.length === 0 ? (
           <div className="pf-card"><Empty title="No shooting requirements yet" hint="Answer the brief cards, then add each thing that must be shot — with its prep and after-shoot needs.">
             <button className="cs-btn mt-2" onClick={() => setEdit(blank())}>Add the first requirement</button></Empty></div>
-        ) : groups.map(g => (
-          <div key={g.key}>
-            <p className="pf-label mb-2">{g.label}</p>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              {g.items.map(s => (
-                <div key={s.id} className="pf-card">
-                  <div className="flex items-start gap-2">
-                    <h3 className="flex-1 flex items-center gap-2"><i aria-hidden className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: s.status === 'shot' ? '#18794E' : s.status === 'prepped' ? 'var(--pf-a1)' : 'var(--pf-primary)' }} />{s.title}</h3>
-                    <button className="chip" style={{ cursor: 'pointer' }} onClick={() => save({ ...s, status: NEXT[s.status] })}>{s.status}</button>
-                    <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={() => setEdit(s)}>Edit</button>
-                  </div>
-                  {s.location && <p className="text-[11px] mt-1" style={{ color: 'var(--muted)' }}>{s.location}{s.scriptId ? ` · script: ${scripts.find(x => x.id === s.scriptId)?.title ?? '—'}` : ''}</p>}
-                  {s.details && <p className="text-[13px] mt-2" style={{ color: 'var(--text)' }}>{s.details}</p>}
-                  {s.prep && <><p className="pf-label mt-3 mb-0.5">Prepare before</p><p className="text-[12.5px]" style={{ color: 'var(--text-2)' }}>{s.prep}</p></>}
-                  {s.afterShoot && <><p className="pf-label mt-3 mb-0.5">After the shoot</p><p className="text-[12.5px]" style={{ color: 'var(--text-2)' }}>{s.afterShoot}</p></>}
+        ) : (
+          <Bento>
+            {groups.flatMap(g => g.items.map(s => ({ s, day: g.key === 'none' ? 'Unscheduled' : g.label }))).map(({ s, day }, i, all) => (
+              <VCard key={s.id} i={i} n={all.length} photo={PHOTOS[i % PHOTOS.length]} tag={day}>
+                <div className="flex items-start gap-2">
+                  <h3 className="flex-1 flex items-center gap-2"><i aria-hidden className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: s.status === 'shot' ? '#18794E' : s.status === 'prepped' ? 'var(--pf-a1)' : 'var(--pf-primary)', boxShadow: '0 0 0 1.5px rgba(255,255,255,.8)' }} />{s.title}</h3>
+                  <button className="chip" style={{ cursor: 'pointer' }} onClick={() => save({ ...s, status: NEXT[s.status] })}>{s.status}</button>
+                  <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={() => setEdit(s)}>Edit</button>
                 </div>
-              ))}
-            </div>
-          </div>
-        ))}
+                {s.location && <p className="text-[11.5px] mt-1" style={{ color: 'var(--muted)' }}>{s.location}{s.scriptId ? ` · script: ${scripts.find(x => x.id === s.scriptId)?.title ?? '—'}` : ''}</p>}
+                {s.details && <p className="text-[13px] mt-2" style={{ color: 'var(--text)' }}>{s.details}</p>}
+                {s.prep && <><p className="pf-label mt-3 mb-0.5">Prepare before</p><p className="text-[12.5px]" style={{ color: 'var(--text-2)' }}>{s.prep}</p></>}
+                {s.afterShoot && <><p className="pf-label mt-3 mb-0.5">After the shoot</p><p className="text-[12.5px]" style={{ color: 'var(--text-2)' }}>{s.afterShoot}</p></>}
+              </VCard>
+            ))}
+          </Bento>
+        )}
       </div>
 
       <Modal open={!!edit} onClose={() => setEdit(null)} title={edit && shoots.some(s => s.id === edit.id) ? 'Edit requirement' : 'New requirement'} width={560}>

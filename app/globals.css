@@ -916,3 +916,58 @@ html.design-editing body { cursor: crosshair; }
 .ds-pages { display: flex; flex-wrap: wrap; gap: 6px; }
 .ds-drop.over .ds-btn { background: rgba(91,227,168,.35); } .ds-err { color: #ffb4a8; font-size: 11px; display: block; }
 @media (max-width: 700px) { .ds-panel { top: auto; height: 58vh; left: 8px; right: 8px; bottom: 8px; width: auto; } }
+
+/* ═════════ Card clusters (bento) and card variants — app pages only ═════════ */
+.pf-body.wide { max-width: 1480px; }
+.bn { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; grid-auto-flow: dense; align-items: stretch; }
+.bc { grid-column: span var(--span, 6); position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; border-radius: var(--card-r, 30px); min-height: 230px;
+  background: var(--card); border: 1px solid var(--border); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(var(--card-blur, 20px)) saturate(1.3); backdrop-filter: blur(var(--card-blur, 20px)) saturate(1.3); transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s; }
+.bc:hover { transform: translateY(-4px); box-shadow: 0 40px 56px -30px rgba(4,16,22,.6), inset 0 1px 0 rgba(255,255,255,.7); }
+.bc-photo { background: var(--img) center/cover no-repeat; transition: transform 1s cubic-bezier(.2,.8,.2,1); filter: saturate(var(--photo-sat, 1)) brightness(var(--photo-bri, 1)); }
+.bc:hover .bc-photo { transform: scale(1.07); }
+.bc-tag { position: absolute; z-index: 3; top: 14px; left: 14px; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.28); color: #fff; border: 1px solid rgba(255,255,255,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); text-shadow: 0 1px 8px rgba(0,0,0,.4); }
+.bc-body { position: relative; z-index: 2; padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+.bc-body h3 { font-size: 20px; line-height: 1.2; }
+/* top: photo fades into the card (like the "Top" reference) */
+.bc-top .bc-photo { position: absolute; inset: 0 0 auto 0; height: 58%; z-index: 0; -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent 100%); mask-image: linear-gradient(180deg, #000 35%, transparent 100%); }
+.bc-top .bc-body { margin-top: auto; padding-top: 110px; }
+.bc-top .bc-tag { background: rgba(255,255,255,.55); color: var(--text); text-shadow: none; }
+/* frame: photo inset with its own rounded corners (left card of the 2nd reference) */
+.bc-frame { padding: 10px; }
+.bc-frame .bc-photo { height: 150px; border-radius: calc(var(--card-r, 30px) - 8px); flex: none; }
+.bc-frame .bc-body { padding: 14px 10px 8px; }
+.bc-frame:hover .bc-photo { transform: none; }
+/* full: photo fills the card, text sits on a transparent glass panel (3rd reference) */
+.bc-full { min-height: 340px; justify-content: flex-end; color: #fff; }
+.bc-full .bc-photo { position: absolute; inset: 0; z-index: -2; }
+.bc-full::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6,18,24,.2), rgba(6,18,24,.12) 35%, rgba(6,18,24,.78)); }
+.bc-full .bc-body { margin: 14px; padding: 16px 18px; flex: none; border-radius: 22px; background: rgba(10,28,36,.42); border: 1px solid rgba(255,255,255,.3); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+/* dark: night-glass card with a round photo */
+.bc-dark { background: linear-gradient(160deg, rgba(14,38,48,.94), rgba(8,24,32,.96)); color: #fff; border-color: rgba(255,255,255,.22); }
+.bc-dark .bc-photo { position: absolute; z-index: 0; right: 16px; top: 16px; width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255,255,255,.85); }
+.bc-dark .bc-body { padding-top: 92px; }
+.bc-dark .bc-tag { left: 16px; top: 18px; }
+/* side: photo fades in from the right */
+.bc-side .bc-photo { position: absolute; z-index: 0; top: 0; right: 0; bottom: 0; width: 42%; opacity: .9; -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%); mask-image: linear-gradient(90deg, transparent, #000 70%); }
+.bc-side .bc-tag { background: rgba(255,255,255,.7); color: var(--text); text-shadow: none; }
+/* row: photo on the left */
+.bc-row { flex-direction: row; }
+.bc-row .bc-photo { flex: 0 0 38%; -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
+.bc-row .bc-body { flex: 1; padding-left: 6px; }
+/* readable text on dark / full cards (inputs and chips keep their own colours) */
+.bc-dark .bc-body *:not(input):not(select):not(textarea):not(.cs-btn):not(.chip), .bc-full .bc-body *:not(input):not(select):not(textarea):not(.cs-btn):not(.chip) { color: rgba(255,255,255,.94) !important; }
+.bc-dark .pf-label, .bc-full .pf-label { color: rgba(255,255,255,.7) !important; }
+.bc .chip { background: rgba(255,255,255,.85); color: var(--text); }
+@media (max-width: 1000px) { .bc { grid-column: span 6; } .bc-top:last-child, .bc-row { grid-column: span 12; } }
+@media (max-width: 640px) { .bn { gap: 12px; } .bc { grid-column: span 12; } .bc-row { flex-direction: column; } .bc-row .bc-photo { flex: none; height: 150px; -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); } }
+
+/* different looks for ordinary grid cards everywhere else in the app */
+.grid > .pf-card:nth-child(4n+2)::before { top: 0; left: 0; right: 0; bottom: auto; width: auto; height: 76px;
+  -webkit-mask-image: linear-gradient(180deg, #000 10%, transparent 100%); mask-image: linear-gradient(180deg, #000 10%, transparent 100%); }
+.grid > .pf-card:nth-child(4n+3)::before { right: auto; left: 0; -webkit-mask-image: linear-gradient(270deg, transparent 0, #000 75%); mask-image: linear-gradient(270deg, transparent 0, #000 75%); }
+.grid > .pf-card:nth-child(4n+4)::before { display: none; }
+.grid > .pf-card:nth-child(4n+4) { background: linear-gradient(150deg, rgba(255,255,255,.78), color-mix(in srgb, var(--primary) 16%, rgba(255,255,255,.55))); }
+.bc-side .bc-body { padding-top: 54px; }
+/* headers with a title + actions stay in a row; headers with one wrapper stretch it */
+.app-main .sticky.top-0.z-30 { flex-direction: row !important; align-items: flex-end !important; justify-content: space-between; padding-bottom: 22px; }
+.app-main .sticky.top-0.z-30:has(> :only-child) { flex-direction: column !important; align-items: stretch !important; justify-content: flex-end; }
