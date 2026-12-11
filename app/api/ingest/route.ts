@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { mergeFeed, validProfile } from '@/lib/feedStore'
+import { resolveProfile } from '@/lib/profileServer'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -16,6 +17,8 @@ export async function POST(req: NextRequest) {
   let body: { profile?: string; metrics?: unknown[]; posts?: unknown[]; research?: unknown[] } = {}
   try { body = await req.json() } catch { return NextResponse.json({ error: 'Bad JSON' }, { status: 400 }) }
   if (!validProfile(body.profile ?? null)) return NextResponse.json({ error: 'Bad profile' }, { status: 400 })
+  // Only profiles that exist (built-in, or owned by a member account) may receive data.
+  if (!(await resolveProfile(body.profile!))) return NextResponse.json({ error: 'Unknown profile' }, { status: 404 })
   const arr = (x: unknown) => (Array.isArray(x) ? x : [])
   const feed = await mergeFeed(body.profile!, {
     metrics: arr(body.metrics) as never, posts: arr(body.posts) as never, research: arr(body.research) as never,

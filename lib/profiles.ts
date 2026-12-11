@@ -220,7 +220,50 @@ export const FONT_CHOICES = [
   { label: 'JetBrains Mono — technical', value: "'JetBrains Mono', ui-monospace, monospace" },
 ]
 
-export interface CustomInput { id: string; name: string; handle: string; tagline: string; theme?: string; primary?: string; font?: string }
+export interface CustomInput {
+  id: string; name: string; handle: string; tagline: string; theme?: string; primary?: string; font?: string
+  categories?: string[]; questions?: { q: string; hint?: string }[]
+}
+
+// ── ids of member-created profiles ──  u-<16-hex account id>-<slug>  (built-in ids never start with "u-<hex>")
+const CUSTOM_ID = /^u-([a-f0-9]{16})-([a-z0-9-]{1,20})$/
+export const customId = (accountId: string, slug: string) => `u-${accountId}-${slug}`
+/** The account that owns a member-created profile id (also understands the legacy `<8 hex>-<slug>` ids), else null. */
+export function accountPrefixOf(id: string): { account: string; legacy: boolean } | null {
+  const m = CUSTOM_ID.exec(id)
+  if (m) return { account: m[1], legacy: false }
+  const l = /^([a-f0-9]{8})-[a-z0-9-]{1,31}$/.exec(id)
+  return l ? { account: l[1], legacy: true } : null
+}
+export const isBuiltInId = (id: string) => PROFILES.some(p => p.id === id) || id === DEMO_ID
+export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 20).replace(/-+$/, '') || 'profile'
+/** Handles of the built-in profiles: a member may not claim these (analytics sync matches accounts by handle). */
+export const reservedHandles = () => PROFILES.map(p => p.handle.toLowerCase()).filter(Boolean)
+export const cleanHandle = (h: string) => h.trim().replace(/^@/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30)
+
+export const DEFAULT_CATEGORIES = ['Educational', 'Storytelling', 'Behind the scenes', 'Trends', 'Promotional']
+export const GENERIC_QUESTIONS = COMMON_Q
+export function cleanCategories(list: unknown): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const x of Array.isArray(list) ? list : []) {
+    const t = String(x ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40)
+    if (t && !seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); out.push(t) }
+    if (out.length >= 12) break
+  }
+  return out
+}
+export function cleanQuestions(list: unknown): { id: string; q: string; hint: string }[] {
+  const out: { id: string; q: string; hint: string }[] = []
+  for (const x of Array.isArray(list) ? list : []) {
+    const q = String((x as { q?: unknown })?.q ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 140)
+    if (!q) continue
+    const hint = String((x as { hint?: unknown })?.hint ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 140)
+    out.push({ id: `q${out.length + 1}`, q, hint })
+    if (out.length >= 10) break
+  }
+  return out
+}
 
 /** A complete, ready-to-use profile for a member: palette + sensible defaults for every tool. */
 export function buildCustomProfile(i: CustomInput): ProfileDef {
@@ -237,12 +280,12 @@ export function buildCustomProfile(i: CustomInput): ProfileDef {
   return {
     id: i.id, name: i.name, handle, tagline: i.tagline || 'Your content, planned in one place',
     font, palette,
-    categories: ['Educational', 'Storytelling', 'Behind the scenes', 'Trends', 'Promotional'],
+    categories: cleanCategories(i.categories).length ? cleanCategories(i.categories) : DEFAULT_CATEGORIES,
     connections: [
       { platform: 'instagram', handle, url: handle ? `https://instagram.com/${handle}` : '' },
       { platform: 'tiktok', handle: '', url: '' }, { platform: 'pinterest', handle: '', url: '' }, { platform: 'facebook', handle: '', url: '' },
     ],
-    questions: COMMON_Q,
+    questions: cleanQuestions(i.questions).length ? cleanQuestions(i.questions) : COMMON_Q,
     research: [i.name, handle].filter(Boolean),
   }
 }
