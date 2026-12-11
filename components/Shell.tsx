@@ -1,11 +1,12 @@
 'use client'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Sidebar } from './Sidebar'
 import { ThemeApplier } from './pf/ThemeApplier'
 import { useStore } from '@/lib/store'
 import { useSession } from '@/lib/session'
+import { getProfile } from '@/lib/profiles'
 
 // Standalone screens (landing, login, picker, account, admin) have their own chrome.
 const BARE = ['/', '/login', '/profiles', '/account', '/demo']
@@ -19,6 +20,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const loaded = useStore(s => s.loaded)
   const { loaded: sessionReady, role, active } = useSession()
   const bare = isBare(pathname)
+  const [nav, setNav] = useState(false)
+  const profileName = getProfile(profileId)?.name ?? 'Content OS'
+
+  useEffect(() => { setNav(false) }, [pathname])
+  useEffect(() => {
+    if (!nav) return
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setNav(false) }
+    window.addEventListener('keydown', h)
+    document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', h); document.body.style.overflow = '' }
+  }, [nav])
 
   useEffect(() => {
     if (bare || !sessionReady) return
@@ -32,11 +44,18 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <ThemeApplier off={bare} />
       {bare ? children : (
         <>
-          <Sidebar />
-          <main className="ml-[240px] min-h-screen" style={{ background: 'var(--bg)' }}>
+          <header className="app-mobilebar">
+            <button onClick={() => setNav(true)} aria-label="Open navigation" aria-expanded={nav} className="app-iconbtn">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+            <span className="font-semibold truncate">{profileName}</span>
+          </header>
+          {nav && <div className="app-backdrop" onClick={() => setNav(false)} aria-hidden />}
+          <Sidebar open={nav} onClose={() => setNav(false)} />
+          <main className="app-main" style={{ background: 'var(--bg)' }}>
             {role === 'guest' && (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-6 py-2 text-[12px]" style={{ background: 'var(--pf-dark, #222)', color: 'var(--side-fg, #fff)' }}>
-                <b className="tracking-wide">GUEST DEMO</b>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 sm:px-6 py-2 text-[13px]" style={{ background: 'var(--pf-dark, #222)', color: 'var(--side-fg, #fff)' }}>
+                <b>Guest demo</b>
                 <span style={{ opacity: .75 }}>Sample data, a few features, nothing is saved.</span>
                 <Link href="/login?tab=signup" className="ml-auto font-bold underline underline-offset-2">Get the full system →</Link>
               </div>

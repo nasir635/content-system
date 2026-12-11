@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import 'katex/dist/katex.min.css'
@@ -13,6 +13,15 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'sw
 export const metadata: Metadata = {
   title: 'Content OS',
   description: 'Your personal content inspiration & scripting portal',
+  applicationName: 'Content OS',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { capable: true, title: 'Content OS', statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
+}
+
+// iOS: draw under the notch/home bar (safe areas handled in CSS), allow pinch zoom for accessibility.
+export const viewport: Viewport = {
+  width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#F7F7F5',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

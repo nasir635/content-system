@@ -6,10 +6,10 @@ export function PageTop({ title, sub, children }: { title: string; sub?: string;
   return (
     <div className="pf-top">
       <div className="min-w-0">
-        <h1 className="pf-h1 truncate">{title}</h1>
-        {sub && <p className="pf-sub truncate">{sub}</p>}
+        <h1 className="pf-h1 truncate" title={title}>{title}</h1>
+        {sub && <p className="pf-sub">{sub}</p>}
       </div>
-      <div className="flex items-center gap-2 flex-shrink-0">{children}</div>
+      <div className="flex items-center gap-2 sm:flex-shrink-0">{children}</div>
     </div>
   )
 }
@@ -28,14 +28,14 @@ export function Modal({ open, onClose, title, children, width = 480 }: {
       {open && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: 'rgba(20,20,20,0.45)', backdropFilter: 'blur(5px)' }}
+          style={{ background: 'rgba(32,33,31,0.4)' }}
           onClick={e => { if (e.target === e.currentTarget) onClose() }}>
-          <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }}
-            className="w-full rounded-xl overflow-hidden flex flex-col"
-            style={{ maxWidth: width, background: 'var(--card)', border: '1px solid var(--border)', boxShadow: '0 24px 64px rgba(0,0,0,.25)', maxHeight: '90vh' }}>
-            <div className="flex items-center justify-between px-5 py-3.5" style={{ borderBottom: '1px solid var(--border)' }}>
-              <h2 className="font-bold text-[15px]" style={{ color: 'var(--text)' }}>{title}</h2>
-              <button onClick={onClose} aria-label="Close" style={{ color: 'var(--muted)', fontSize: 20, lineHeight: 1 }}>×</button>
+          <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 12, opacity: 0 }} transition={{ duration: 0.2, ease: [0.2, 0.7, 0.2, 1] }}
+            className="w-full rounded-[16px] overflow-hidden flex flex-col" role="dialog" aria-modal="true" aria-label={title}
+            style={{ maxWidth: width, background: 'var(--card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-3)', maxHeight: '90vh' }}>
+            <div className="flex items-center justify-between px-5 py-3" style={{ borderBottom: '1px solid var(--border)' }}>
+              <h2 className="font-semibold text-[17px]" style={{ color: 'var(--text)' }}>{title}</h2>
+              <button onClick={onClose} aria-label="Close" className="app-iconbtn" style={{ color: 'var(--text-2)', fontSize: 22, lineHeight: 1 }}>×</button>
             </div>
             <div className="p-5 overflow-y-auto space-y-3">{children}</div>
           </motion.div>
@@ -57,8 +57,8 @@ export function Field({ label, children }: { label: string; children: React.Reac
 export function Empty({ title, hint, children }: { title: string; hint?: string; children?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center text-center gap-2 py-10">
-      <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{title}</p>
-      {hint && <p className="text-xs max-w-sm" style={{ color: 'var(--muted)' }}>{hint}</p>}
+      <p className="text-[16px] font-semibold" style={{ color: 'var(--text)' }}>{title}</p>
+      {hint && <p className="text-[14px] max-w-md leading-[1.55]" style={{ color: 'var(--text-2)' }}>{hint}</p>}
       {children}
     </div>
   )

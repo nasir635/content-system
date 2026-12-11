@@ -52,18 +52,18 @@ export default function ScriptsPage() {
   ]
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg-soft)' }}>
+    <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
       <div className="sticky top-0 z-30" style={{ background: 'var(--topbar)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderBottom: '1px solid var(--border)' }}>
-        <div className="flex items-center justify-between px-6 py-4 max-w-5xl mx-auto gap-3">
-          <h1 className="font-bold text-[18px]" style={{ color: 'var(--text)' }}>Scripts</h1>
-          <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 max-w-5xl mx-auto">
+          <h1 className="pf-h1">Scripts</h1>
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             {categories.length > 0 && (
               <select value={filterCat} onChange={e => setFilterCat(e.target.value)} className="cs-input" style={{ width: 'auto', paddingRight: 28, fontWeight: 600 }}>
                 <option value="">All categories</option>
                 {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
               </select>
             )}
-            <div className="flex items-center gap-2 px-3 rounded-md" style={{ background: 'var(--card)', border: '1px solid var(--border-strong)', height: 38, minWidth: 190 }}>
+            <div className="flex items-center gap-2 px-3 rounded-md" style={{ background: 'var(--card)', border: '1px solid var(--border-strong)', minHeight: 44, minWidth: 0, flex: '1 1 180px' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
               <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search scripts…" className="flex-1 bg-transparent outline-none text-sm" style={{ color: 'var(--text)' }} />
             </div>

@@ -632,3 +632,80 @@ svg [data-hover]:hover { opacity: .85; }
   .cs-btn:active, .cs-btn-outline:active, .pf-pill:active, .nav-link:hover svg { transform: none !important; }
 }
 @media (hover: none) { .pf-card::after, .glass-card::after, .glossy-card::after, .stat-card::after, .pf-kpi::after, .pf-day::after, .fx::after { display: none; } }
+
+/* ═════════ App shell, responsive + iOS ═════════ */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+a, button, [role="button"], summary, label { touch-action: manipulation; }
+:root { --side-w: 232px; --bar-h: 52px; }
+
+.app-side { position: fixed; top: 0; left: 0; bottom: 0; width: var(--side-w); z-index: 60; overflow: hidden; transition: transform var(--t-base) var(--ease-out); }
+.app-main { margin-left: var(--side-w); min-height: 100vh; min-height: 100dvh; }
+.app-mobilebar, .app-backdrop { display: none; }
+.app-iconbtn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; color: var(--text); }
+.app-iconbtn:hover { background: var(--bg-soft2); }
+
+@media (max-width: 1023px) {
+  .app-side { width: min(320px, 86vw); transform: translateX(-102%); box-shadow: var(--shadow-3); padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  .app-side.is-open { transform: translateX(0); }
+  .app-main { margin-left: 0; }
+  .app-mobilebar { display: flex; align-items: center; gap: 4px; position: sticky; top: 0; z-index: 35; min-height: calc(var(--bar-h) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-left)) 0 max(8px, env(safe-area-inset-right)); background: var(--topbar); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); font-size: 16px; }
+  .app-backdrop { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(32,33,31,.4); animation: fadein var(--t-base) var(--ease-out); }
+  .pf-top { top: calc(var(--bar-h) + env(safe-area-inset-top)); z-index: 30; flex-wrap: wrap; }
+  .pf-top > div:last-child { flex-wrap: wrap; }
+}
+@keyframes fadein { from { opacity: 0 } to { opacity: 1 } }
+
+/* safe areas for full-bleed standalone screens and content */
+.pf-body { padding-left: max(var(--s4), env(safe-area-inset-left)); padding-right: max(var(--s4), env(safe-area-inset-right)); padding-bottom: max(var(--s6), calc(env(safe-area-inset-bottom) + 16px)); }
+@media (min-width: 901px) { .pf-body { padding-left: var(--s7); padding-right: var(--s7); } }
+
+/* Touch: 44px targets, 16px form text (iOS zooms into smaller inputs) */
+@media (pointer: coarse), (max-width: 1023px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]), select, textarea, .cs-input, .pf-field, .cs-tb-select, .cs-tb-size-input { font-size: 16px !important; }
+  .cs-btn, .cs-btn-outline, .glossy-btn, .cs-input, select.cs-input { min-height: 44px; }
+  .pf-pill { min-height: 40px; padding: 6px 14px; }
+  .nav-link { min-height: 44px; }
+  .pf-check { min-height: 44px; align-items: center; }
+  .pf-check input { width: 22px; height: 22px; }
+  .cs-tb-btn { min-width: 40px; min-height: 40px; }
+  .hs-tab { min-height: 44px; }
+}
+
+/* Wide content scrolls inside its own region, never the page */
+.pf-card.overflow-x-auto, .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+.pf-table { min-width: 560px; }
+.cs-toolbar { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.my-masonry-grid { gap: 12px; }
+
+@media (max-width: 767px) {
+  .pf-card { padding: var(--s4); }
+  .pf-kpi { padding: var(--s3) var(--s4); }
+  .pf-kpi b { font-size: 26px; }
+  .cs-page-cover { padding: 16px 16px 0; }
+  .cs-page-body { padding: 16px 16px 48px; }
+  .ProseMirror { font-size: 17px; }
+}
+/* Dialogs: full-width sheet feel on phones, respect home bar */
+@media (max-width: 640px) {
+  .fixed.inset-0.z-50 { padding: 8px !important; padding-bottom: max(8px, env(safe-area-inset-bottom)) !important; align-items: flex-end !important; }
+}
+.toast { bottom: max(16px, env(safe-area-inset-bottom)); }
+
+/* Page-level sticky headers sit below the mobile bar */
+@media (max-width: 1023px) { .sticky.top-0 { top: calc(var(--bar-h) + env(safe-area-inset-top)) !important; } }
+/* Hover-revealed actions must also be reachable by touch and keyboard */
+@media (hover: none) { .group-hover\:opacity-100 { opacity: 1 !important; } .opacity-0.group-hover\:opacity-100 { opacity: .75 !important; } }
+.group:focus-within .group-hover\:opacity-100, .group-hover\:opacity-100:focus-visible { opacity: 1 !important; }
+@media (pointer: coarse), (max-width: 1023px) {
+  .pf-day button, .pf-ghost, .pf-table button, .chip button { min-height: 40px; min-width: 40px; }
+  .pf-ghost { padding: 8px 12px; }
+}
+
+/* Month calendars: weekly grid on wide screens, readable day cards below (weekday is printed on every card) */
+@media (max-width: 1279px) {
+  .pf-grid7 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pf-gridhead, .pf-day.is-off { display: none; }
+  .pf-day { min-height: 0; }
+}
+@media (max-width: 767px) { .pf-grid7 { grid-template-columns: minmax(0, 1fr); } .pf-day { padding: 12px; } }

@@ -50,5 +50,5 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   // Run on everything except Next internals and the static icon files.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg|icon|apple-icon|robots.txt|sitemap.xml).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg|icon|apple-icon|manifest.webmanifest|robots.txt|sitemap.xml).*)'],
 }

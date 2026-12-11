@@ -129,7 +129,7 @@ const NAV_GROUPS = [
   },
 ]
 
-export function Sidebar() {
+export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: () => void }) {
   const pathname = usePathname()
   const portalName = useStore(s => s.settings.portalName) || 'Content OS'
   const profile = getProfile(useStore(s => s.profileId))
@@ -138,9 +138,9 @@ export function Sidebar() {
 
   return (
     <aside
-      className="fixed top-0 left-0 h-full flex flex-col z-40"
+      className={`app-side flex flex-col ${open ? 'is-open' : ''}`}
+      aria-label="Main navigation"
       style={{
-        width: 220,
         background: 'var(--side-bg)',
         borderRight: '1px solid var(--side-line)',
       }}
@@ -158,7 +158,7 @@ export function Sidebar() {
           </div>
         </div>
         {guest ? (
-          <Link href="/login?tab=signup" className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-bold py-2 rounded-[10px]"
+          <Link href="/login?tab=signup" className="mt-3 flex items-center justify-center gap-1.5 text-[13px] font-semibold py-2.5 rounded-[10px]"
             style={{ background: 'var(--primary)', color: '#fff' }}>
             Create an account
           </Link>
@@ -183,7 +183,7 @@ export function Sidebar() {
                 const locked = guest && !GUEST_OK.includes(href)
                 return (
                   <Link
-                    key={href}
+                    key={href} onClick={onClose}
                     href={locked ? `/locked?f=${encodeURIComponent(href)}` : href}
                     className="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-[10px]"
                     aria-current={active ? 'page' : undefined}
@@ -209,10 +209,10 @@ export function Sidebar() {
 
       {/* Footer */}
       <div className="px-4 py-3 space-y-1.5" style={{ borderTop: '1px solid var(--side-line)' }}>
-        <p className="text-[10px] font-medium truncate" style={{ color: 'var(--side-muted)' }}>
+        <p className="text-[12px] font-medium truncate" style={{ color: 'var(--side-muted)' }}>
           {guest ? 'Guest · sample data' : role === 'owner' ? 'Owner' : email}
         </p>
-        <div className="flex items-center gap-3 text-[11px] font-semibold" style={{ color: 'var(--side-fg)' }}>
+        <div className="flex items-center gap-4 text-[13px] font-semibold" style={{ color: 'var(--side-fg)' }}>
           {role === 'owner' && <Link href="/admin" className="underline underline-offset-2">Admin</Link>}
           {role === 'user' && <Link href="/account" className="underline underline-offset-2">Account</Link>}
           {guest && <Link href="/" className="underline underline-offset-2">Home</Link>}

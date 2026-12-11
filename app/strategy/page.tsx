@@ -72,12 +72,12 @@ export default function StrategyPage() {
       <div className="pf-body space-y-5">
 
         {isOwner && !legacyImported && scripts.length === 0 && inspirations.length === 0 && (
-          <div className="pf-card flex items-center justify-between gap-4">
+          <div className="pf-card flex flex-wrap items-center justify-between gap-4">
             <div>
               <h3>Bring over your existing workspace?</h3>
-              <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>Your original scripts, inspirations, references and plans (from before profiles existed) can be copied into this profile. Do this for the profile they belong to.</p>
+              <p className="text-[14px] mt-1" style={{ color: 'var(--muted)' }}>Your original scripts, inspirations, references and plans (from before profiles existed) can be copied into this profile. Do this for the profile they belong to.</p>
             </div>
-            <div className="flex gap-2 flex-shrink-0">
+            <div className="flex gap-2">
               <button className="cs-btn-outline" onClick={() => useStore.getState().patch(() => ({ legacyImported: true }))}>Not here</button>
               <button className="cs-btn" onClick={async () => { const n = await importLegacy(); toast(n ? `Imported ${n} items` : 'No previous data found') }}>Import</button>
             </div>

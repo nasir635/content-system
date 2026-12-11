@@ -30,7 +30,7 @@ export function MonthGrid({ y, m, render }: { y: number; m: number; render: (key
   const order = [1, 2, 3, 4, 5, 6, 0]
   return (
     <div>
-      <div className="pf-grid7 mb-2">
+      <div className="pf-grid7 pf-gridhead mb-2">
         {order.map(w => <div key={w} className="pf-label text-center">{WEEKDAYS[w]}</div>)}
       </div>
       <div className="pf-grid7">
@@ -42,7 +42,7 @@ export function MonthGrid({ y, m, render }: { y: number; m: number; render: (key
             <div key={i} className={`pf-day ${key === today ? 'is-today' : ''}`}>
               <div className="flex items-center justify-between">
                 <span className="text-[12px] font-extrabold" style={{ color: key === today ? 'var(--pf-primary)' : 'var(--text-2)' }}>{d}</span>
-                <span className="text-[10px]" style={{ color: 'var(--faint)' }}>{WEEKDAYS[wd]}</span>
+                <span className="text-[12px]" style={{ color: 'var(--muted)' }}>{WEEKDAYS[wd]}</span>
               </div>
               {render(key, d, wd)}
             </div>

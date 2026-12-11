@@ -99,12 +99,12 @@ export default function InspirationsPage() {
   }, [inspirations, search, filterCat])
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg-soft)' }}>
+    <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
       <div className="sticky top-0 z-30" style={{ background: 'var(--topbar)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderBottom: '1px solid var(--border)' }}>
-        <div className="flex items-center justify-between px-5 py-4 max-w-5xl mx-auto">
-          <h1 className="font-bold text-[18px]" style={{ color: 'var(--text)' }}>Inspirations</h1>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'var(--card)', border: '1.5px solid var(--border)', minWidth: 180 }}>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 max-w-5xl mx-auto">
+          <h1 className="pf-h1">Inspirations</h1>
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'var(--card)', border: '1.5px solid var(--border)', minWidth: 0, flex: '1 1 180px', minHeight: 44 }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
               <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search inspirations…" className="flex-1 bg-transparent outline-none text-sm" style={{ color: 'var(--text)' }} />
               {search && (
