@@ -157,4 +157,155 @@ export interface AppData {
   timeBlocks: TimeBlock[]
   todos: TodoItem[]
   settings: AppSettings
+  // ── per-profile ecosystem (added) ──
+  connections: Connection[]
+  metrics: MetricSnapshot[]        // manually logged snapshots
+  posts: PostRecord[]              // manually logged posts
+  research: ResearchItem[]         // manually added ideas
+  researchState: Record<string, ResearchStatus>
+  days: DayCell[]                  // blocked calendar
+  shoots: ShootItem[]
+  shootBrief: Record<string, string>
+  postSlots: PostSlot[]
+  postTemplate: TemplateSlot[]
+  checkRuns: CheckRun[]
+  moodboards: MoodBoard[]
+  moodItems: MoodItem[]
+  legacyImported?: boolean
 }
+
+// ── PLATFORMS & CONNECTIONS ──────────────────────────────────
+export type Platform = 'instagram' | 'tiktok' | 'pinterest' | 'facebook'
+export const PLATFORMS: { id: Platform; label: string; short: string }[] = [
+  { id: 'instagram', label: 'Instagram', short: 'IG' },
+  { id: 'tiktok',    label: 'TikTok',    short: 'TT' },
+  { id: 'pinterest', label: 'Pinterest', short: 'PN' },
+  { id: 'facebook',  label: 'Facebook',  short: 'FB' },
+]
+
+export interface Connection {
+  platform: Platform
+  handle: string
+  url: string
+  note?: string
+}
+
+// Everything an Instagram/TikTok/etc. dashboard offers, all optional.
+export interface MetricSnapshot {
+  id: string
+  platform: Platform
+  date: string            // YYYY-MM-DD
+  followers?: number
+  following?: number
+  posts?: number
+  reach?: number
+  views?: number
+  impressions?: number
+  profileVisits?: number
+  accountsEngaged?: number
+  interactions?: number
+  likes?: number
+  comments?: number
+  shares?: number
+  saves?: number
+  newFollowers?: number
+  unfollows?: number
+  websiteClicks?: number
+  source?: string
+}
+
+export interface PostRecord {
+  id: string
+  platform: Platform
+  url: string
+  caption: string
+  type: string            // reel | carousel | image | video | pin | story
+  postedAt: string
+  thumbnail?: string
+  views?: number
+  reach?: number
+  likes?: number
+  comments?: number
+  shares?: number
+  saves?: number
+  avgWatchSec?: number
+  durationSec?: number
+  source?: string
+}
+
+export type ResearchType = 'hook' | 'topic' | 'script' | 'arc' | 'viral'
+export type ResearchStatus = 'new' | 'saved' | 'used' | 'dismissed'
+export interface ResearchItem {
+  id: string
+  date: string            // YYYY-MM-DD batch
+  type: ResearchType
+  title: string
+  body: string
+  sourceUrl?: string
+  sourceHandle?: string
+  videoUrl?: string
+  stats?: string
+  platform?: Platform
+  manual?: boolean
+}
+
+// ── CALENDAR / SHOOTING / POSTING ────────────────────────────
+export interface DayTask { id: string; text: string; done: boolean }
+export interface DayCell { date: string; goal: string; tasks: DayTask[] }
+
+export interface ShootItem {
+  id: string
+  title: string
+  details: string
+  location?: string
+  weekday?: number        // 0-6 (Sun-6) recurring shoot day
+  date?: string           // specific date
+  prep: string
+  afterShoot: string
+  status: 'todo' | 'prepped' | 'shot'
+  scriptId?: string
+  createdAt: string
+}
+
+export interface PostSlot {
+  id: string
+  date: string
+  time?: string
+  platform: Platform
+  format: string          // reel | carousel | story | video | pin | photo
+  title: string
+  caption?: string
+  scriptId?: string
+  status: 'idea' | 'scheduled' | 'posted'
+}
+export interface TemplateSlot { id: string; weekday: number; time?: string; platform: Platform; format: string; title: string }
+
+// ── CHECKLIST RUNS (before script / before post / after post) ─
+export type CheckPhase = 'before-script' | 'before-post' | 'after-post'
+export interface RefRow { id: string; url: string; format: string; visual: string; spoken: string; text: string }
+export interface CheckRun {
+  id: string
+  phase: CheckPhase
+  title: string
+  scriptId?: string
+  postId?: string
+  ticks: Record<string, boolean>
+  notes: Record<string, string>
+  values: Record<string, string>
+  refs?: RefRow[]
+  createdAt: string
+  updatedAt: string
+}
+
+// ── MOODBOARD ────────────────────────────────────────────────
+export interface MoodBoard { id: string; name: string; source: 'pinterest' | 'cosmos' | 'other'; url: string; image?: string; description?: string }
+export interface MoodItem { id: string; boardId?: string; kind: 'image' | 'link'; url: string; image?: string; title?: string; source?: string }
+
+// ── SERVER FEED (read-only, fetched/ingested) ────────────────
+export interface FeedData {
+  metrics: MetricSnapshot[]
+  posts: PostRecord[]
+  research: ResearchItem[]
+  updatedAt?: string
+}
+

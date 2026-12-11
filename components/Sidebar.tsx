@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useStore } from '@/lib/store'
+import { getProfile } from '@/lib/profiles'
 
 const IcoDashboard = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -53,33 +54,70 @@ const IcoToday = () => (
   </svg>
 )
 
+const IcoChart = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+)
+const IcoSearch = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+)
+const IcoCam = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+)
+const IcoSend = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+)
+const IcoCheck = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+)
+const IcoPalette = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 000 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0022 10.8C22 5.9 17.5 2 12 2z"/></svg>
+)
+const IcoPlug = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 01-12 0V8zM12 18v4"/></svg>
+)
+
 const NAV_GROUPS = [
   {
-    label: 'OVERVIEW',
+    label: 'STRATEGY',
     items: [
-      { href: '/',              label: 'Dashboard',    Icon: IcoDashboard  },
-      { href: '/today',         label: 'Today',        Icon: IcoToday      },
+      { href: '/strategy',      label: 'Strategy Dashboard', Icon: IcoChart  },
+      { href: '/research',      label: 'Daily Research',     Icon: IcoSearch },
+      { href: '/overview',      label: 'Workspace Overview', Icon: IcoDashboard },
     ],
   },
   {
-    label: 'CONTENT',
+    label: 'PLAN',
+    items: [
+      { href: '/calendar',      label: 'Goals Calendar',     Icon: IcoCalendar },
+      { href: '/shooting',      label: 'Shooting Requirements', Icon: IcoCam },
+      { href: '/posting',       label: 'Posting Calendar',   Icon: IcoSend },
+      { href: '/today',         label: 'Today',              Icon: IcoToday      },
+    ],
+  },
+  {
+    label: 'CREATE',
     items: [
       { href: '/inspirations',  label: 'Inspirations',       Icon: IcoBulb     },
       { href: '/scripts',       label: 'Scripts',            Icon: IcoScript   },
       { href: '/references',    label: 'References',         Icon: IcoRef      },
+      { href: '/moodboard',     label: 'Moodboard',          Icon: IcoPalette  },
     ],
   },
   {
-    label: 'PLANNING',
+    label: 'CHECKS',
+    items: [
+      { href: '/before-script', label: 'Before Writing',     Icon: IcoCheck },
+      { href: '/before-post',   label: 'Before Posting',     Icon: IcoCheck },
+      { href: '/after-post',    label: 'After Posting',      Icon: IcoChart },
+    ],
+  },
+  {
+    label: 'SYSTEM',
     items: [
       { href: '/categories',    label: 'Content Categories', Icon: IcoTags     },
-      { href: '/planner',       label: 'Planner',            Icon: IcoCalendar },
-    ],
-  },
-  {
-    label: 'TOOLS',
-    items: [
-      { href: '/settings',      label: 'Settings',     Icon: IcoSettings   },
+      { href: '/planner',       label: 'Category Planner',   Icon: IcoCalendar },
+      { href: '/connections',   label: 'Connections',        Icon: IcoPlug     },
+      { href: '/settings',      label: 'Settings',           Icon: IcoSettings },
     ],
   },
 ]
@@ -87,6 +125,7 @@ const NAV_GROUPS = [
 export function Sidebar() {
   const pathname = usePathname()
   const portalName = useStore(s => s.settings.portalName) || 'Content OS'
+  const profile = getProfile(useStore(s => s.profileId))
 
   return (
     <aside
@@ -97,21 +136,31 @@ export function Sidebar() {
         borderRight: '1px solid #DFE3EB',
       }}
     >
-      {/* Logo */}
-      <div className="px-5 py-5" style={{ borderBottom: '1px solid rgba(208,221,230,0.4)' }}>
-        <div className="flex items-center gap-2">
-          <div
-            className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
-            style={{ background: 'linear-gradient(135deg, #33475B 0%, #516F90 100%)' }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-            </svg>
+      {/* Profile header */}
+      <div className="px-4 py-4" style={{ borderBottom: '1px solid rgba(208,221,230,0.4)' }}>
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 font-bold text-sm"
+            style={{ background: profile?.palette.primary ?? '#33475B', color: '#fff' }}>
+            {(profile?.name ?? portalName).charAt(0).toUpperCase()}
           </div>
-          <span className="font-bold text-sm tracking-tight truncate" style={{ color: '#33475B' }}>
-            {portalName}
-          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-bold text-[13px] tracking-tight truncate" style={{ color: 'var(--text)' }}>{profile?.name ?? portalName}</p>
+            <p className="text-[10px] truncate" style={{ color: 'var(--muted)' }}>{profile?.handle ? `@${profile.handle}` : portalName}</p>
+          </div>
         </div>
+        {profile && (
+          <div className="flex h-1.5 rounded-full overflow-hidden mt-3" title="60 / 30 / 10 palette">
+            <span style={{ flex: 6, background: profile.palette.dominant, borderRight: '1px solid rgba(0,0,0,.06)' }} />
+            <span style={{ flex: 1.5, background: profile.palette.light }} />
+            <span style={{ flex: 1.5, background: profile.palette.dark }} />
+            <span style={{ flex: 0.5, background: profile.palette.accent1 }} />
+            <span style={{ flex: 0.5, background: profile.palette.accent2 }} />
+          </div>
+        )}
+        <Link href="/" className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold py-1.5 rounded-md transition-colors"
+          style={{ border: '1px solid var(--border)', color: 'var(--text-2)' }}>
+          ⇄ Switch profile
+        </Link>
       </div>
 
       {/* Nav groups */}
@@ -123,15 +172,15 @@ export function Sidebar() {
             </p>
             <div className="space-y-0.5">
               {group.items.map(({ href, label, Icon }) => {
-                const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
+                const active = pathname.startsWith(href)
                 return (
                   <Link
                     key={href}
                     href={href}
                     className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors"
                     style={{
-                      background: active ? '#FFF1ED' : 'transparent',
-                      color: active ? '#FF7A59' : '#516F90',
+                      background: active ? 'var(--primary-soft)' : 'transparent',
+                      color: active ? 'var(--primary)' : '#516F90',
                       fontWeight: active ? 600 : 500,
                       fontSize: 13,
                     }}
@@ -148,8 +197,8 @@ export function Sidebar() {
 
       {/* Footer */}
       <div className="px-4 py-4" style={{ borderTop: '1px solid rgba(208,221,230,0.4)' }}>
-        <p className="text-[10px] font-medium" style={{ color: '#99ACC2' }}>Faasle Content OS</p>
-        <p className="text-[9px]" style={{ color: '#CBD6E2' }}>v1.0</p>
+        <p className="text-[10px] font-medium" style={{ color: '#99ACC2' }}>Content OS · {profile?.name}</p>
+        <p className="text-[9px]" style={{ color: '#CBD6E2' }}>9 profiles · separate data</p>
       </div>
     </aside>
   )

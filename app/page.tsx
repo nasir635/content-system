@@ -1,243 +1,91 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { motion } from 'framer-motion'
+import { PROFILES, type ProfileDef } from '@/lib/profiles'
 import { useStore } from '@/lib/store'
-import { AddInspirationModal } from '@/components/AddInspirationModal'
-import { toast } from '@/lib/toast'
-import type { Inspiration, Script } from '@/lib/types'
-import { v4 as uuid } from 'uuid'
+import { fmtNum } from '@/lib/dates'
 
-function StatCard({ value, label, accent }: { value: number; label: string; accent?: string }) {
-  return (
-    <div className="stat-card flex-1 min-w-0" style={{ borderLeft: `4px solid ${accent ?? '#516F90'}` }}>
-      <p className="text-3xl font-bold" style={{ color: '#33475B' }}>{value}</p>
-      <p className="text-xs mt-1 font-medium" style={{ color: '#7C98B6' }}>{label}</p>
-    </div>
-  )
+function isDark(hex: string) {
+  const n = parseInt(hex.replace('#', ''), 16)
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255
+  return (r * 299 + g * 587 + b * 114) / 1000 < 150
 }
 
-function inspoLabel(i: Inspiration): string {
-  if (i.title) return i.title
-  if (i.howToUse) return i.howToUse
-  try { return new URL(i.url).hostname.replace('www.', '') } catch { return i.url }
+interface Peek { scripts: number; followers?: number }
+function peek(id: string): Peek | null {
+  try {
+    const raw = localStorage.getItem(`content-system-store:${id}`)
+    if (!raw) return null
+    const d = JSON.parse(raw)
+    const igs = (d.metrics ?? []).filter((m: { platform: string; followers?: number }) => m.followers != null)
+    return { scripts: d.scripts?.length ?? 0, followers: igs.length ? igs[igs.length - 1].followers : undefined }
+  } catch { return null }
 }
 
-function MiniCard({ item, onClick }: { item: Inspiration; onClick: () => void }) {
-  const cover = item.coverImage || item.screenshots?.[0]?.imageUrl
-  const label = inspoLabel(item)
+function Card({ p, i, stats, onPick }: { p: ProfileDef; i: number; stats: Peek | null; onPick: () => void }) {
+  const c = p.palette
+  // Card surface = the profile's dominant colour; if that is a light cotton, use its dark neutral.
+  const bg = isDark(c.dominant) || c.dominant !== c.light ? c.dominant : c.dark
+  const fg = isDark(bg) ? '#fff' : c.dark
+  const sub = isDark(bg) ? 'rgba(255,255,255,.72)' : 'rgba(0,0,0,.6)'
   return (
-    <button onClick={onClick}
-      className="flex-shrink-0 rounded-lg overflow-hidden cursor-pointer relative"
-      style={{ width: 140, height: 180, boxShadow: '0 4px 16px rgba(47,65,86,0.12)', transition: 'transform 0.18s ease' }}
-      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = 'scale(1.03)' }}
-      onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = 'scale(1)' }}
-    >
-      {cover
-        // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={cover} alt={label} className="w-full h-full object-cover" draggable={false} />
-        : <div className="w-full h-full flex items-center justify-center text-white font-bold text-2xl"
-            style={{ background: 'linear-gradient(135deg, #516F90 0%, #CBD6E2 100%)' }}>
-            {label.charAt(0).toUpperCase()}
-          </div>
-      }
-      <div className="absolute bottom-0 left-0 right-0 px-2 py-2"
-        style={{ background: 'rgba(255,255,255,0.88)', backdropFilter: 'blur(10px)' }}>
-        <p className="font-semibold leading-tight truncate" style={{ fontSize: 11, color: '#33475B' }}>{label}</p>
-        <p className="capitalize truncate" style={{ fontSize: 10, color: '#7C98B6', marginTop: 2 }}>{item.category}</p>
+    <motion.button
+      initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
+      whileHover={{ y: -4 }} onClick={onPick}
+      className="text-left rounded-2xl overflow-hidden flex flex-col"
+      style={{ background: bg, color: fg, boxShadow: '0 10px 30px rgba(0,0,0,.18)', minHeight: 210 }}>
+      <div className="p-5 flex-1 flex flex-col">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-bold tracking-[.18em]" style={{ color: sub }}>PROFILE {String(i + 1).padStart(2, '0')}</span>
+          <span className="text-lg" style={{ color: sub }}>↗</span>
+        </div>
+        <h2 className="text-[22px] font-extrabold tracking-tight mt-4 leading-tight">{p.name}</h2>
+        <p className="text-xs mt-0.5 font-medium" style={{ color: sub }}>{p.handle ? `@${p.handle}` : 'handle not set yet'}</p>
+        <p className="text-[13px] mt-3 leading-snug" style={{ color: sub }}>{p.tagline}</p>
+        <div className="mt-auto pt-4 flex items-center gap-4 text-[11px] font-semibold" style={{ color: sub }}>
+          {stats ? <><span>{stats.scripts} scripts</span>{stats.followers != null && <span>{fmtNum(stats.followers)} followers</span>}</> : <span>New workspace</span>}
+        </div>
       </div>
-    </button>
+      {/* 60 / 30 / 10 palette strip */}
+      <div className="flex h-2.5">
+        <span style={{ flex: 6, background: c.dominant, borderTop: '1px solid rgba(255,255,255,.2)' }} />
+        <span style={{ flex: 1.5, background: c.light }} />
+        <span style={{ flex: 1.5, background: c.dark }} />
+        <span style={{ flex: 0.6, background: c.accent1 }} />
+        <span style={{ flex: 0.6, background: c.accent2 }} />
+      </div>
+    </motion.button>
   )
 }
 
-const QA_ICONS: Record<string, React.ReactNode> = {
-  inspiration: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#516F90" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 015 11.95V17a1 1 0 01-1 1H8a1 1 0 01-1-1v-3.05A7 7 0 0112 2z"/></svg>,
-  script: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#516F90" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
-  reference: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#516F90" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>,
-  planner: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#516F90" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
-  today: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#516F90" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>,
-}
-
-export default function HomePage() {
-  const { inspirations, scripts, references, categories, settings, addInspiration, addReference } = useStore()
-  const [addOpen, setAddOpen] = useState(false)
+export default function ProfilePicker() {
   const router = useRouter()
+  const switchProfile = useStore(s => s.switchProfile)
+  const [stats, setStats] = useState<Record<string, Peek | null>>({})
 
-  const readyCount   = scripts.filter(s => s.status === 'ready').length
-  const shotCount    = scripts.filter(s => s.status === 'shot').length
-  const draftCount   = scripts.filter(s => s.status === 'draft').length
-  const totalScripts = scripts.length
-  const recent       = inspirations.slice(0, 6)
-  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+  useEffect(() => {
+    setStats(Object.fromEntries(PROFILES.map(p => [p.id, peek(p.id)])))
+  }, [])
 
-  function newScript() {
-    const now = new Date().toISOString()
-    const s: Script = {
-      id: uuid(), title: 'Untitled Script', category: '', status: 'draft',
-      content: '', visualRefs: [], music: [], createdAt: now, updatedAt: now,
-    }
-    useStore.getState().addScript(s)
-    router.push(`/scripts/${s.id}`)
+  function pick(id: string) {
+    switchProfile(id)
+    router.push('/strategy')
   }
 
-  const quickActions = [
-    { key: 'inspiration', label: 'Add Inspiration',   action: () => setAddOpen(true) },
-    { key: 'script',      label: 'New Script',         action: newScript },
-    { key: 'today',       label: 'Plan My Day',        action: () => router.push('/today') },
-    { key: 'reference',   label: 'Browse References',  action: () => router.push('/references') },
-    { key: 'planner',     label: 'Open Planner',       action: () => router.push('/planner') },
-  ]
-
   return (
-    <div className="min-h-screen" style={{ background: '#F5F8FA' }}>
-
-      {/* Top bar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between px-5 py-4"
-        style={{ background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #DFE3EB' }}>
-        <div>
-          <h1 className="font-bold text-[18px]" style={{ color: '#33475B' }}>
-            {settings.ownerName ? `Welcome back, ${settings.ownerName}` : 'Welcome back'}
-          </h1>
-          <p className="text-xs mt-0.5" style={{ color: '#7C98B6' }}>{today}</p>
-        </div>
-        <button className="cs-btn flex items-center gap-2" onClick={() => setAddOpen(true)}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
-            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          Add Inspiration
-        </button>
-      </div>
-
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-
-        {/* Stats row */}
-        <div className="flex gap-3 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
-          <StatCard value={inspirations.length} label="Inspirations"   accent="#516F90" />
-          <StatCard value={scripts.length}      label="Scripts"        accent="#33475B" />
-          <StatCard value={readyCount}          label="Ready to Shoot" accent="#516F90" />
-          <StatCard value={references.length}   label="References"     accent="#CBD6E2" />
-        </div>
-
-        {/* Two-column grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-
-          {/* LEFT — 2/3 */}
-          <div className="lg:col-span-2 space-y-5">
-
-            {/* Recent Inspirations */}
-            <div className="glass-card p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-bold text-[15px]" style={{ color: '#33475B' }}>Recent Inspirations</h2>
-                <button className="text-xs font-semibold" style={{ color: '#516F90' }} onClick={() => router.push('/inspirations')}>See all</button>
-              </div>
-              {recent.length === 0 ? (
-                <div className="flex flex-col items-center py-10 gap-3 text-center">
-                  <p className="text-sm font-semibold" style={{ color: '#33475B' }}>No inspirations yet</p>
-                  <p className="text-xs" style={{ color: '#7C98B6' }}>Paste a reel or any link to get started</p>
-                  <button className="cs-btn mt-1" onClick={() => setAddOpen(true)}>Add first inspiration</button>
-                </div>
-              ) : (
-                <div className="flex gap-3 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
-                  {recent.map(d => (
-                    <MiniCard key={d.id} item={d} onClick={() => router.push(`/inspirations/${d.id}`)} />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Script Pipeline */}
-            <div className="glass-card p-5">
-              <h2 className="font-bold text-[15px] mb-4" style={{ color: '#33475B' }}>Script Pipeline</h2>
-              {scripts.length === 0 ? (
-                <p className="text-sm text-center py-6" style={{ color: '#7C98B6' }}>No scripts yet.</p>
-              ) : (
-                <div className="space-y-3">
-                  {[
-                    { label: 'Draft',          count: draftCount,  color: '#CBD6E2', total: totalScripts },
-                    { label: 'Ready to Shoot', count: readyCount,  color: '#516F90', total: totalScripts },
-                    { label: 'Shot',           count: shotCount,   color: '#33475B', total: totalScripts },
-                  ].map(({ label, count, color, total }) => (
-                    <div key={label}>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-semibold" style={{ color: '#516F90' }}>{label}</span>
-                        <span className="text-xs font-bold" style={{ color: '#33475B' }}>{count}</span>
-                      </div>
-                      <div className="h-2 rounded-full overflow-hidden" style={{ background: '#EAF0F6' }}>
-                        <div className="h-full rounded-full transition-all duration-500"
-                          style={{ width: total > 0 ? `${(count/total)*100}%` : '0%', background: color }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* RIGHT — 1/3 */}
-          <div className="space-y-5">
-
-            {/* Quick Actions */}
-            <div className="glass-card p-5">
-              <h2 className="font-bold text-[15px] mb-4" style={{ color: '#33475B' }}>Quick Actions</h2>
-              <div className="space-y-2">
-                {quickActions.map(({ key, label, action }) => (
-                  <button key={key}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all"
-                    style={{ background: '#F5F8FA', border: '1px solid #DFE3EB' }}
-                    onClick={action}
-                    onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#EAF0F6' }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#F5F8FA' }}
-                  >
-                    <span className="flex-shrink-0">{QA_ICONS[key]}</span>
-                    <span className="text-sm font-semibold" style={{ color: '#33475B' }}>{label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Content Categories snapshot */}
-            <div className="glass-card p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-bold text-[15px]" style={{ color: '#33475B' }}>Content Categories</h2>
-                <button className="text-xs font-semibold" style={{ color: '#516F90' }} onClick={() => router.push('/categories')}>Manage</button>
-              </div>
-              {categories.length === 0 ? (
-                <p className="text-xs text-center py-4" style={{ color: '#99ACC2' }}>No categories yet.</p>
-              ) : (
-                <div className="space-y-1.5">
-                  {categories.map(c => {
-                    const count = scripts.filter(s => s.category === c.name).length
-                    return (
-                      <button key={c.id}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition-all"
-                        style={{ background: '#F5F8FA', border: '1px solid #DFE3EB' }}
-                        onClick={() => router.push(`/scripts?category=${encodeURIComponent(c.name)}`)}
-                        onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#EAF0F6' }}
-                        onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#F5F8FA' }}
-                      >
-                        <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: c.color }} />
-                        <span className="text-xs font-semibold truncate flex-1" style={{ color: '#33475B' }}>{c.name}</span>
-                        <span className="text-xs font-bold flex-shrink-0" style={{ color: '#7C98B6' }}>{count}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
+    <div className="min-h-screen" style={{ background: '#0F0F10' }}>
+      <div className="max-w-6xl mx-auto px-6 py-14">
+        <p className="text-[11px] font-bold tracking-[.25em]" style={{ color: 'rgba(255,255,255,.45)' }}>CONTENT OS</p>
+        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mt-3 text-white">Choose a profile</h1>
+        <p className="mt-3 text-sm max-w-xl" style={{ color: 'rgba(255,255,255,.55)' }}>
+          One umbrella, nine complete workspaces. Each profile has its own strategy dashboard, calendars,
+          scripts, research, moodboard and platform data — nothing is shared between them.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
+          {PROFILES.map((p, i) => <Card key={p.id} p={p} i={i} stats={stats[p.id] ?? null} onPick={() => pick(p.id)} />)}
         </div>
       </div>
-
-      <AddInspirationModal
-        open={addOpen}
-        onClose={() => setAddOpen(false)}
-        onSuccess={(inspiration, refs) => {
-          addInspiration(inspiration)
-          refs.forEach(addReference)
-          setAddOpen(false)
-          toast('Inspiration saved')
-          router.push(`/inspirations/${inspiration.id}`)
-        }}
-      />
     </div>
   )
 }

@@ -5,7 +5,15 @@ import { put, list, del } from '@vercel/blob'
 // URLs only — the images themselves live as their own blobs). Saved on every
 // change from the client, read on load from any device.
 
-const PREFIX = 'app-state/'
+// Each profile has its own blob under app-state/p-<id>/. The pre-profiles
+// workspace lives at app-state/state*.json and is still served when no profile
+// is given (used by the one-time "import legacy data" action).
+function prefixFor(req: NextRequest) {
+  const profile = req.nextUrl.searchParams.get('profile')
+  if (!profile) return 'app-state/state'
+  if (!/^[a-z0-9-]{1,40}$/.test(profile)) return null
+  return `app-state/p-${profile}/`
+}
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -14,7 +22,9 @@ function isConfigured() {
   return !!process.env.BLOB_READ_WRITE_TOKEN
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const PREFIX = prefixFor(req)
+  if (!PREFIX) return NextResponse.json({ error: 'Bad profile' }, { status: 400 })
   if (!isConfigured()) {
     return NextResponse.json({ configured: false, data: null })
   }
@@ -33,6 +43,8 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
+  const PREFIX = prefixFor(req)
+  if (!PREFIX || PREFIX === 'app-state/state') return NextResponse.json({ error: 'Profile required' }, { status: 400 })
   if (!isConfigured()) {
     return NextResponse.json({ configured: false, ok: false })
   }

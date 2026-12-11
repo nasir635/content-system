@@ -7,7 +7,8 @@ export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
 
   // Always-public paths: the login screen and the auth API itself.
-  if (pathname === '/login' || pathname.startsWith('/api/auth')) {
+  // Machine endpoints authenticate themselves with their own secret header.
+  if (pathname === '/login' || pathname.startsWith('/api/auth') || pathname === '/api/ingest' || pathname.startsWith('/api/cron/')) {
     return NextResponse.next()
   }
 

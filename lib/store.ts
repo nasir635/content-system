@@ -1,6 +1,8 @@
 import { create } from 'zustand'
-import type { Script, Category, Reference, Inspiration, PlanEntry, TimeBlock, TodoItem, AppData, AppSettings } from './types'
+import { v4 as uuid } from 'uuid'
+import type { Script, Category, Reference, Inspiration, PlanEntry, TimeBlock, TodoItem, AppData, AppSettings, FeedData } from './types'
 import { DEFAULT_SETTINGS } from './types'
+import { getProfile, seedCategories } from './profiles'
 
 const SEED_DATE = '2026-01-01T00:00:00.000Z'
 
@@ -13,11 +15,18 @@ export const DEFAULT_CATEGORIES: Category[] = [
 ]
 
 interface AppState extends AppData {
+  profileId: string | null
   loaded: boolean
   syncing: boolean
   cloud: boolean
+  feed: FeedData
 
   hydrate: () => Promise<void>
+  switchProfile: (id: string | null) => Promise<void>
+  loadFeed: () => Promise<void>
+  /** Generic updater for the per-profile collections added by the ecosystem pages. */
+  patch: (fn: (d: AppData) => Partial<AppData>) => void
+  importLegacy: () => Promise<number>
 
   addInspiration:    (i: Inspiration) => void
   updateInspiration: (id: string, i: Partial<Inspiration>) => void
@@ -50,7 +59,11 @@ interface AppState extends AppData {
   updateSettings: (s: Partial<AppSettings>) => void
 }
 
-const LS_KEY = 'content-system-store'
+const LEGACY_LS_KEY = 'content-system-store'
+const ACTIVE_KEY = 'cos-active-profile'
+const lsKey = (id: string) => `content-system-store:${id}`
+const EMPTY_FEED: FeedData = { metrics: [], posts: [], research: [] }
+let loadSeq = 0
 
 function snapshot(s: AppState): AppData {
   return {
@@ -62,6 +75,20 @@ function snapshot(s: AppState): AppData {
     timeBlocks:   s.timeBlocks,
     todos:        s.todos,
     settings:     s.settings,
+    connections:  s.connections,
+    metrics:      s.metrics,
+    posts:        s.posts,
+    research:     s.research,
+    researchState: s.researchState,
+    days:         s.days,
+    shoots:       s.shoots,
+    shootBrief:   s.shootBrief,
+    postSlots:    s.postSlots,
+    postTemplate: s.postTemplate,
+    checkRuns:    s.checkRuns,
+    moodboards:   s.moodboards,
+    moodItems:    s.moodItems,
+    legacyImported: s.legacyImported,
   }
 }
 
@@ -72,7 +99,9 @@ function hasContent(d: Partial<AppData> | null | undefined) {
 }
 
 // Normalise any stored payload (incl. older "streamlines" shape) into AppData.
-function normalize(d: any): AppData { // eslint-disable-line @typescript-eslint/no-explicit-any
+function normalize(d: any, profileId?: string | null): AppData { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const prof = getProfile(profileId)
+  const fresh = !d
   let categories: Category[] = Array.isArray(d?.categories) ? d.categories : []
   if (!categories.length && Array.isArray(d?.streamlines) && d.streamlines.length) {
     categories = d.streamlines.map((s: any, i: number) => ({ // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -85,8 +114,20 @@ function normalize(d: any): AppData { // eslint-disable-line @typescript-eslint/
       createdAt: s.createdAt ?? SEED_DATE,
     }))
   }
-  if (!categories.length) categories = DEFAULT_CATEGORIES
+  if (!categories.length) categories = prof ? seedCategories(prof) : DEFAULT_CATEGORIES
+  const arr = (k: string) => (Array.isArray(d?.[k]) ? d[k] : [])
   return {
+    connections:  Array.isArray(d?.connections) ? d.connections : (prof?.connections ?? []),
+    metrics: arr('metrics'), posts: arr('posts'), research: arr('research'),
+    researchState: d?.researchState ?? {},
+    days: arr('days'),
+    shoots: Array.isArray(d?.shoots) ? d.shoots : (fresh ? (prof?.shoots ?? []).map(x => ({ ...x, id: uuid(), createdAt: new Date().toISOString() })) : []),
+    shootBrief: d?.shootBrief ?? {},
+    postSlots: arr('postSlots'),
+    postTemplate: Array.isArray(d?.postTemplate) ? d.postTemplate : (fresh ? (prof?.template ?? []).map(x => ({ ...x, id: uuid() })) : []),
+    checkRuns: arr('checkRuns'),
+    moodboards: arr('moodboards'), moodItems: arr('moodItems'),
+    legacyImported: !!d?.legacyImported,
     inspirations: Array.isArray(d?.inspirations) ? d.inspirations : [],
     scripts:      Array.isArray(d?.scripts) ? d.scripts : [],
     references:   Array.isArray(d?.references) ? d.references : [],
@@ -98,25 +139,34 @@ function normalize(d: any): AppData { // eslint-disable-line @typescript-eslint/
   }
 }
 
-function readLocal(): AppData | null {
+function readLocal(id: string): AppData | null {
   if (typeof window === 'undefined') return null
   try {
-    const raw = localStorage.getItem(LS_KEY)
+    const raw = localStorage.getItem(lsKey(id))
+    return raw ? normalize(JSON.parse(raw), id) : null
+  } catch { return null }
+}
+
+function readLegacyLocal(): AppData | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = localStorage.getItem(LEGACY_LS_KEY)
     return raw ? normalize(JSON.parse(raw)) : null
   } catch { return null }
 }
 
-function writeLocal(data: AppData) {
+function writeLocal(id: string, data: AppData) {
   if (typeof window === 'undefined') return
-  try { localStorage.setItem(LS_KEY, JSON.stringify(data)) } catch { /* quota */ }
+  try { localStorage.setItem(lsKey(id), JSON.stringify(data)) } catch { /* quota */ }
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null
+let pending: { id: string; data: AppData } | null = null
 
-async function pushToCloud(data: AppData) {
+async function pushToCloud(id: string, data: AppData) {
   if (typeof window === 'undefined') return
   try {
-    await fetch('/api/state', {
+    await fetch(`/api/state?profile=${encodeURIComponent(id)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
@@ -125,40 +175,87 @@ async function pushToCloud(data: AppData) {
 }
 
 export const useStore = create<AppState>()((set, get) => ({
-  inspirations: [],
-  scripts:      [],
-  categories:   DEFAULT_CATEGORIES,
-  references:   [],
-  plans:        [],
-  timeBlocks:   [],
-  todos:        [],
-  settings:     DEFAULT_SETTINGS,
+  ...normalize(null, null),
+  profileId: null,
+  feed: EMPTY_FEED,
   loaded:  false,
   syncing: false,
   cloud:   false,
 
   hydrate: async () => {
-    const local = readLocal()
+    const id = typeof window !== 'undefined' ? localStorage.getItem(ACTIVE_KEY) : null
+    await get().switchProfile(id && getProfile(id) ? id : null)
+  },
+
+  switchProfile: async (id) => {
+    // Flush any pending save of the profile we are leaving.
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null }
+    if (pending) { const p = pending; pending = null; pushToCloud(p.id, p.data) }
+
+    const seq = ++loadSeq
+    if (typeof window !== 'undefined') {
+      if (id) localStorage.setItem(ACTIVE_KEY, id); else localStorage.removeItem(ACTIVE_KEY)
+    }
+    const blank = normalize(null, id)
+    set({ ...blank, profileId: id, loaded: false, feed: EMPTY_FEED })
+    if (!id) { set({ loaded: true }); return }
+
+    const local = readLocal(id)
     if (local) set({ ...local })
 
     try {
-      const res = await fetch('/api/state', { cache: 'no-store' })
+      const res = await fetch(`/api/state?profile=${encodeURIComponent(id)}`, { cache: 'no-store' })
       const { configured, data } = await res.json()
+      if (seq !== loadSeq) return
       set({ cloud: !!configured })
-
-      if (data && (hasContent(data) || Array.isArray(data?.categories))) {
-        const norm = normalize(data)
+      if (data) {
+        const norm = normalize(data, id)
         set({ ...norm, loaded: true })
-        writeLocal(norm)
-      } else if (configured && local && hasContent(local)) {
-        set({ loaded: true })
-        pushToCloud(local)
+        writeLocal(id, norm)
       } else {
         set({ loaded: true })
       }
     } catch {
-      set({ loaded: true })
+      if (seq === loadSeq) set({ loaded: true })
     }
+    if (seq === loadSeq) get().loadFeed()
+  },
+
+  loadFeed: async () => {
+    const id = get().profileId
+    if (!id) return
+    try {
+      const res = await fetch(`/api/feed?profile=${encodeURIComponent(id)}`, { cache: 'no-store' })
+      const feed = await res.json()
+      if (get().profileId === id && feed && Array.isArray(feed.metrics)) set({ feed })
+    } catch { /* offline */ }
+  },
+
+  patch: (fn) => set(s => fn(snapshot(s))),
+
+  // Bring the original single-workspace data (pre-profiles) into the active profile.
+  importLegacy: async () => {
+    let legacy: AppData | null = null
+    try {
+      const res = await fetch('/api/state', { cache: 'no-store' })
+      const j = await res.json()
+      if (j?.data) legacy = normalize(j.data)
+    } catch { /* ignore */ }
+    if (!legacy || !hasContent(legacy)) { const l = readLegacyLocal(); if (l && hasContent(l)) legacy = l }
+    if (!legacy) { set({ legacyImported: true }); return 0 }
+    const L = legacy
+    const mergeById = <T extends { id: string }>(a: T[], b: T[]) => [...a, ...b.filter(x => !a.some(y => y.id === x.id))]
+    set(s => ({
+      inspirations: mergeById(s.inspirations, L.inspirations),
+      scripts: mergeById(s.scripts, L.scripts),
+      references: mergeById(s.references, L.references),
+      plans: mergeById(s.plans, L.plans),
+      timeBlocks: mergeById(s.timeBlocks, L.timeBlocks),
+      todos: mergeById(s.todos, L.todos),
+      categories: mergeById(s.categories, L.categories),
+      legacyImported: true,
+    }))
+    return L.scripts.length + L.inspirations.length + L.references.length
   },
 
   addInspiration: (i) => set(s => ({ inspirations: [i, ...s.inspirations] })),
@@ -226,10 +323,12 @@ export const useStore = create<AppState>()((set, get) => ({
 // cloud debounced.
 if (typeof window !== 'undefined') {
   useStore.subscribe((state) => {
-    if (!state.loaded) return
+    if (!state.loaded || !state.profileId) return
     const data = snapshot(state)
-    writeLocal(data)
+    const id = state.profileId
+    writeLocal(id, data)
+    pending = { id, data }
     if (saveTimer) clearTimeout(saveTimer)
-    saveTimer = setTimeout(() => { pushToCloud(data) }, 800)
+    saveTimer = setTimeout(() => { pending = null; pushToCloud(id, data) }, 800)
   })
 }
