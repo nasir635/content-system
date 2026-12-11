@@ -1,9 +1,8 @@
 'use client'
+import { Bento, VCard } from '@/components/pf/bento'
 import { useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import Masonry from 'react-masonry-css'
 import { useStore } from '@/lib/store'
-import { ReferenceCard } from '@/components/ReferenceCard'
 import { Tabs } from '@/components/Tabs'
 import { CardSkeletonGrid } from '@/components/Skeleton'
 import { toast } from '@/lib/toast'
@@ -11,6 +10,8 @@ import type { Reference } from '@/lib/types'
 import { v4 as uuid } from 'uuid'
 
 const BREAKPOINT_COLS = { default: 3, 1024: 2, 640: 1 }
+
+const FALLBACK = ['references', 'moodboard', 'p3', 'p1', 'scripts', 'p6']
 
 export default function ReferencesPage() {
   const { references, addReference, deleteReference, loaded } = useStore()
@@ -155,7 +156,7 @@ export default function ReferencesPage() {
       </div>
 
       {/* ── GRID ── */}
-      <div className="max-w-5xl mx-auto px-6 py-6">
+      <div className="max-w-6xl mx-auto px-6 py-6">
         {!loaded ? (
           <CardSkeletonGrid />
         ) : filtered.length === 0 ? (
@@ -178,20 +179,21 @@ export default function ReferencesPage() {
             )}
           </div>
         ) : (
-          <Masonry
-            breakpointCols={BREAKPOINT_COLS}
-            className="my-masonry-grid"
-            columnClassName="my-masonry-grid-column"
-          >
-            {filtered.map(r => (
-              <ReferenceCard
-                key={r.id}
-                item={r}
-                onClick={ref => router.push(`/references/${ref.id}`)}
-                onDelete={remove}
-              />
+          <Bento>
+            {filtered.map((r, i) => (
+              <VCard key={r.id} i={i} n={filtered.length} photo={r.imageUrl || FALLBACK[i % FALLBACK.length]} tag={r.category || undefined} onClick={() => router.push(`/references/${r.id}`)}>
+                <div className="flex items-start gap-2">
+                  <h3 className="flex-1">{r.title || 'Untitled reference'}</h3>
+                  <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={e => { e.stopPropagation(); remove(r.id) }} aria-label={`Delete ${r.title}`}>Delete</button>
+                </div>
+                {r.note && <p className="text-[13px] mt-2" style={{ color: 'var(--text-2)', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>{r.note}</p>}
+                <div className="flex items-center justify-between mt-auto pt-3">
+                  <span className="text-[11.5px]" style={{ color: 'var(--faint)' }}>{new Date(r.updatedAt ?? r.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                  {r.tags?.length ? <span className="chip">{r.tags[0]}</span> : <span />}
+                </div>
+              </VCard>
             ))}
-          </Masonry>
+          </Bento>
         )}
       </div>
 
