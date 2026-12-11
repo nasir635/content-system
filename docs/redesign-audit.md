@@ -50,3 +50,10 @@ Measured in a Chromium browser pane (not a physical iPhone): page-wide horizonta
 - Not run: automated axe-core (blocked in this environment), screen-reader pass, 200% zoom, 320px, slow-network/Core Web Vitals measurements, before/after screenshot set.
 - Pages not individually re-composed beyond shared tokens: research, shooting, today, references, inspirations, planner, after-post (they inherit the new surfaces, type and controls; some still use the older in-page layouts).
 - Existing 11-12px helper text in a few components was raised only where the global floor applies.
+
+
+## Final pass (320px)
+- 18 in-app routes loaded at 320px: no horizontal overflow.
+- Own contrast audit (text vs. solid background): 0 failures; the Scripts card title is white on a cover image (not measurable by the script).
+- Moodboard swatch labels now pick dark or white text by computed contrast.
+- Still not done: physical iPhone test, screen reader pass, automated axe, 200% zoom, Core Web Vitals.
