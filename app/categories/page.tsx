@@ -28,7 +28,7 @@ function CategoryModal({ initial, onSave, onClose }: {
         initial={{ y: 28, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 28, opacity: 0, scale: 0.98 }}
         transition={{ type: 'spring', damping: 30, stiffness: 340 }}
         className="w-full max-w-lg rounded-lg overflow-hidden flex flex-col"
-        style={{ background: 'var(--card)', border: '1px solid var(--border)', boxShadow: '0 24px 64px rgba(47,65,86,0.25)', maxHeight: '90vh' }}
+        style={{ background: 'var(--card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-3)', maxHeight: '90vh' }}
       >
         <div className="flex items-center justify-between px-5 py-4 flex-shrink-0" style={{ borderBottom: '1px solid var(--bg-soft2)' }}>
           <h2 className="font-bold text-[15px]" style={{ color: 'var(--text)' }}>{initial ? 'Edit Category' : 'New Category'}</h2>
@@ -88,13 +88,12 @@ function CategoryCard({ cat, count, onEdit, onDelete, onClick }: {
 }) {
   return (
     <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-      className="group rounded-lg overflow-hidden cursor-pointer"
+      className="group rounded-[14px] overflow-hidden cursor-pointer"
       style={{ background: 'var(--card)', border: '1px solid var(--border)', boxShadow: '0 1px 3px rgba(47,65,86,0.05)', transition: 'box-shadow .2s, transform .2s' }}
       onClick={onClick}
-      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 28px rgba(47,65,86,0.12)'; (e.currentTarget as HTMLElement).style.transform = 'translateY(-3px)' }}
+      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.boxShadow = 'var(--shadow-2)'; (e.currentTarget as HTMLElement).style.transform = 'none' }}
       onMouseLeave={e => { (e.currentTarget as HTMLElement).style.boxShadow = '0 1px 3px rgba(47,65,86,0.05)'; (e.currentTarget as HTMLElement).style.transform = 'translateY(0)' }}
     >
-      <div style={{ height: 4, background: cat.color }} />
       <div className="p-5">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -117,21 +116,22 @@ function CategoryCard({ cat, count, onEdit, onDelete, onClick }: {
         </div>
 
         <div className="flex items-center gap-2 mb-4">
-          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full" style={{ background: `${cat.color}14`, color: cat.color }}>
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium px-2.5 py-1 rounded-full" style={{ background: `${cat.color}18`, color: 'var(--text)' }}>
+            <i aria-hidden className="w-2 h-2 rounded-full" style={{ background: cat.color }} />
             {count} {count === 1 ? 'script' : 'scripts'}
           </span>
         </div>
 
         <div className="space-y-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--faint)' }}>Rules</p>
-            <p className="text-xs leading-relaxed" style={{ color: cat.rules ? 'var(--text-2)' : 'var(--border-strong)', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>
+            <p className="text-[13px] font-medium mb-1" style={{ color: 'var(--text-2)' }}>Rules</p>
+            <p className="text-[14px] leading-relaxed" style={{ color: cat.rules ? 'var(--text-2)' : 'var(--muted)', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>
               {cat.rules || 'No rules set yet'}
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--faint)' }}>Shot Types</p>
-            <p className="text-xs leading-relaxed" style={{ color: cat.shotTypes ? 'var(--text-2)' : 'var(--border-strong)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>
+            <p className="text-[13px] font-medium mb-1" style={{ color: 'var(--text-2)' }}>Shot Types</p>
+            <p className="text-[14px] leading-relaxed" style={{ color: cat.shotTypes ? 'var(--text-2)' : 'var(--muted)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}>
               {cat.shotTypes || 'No shot types set yet'}
             </p>
           </div>
@@ -166,12 +166,12 @@ export default function CategoriesPage() {
   return (
     <div className="min-h-screen" style={{ background: 'var(--bg-soft)' }}>
       <div className="sticky top-0 z-30" style={{ background: 'var(--topbar)', backdropFilter: 'blur(12px)', borderBottom: '1px solid var(--border)' }}>
-        <div className="flex items-center justify-between px-6 py-4 max-w-5xl mx-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 max-w-5xl mx-auto">
           <div>
-            <h1 className="font-bold text-[18px]" style={{ color: 'var(--text)' }}>Content Categories</h1>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>Define each content type, its rules, and the shots to use</p>
+            <h1 className="pf-h1">Content Categories</h1>
+            <p className="pf-sub">Define each content type, its rules, and the shots to use</p>
           </div>
-          <button className="cs-btn flex items-center gap-1.5" onClick={openNew}>
+          <button className="cs-btn flex items-center gap-1.5 whitespace-nowrap" onClick={openNew}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             New Category
           </button>

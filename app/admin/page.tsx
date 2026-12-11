@@ -79,7 +79,7 @@ export default function Admin() {
 
         {issued && (
           <div className="p-5 rounded-md" style={{ background: 'var(--pf-dark)', color: 'var(--pf-light)' }}>
-            <p className="text-[11px] font-bold tracking-[.2em]" style={{ opacity: .6 }}>LOGIN CODE FOR {issued.email.toUpperCase()}</p>
+            <p className="text-[13px] font-medium" style={{ color: 'var(--text-2)' }}>Login code for {issued.email}</p>
             <p className="mt-2 text-3xl font-bold" style={{ fontFamily: 'ui-monospace, monospace', letterSpacing: '.12em' }}>{issued.code}</p>
             <div className="flex flex-wrap gap-3 mt-4">
               <a className="cs-btn" href={mailto(issued)}>Open email draft</a>

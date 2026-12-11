@@ -50,7 +50,7 @@ html, body {
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -709,3 +709,6 @@ a, button, [role="button"], summary, label { touch-action: manipulation; }
   .pf-day { min-height: 0; }
 }
 @media (max-width: 767px) { .pf-grid7 { grid-template-columns: minmax(0, 1fr); } .pf-day { padding: 12px; } }
+
+h1, h2, h3, h4 { font-weight: 600; }
+h1 { letter-spacing: -0.02em; }

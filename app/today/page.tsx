@@ -81,10 +81,10 @@ export default function TodayPage() {
             <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>{prettyDay(day)}{isToday ? ' · Today' : ''}</p>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => setDay(shiftDay(day, -1))} className="w-8 h-8 rounded-md flex items-center justify-center transition-colors" style={{ border: '1px solid var(--border)', color: 'var(--text-2)', background: '#FFF' }}>
+            <button onClick={() => setDay(shiftDay(day, -1))} aria-label="Previous day" className="app-iconbtn flex items-center justify-center transition-colors" style={{ border: '1px solid var(--border)', color: 'var(--text-2)', background: '#FFF' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
-            <button onClick={() => setDay(shiftDay(day, 1))} className="w-8 h-8 rounded-md flex items-center justify-center transition-colors" style={{ border: '1px solid var(--border)', color: 'var(--text-2)', background: '#FFF' }}>
+            <button onClick={() => setDay(shiftDay(day, 1))} aria-label="Next day" className="app-iconbtn flex items-center justify-center transition-colors" style={{ border: '1px solid var(--border)', color: 'var(--text-2)', background: '#FFF' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
             {!isToday && <button onClick={() => setDay(todayKey)} className="cs-btn-outline py-1.5 px-3 rounded-md text-xs font-semibold">Today</button>}
@@ -103,7 +103,7 @@ export default function TodayPage() {
 
           {/* Add row */}
           <div className="flex items-center gap-2 mb-4">
-            <input type="time" value={tStart} onChange={e => setTStart(e.target.value)} className="cs-input" style={{ width: 110 }} />
+            <input type="time" aria-label="Start time" value={tStart} onChange={e => setTStart(e.target.value)} className="cs-input" style={{ width: 110 }} />
             <input value={tTitle} onChange={e => setTTitle(e.target.value)} onKeyDown={e => e.key === 'Enter' && addBlock()} placeholder="What's the block?" className="cs-input flex-1" />
             <button className="cs-btn flex-shrink-0" onClick={addBlock} disabled={!tTitle.trim()}>Add</button>
           </div>

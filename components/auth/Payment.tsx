@@ -60,7 +60,7 @@ export function Disclaimer() {
   const li = 'text-[13px] leading-relaxed'
   return (
     <div className="rounded-md p-5" style={{ background: 'var(--card)', border: '2px solid var(--text)' }}>
-      <p className="text-[11px] font-bold tracking-[.2em]" style={{ color: 'var(--primary)' }}>READ THIS BEFORE YOU PAY</p>
+      <p className="text-[14px] font-semibold" style={{ color: 'var(--primary)' }}>Read this before you pay</p>
       <h3 className="mt-1" style={{ fontFamily: 'var(--font-display)', fontSize: 20 }}>What your subscription covers — and what it doesn&apos;t</h3>
 
       <p className="text-[12px] font-bold mt-4 mb-1">Included in the $2 / $5 monthly fee</p>

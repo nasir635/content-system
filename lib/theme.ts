@@ -31,7 +31,7 @@ export const THEME_VARS = ['--primary', '--primary-hover', '--primary-soft', '--
 // A profile contributes a controlled accent plus a barely-there tint of its own light and dark neutrals.
 export function themeVars(p: ProfileDef): Record<string, string> {
   const c = p.palette
-  const accent = readableAccent(c.primary)
+  const accent = readableAccent(c.primary, '#FFFFFF', 5.6)
   const canvas = mix('#F7F7F5', c.light, 0.35)
   const ink = mix('#20211F', c.dark, 0.3)
   return {
@@ -40,8 +40,8 @@ export function themeVars(p: ProfileDef): Record<string, string> {
     '--bg': canvas, '--bg-soft': mix(canvas, '#FFFFFF', 0.55), '--bg-soft2': mix(canvas, ink, 0.06),
     '--card': '#FFFFFF', '--topbar': rgba(canvas, 0.86),
     '--border': mix(canvas, ink, 0.12), '--border-strong': mix(canvas, ink, 0.2),
-    '--text': ink, '--text-2': mix(ink, '#FFFFFF', 0.3), '--muted': mix(ink, '#FFFFFF', 0.42), '--faint': mix(ink, '#FFFFFF', 0.46),
-    '--side-bg': mix(canvas, '#FFFFFF', 0.5), '--side-fg': ink, '--side-muted': mix(ink, '#FFFFFF', 0.42), '--side-line': mix(canvas, ink, 0.12),
+    '--text': ink, '--text-2': mix(ink, '#FFFFFF', 0.2), '--muted': mix(ink, '#FFFFFF', 0.28), '--faint': mix(ink, '#FFFFFF', 0.3),
+    '--side-bg': mix(canvas, '#FFFFFF', 0.5), '--side-fg': ink, '--side-muted': mix(ink, '#FFFFFF', 0.28), '--side-line': mix(canvas, ink, 0.12),
     '--font-display': "var(--font-inter), -apple-system, 'Segoe UI', sans-serif", '--grain': 'none',
     '--pf-primary': accent, '--pf-dominant': accent, '--pf-light': c.light, '--pf-dark': c.dark, '--pf-a1': c.accent1, '--pf-a2': c.accent2,
   }
