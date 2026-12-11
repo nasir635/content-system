@@ -62,11 +62,11 @@ const FONT_SIZES = [
 
 export const TEXT_COLORS = [
   { name: 'Default', value: '' },
-  { name: 'Gray', value: '#7C98B6' },
+  { name: 'Gray', value: 'var(--muted)' },
   { name: 'Navy', value: '#2F4156' },
   { name: 'Teal', value: '#00A4BD' },
   { name: 'Green', value: '#3a7d44' },
-  { name: 'Orange', value: '#FF7A59' },
+  { name: 'Orange', value: 'var(--primary)' },
   { name: 'Red', value: '#D14343' },
   { name: 'Purple', value: '#9A7BB0' },
 ]
@@ -82,7 +82,7 @@ export const BG_COLORS = [
 ]
 
 const selStyle: React.CSSProperties = {
-  border: '1px solid #DFE3EB', color: '#33475B', background: '#F5F8FA',
+  border: '1px solid var(--border)', color: 'var(--text)', background: 'var(--bg-soft)',
   height: 28, fontSize: 12, borderRadius: 8, padding: '0 6px', outline: 'none', cursor: 'pointer',
 }
 
@@ -167,11 +167,11 @@ export function ColorControl({ editor }: { editor: Editor }) {
         onMouseDown={e => e.preventDefault()}
         onClick={() => setOpen(o => !o)}
         className="flex items-center justify-center rounded transition-colors"
-        style={{ height: 28, padding: '0 5px', gap: 2, color: '#516F90', display: 'flex' }}
+        style={{ height: 28, padding: '0 5px', gap: 2, color: 'var(--text-2)', display: 'flex' }}
       >
         <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1 }}>
           <Baseline size={15} />
-          <span style={{ width: 15, height: 3, borderRadius: 2, background: current || '#33475B', marginTop: 1 }} />
+          <span style={{ width: 15, height: 3, borderRadius: 2, background: current || 'var(--text)', marginTop: 1 }} />
         </span>
         <ChevronDown size={11} />
       </button>

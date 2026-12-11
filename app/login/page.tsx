@@ -40,27 +40,27 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'linear-gradient(160deg, #F5F8FA 0%, #EAF0F6 100%)' }}>
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'linear-gradient(160deg, var(--bg-soft) 0%, var(--bg-soft2) 100%)' }}>
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-6">
-          <div className="w-12 h-12 rounded-lg flex items-center justify-center mb-3" style={{ background: 'linear-gradient(135deg, #33475B 0%, #516F90 100%)', boxShadow: '0 8px 24px rgba(47,65,86,0.25)' }}>
+          <div className="w-12 h-12 rounded-lg flex items-center justify-center mb-3" style={{ background: 'linear-gradient(135deg, var(--text) 0%, var(--text-2) 100%)', boxShadow: '0 8px 24px rgba(47,65,86,0.25)' }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
             </svg>
           </div>
-          <h1 className="font-bold text-lg" style={{ color: '#33475B' }}>Content OS</h1>
-          <p className="text-xs mt-0.5" style={{ color: '#7C98B6' }}>
+          <h1 className="font-bold text-lg" style={{ color: 'var(--text)' }}>Content OS</h1>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
             {mode === 'setup' ? 'Create a password to protect your portal' : 'Enter your password to continue'}
           </p>
         </div>
 
-        <div className="rounded-lg p-6" style={{ background: '#FFFFFF', border: '1px solid #DFE3EB', boxShadow: '0 12px 40px rgba(47,65,86,0.12)' }}>
+        <div className="rounded-lg p-6" style={{ background: 'var(--card)', border: '1px solid var(--border)', boxShadow: '0 12px 40px rgba(47,65,86,0.12)' }}>
           {mode === 'loading' ? (
-            <p className="text-sm text-center py-6" style={{ color: '#7C98B6' }}>Loading…</p>
+            <p className="text-sm text-center py-6" style={{ color: 'var(--muted)' }}>Loading…</p>
           ) : (
             <form onSubmit={submit} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider mb-1.5 block" style={{ color: '#7C98B6' }}>
+                <label className="text-xs font-semibold uppercase tracking-wider mb-1.5 block" style={{ color: 'var(--muted)' }}>
                   {mode === 'setup' ? 'New password' : 'Password'}
                 </label>
                 <input type="password" value={password} onChange={e => setPassword(e.target.value)} autoFocus
@@ -68,7 +68,7 @@ export default function LoginPage() {
               </div>
               {mode === 'setup' && (
                 <div>
-                  <label className="text-xs font-semibold uppercase tracking-wider mb-1.5 block" style={{ color: '#7C98B6' }}>Confirm password</label>
+                  <label className="text-xs font-semibold uppercase tracking-wider mb-1.5 block" style={{ color: 'var(--muted)' }}>Confirm password</label>
                   <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} className="cs-input" placeholder="••••••••" />
                 </div>
               )}
@@ -80,7 +80,7 @@ export default function LoginPage() {
           )}
         </div>
 
-        <p className="text-center text-[11px] mt-4" style={{ color: '#99ACC2' }}>Faasle Content OS</p>
+        <p className="text-center text-[11px] mt-4" style={{ color: 'var(--faint)' }}>Faasle Content OS</p>
       </div>
     </div>
   )

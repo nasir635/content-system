@@ -97,7 +97,7 @@ export default function ConnectionsPage() {
             <div>
               <p className="font-bold mb-1">1 · Meta Graph API (Instagram + Facebook)</p>
               <p style={{ color: 'var(--text-2)' }}>Needs an Instagram Business/Creator account linked to a Facebook Page. Set on the server (Vercel → Env):</p>
-              <pre className="mt-2 p-2 rounded text-[11px] overflow-x-auto" style={{ background: '#F5F8FA' }}>{`IG_TOKEN_${key}\nIG_USER_ID_${key}\nFB_TOKEN_${key}\nFB_PAGE_ID_${key}`}</pre>
+              <pre className="mt-2 p-2 rounded text-[11px] overflow-x-auto" style={{ background: 'var(--bg-soft)' }}>{`IG_TOKEN_${key}\nIG_USER_ID_${key}\nFB_TOKEN_${key}\nFB_PAGE_ID_${key}`}</pre>
               <p className="mt-2" style={{ color: 'var(--text-2)' }}>“Sync now” and a daily Vercel Cron then pull followers, reach, views, profile visits, interactions, and per-post insights.</p>
             </div>
             <div>

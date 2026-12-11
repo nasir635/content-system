@@ -22,14 +22,14 @@ export function LineChart({ data, color = 'var(--pf-primary)', height = 180 }: {
       {ticks.map((t, i) => (
         <g key={i}>
           <line x1={P.l} x2={W - P.r} y1={y(t)} y2={y(t)} stroke="#E6EAF0" strokeDasharray="3 4" />
-          <text x={P.l - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="#7C98B6">{fmtNum(Math.round(t))}</text>
+          <text x={P.l - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="var(--muted)">{fmtNum(Math.round(t))}</text>
         </g>
       ))}
       <path d={area} fill={color} opacity=".1" />
       <path d={path} fill="none" stroke={color} strokeWidth="2.2" strokeLinejoin="round" />
       {data.map((d, i) => <circle key={i} cx={x(i)} cy={y(d.value)} r="2.6" fill={color}><title>{d.date}: {d.value.toLocaleString()}</title></circle>)}
-      <text x={P.l} y={H - 6} fontSize="10" fill="#7C98B6">{data[0].date}</text>
-      <text x={W - P.r} y={H - 6} fontSize="10" fill="#7C98B6" textAnchor="end">{data[data.length - 1].date}</text>
+      <text x={P.l} y={H - 6} fontSize="10" fill="var(--muted)">{data[0].date}</text>
+      <text x={W - P.r} y={H - 6} fontSize="10" fill="var(--muted)" textAnchor="end">{data[data.length - 1].date}</text>
     </svg>
   )
 }

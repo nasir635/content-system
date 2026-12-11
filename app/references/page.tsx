@@ -97,26 +97,26 @@ export default function ReferencesPage() {
   function remove(id: string) { deleteReference(id); toast('Reference deleted') }
 
   return (
-    <div className="min-h-screen" style={{ background: '#F5F8FA' }}>
+    <div className="min-h-screen" style={{ background: 'var(--bg-soft)' }}>
 
       {/* ── TOP HEADER ── */}
       <div
         className="sticky top-0 z-30"
         style={{
-          background: 'rgba(255,255,255,0.94)',
+          background: 'var(--topbar)',
           backdropFilter: 'blur(12px)',
           WebkitBackdropFilter: 'blur(12px)',
-          borderBottom: '1px solid #DFE3EB',
+          borderBottom: '1px solid var(--border)',
         }}
       >
         <div className="flex items-center justify-between px-5 py-4 max-w-5xl mx-auto">
-          <h1 className="font-bold text-[18px]" style={{ color: '#33475B' }}>References</h1>
+          <h1 className="font-bold text-[18px]" style={{ color: 'var(--text)' }}>References</h1>
           <div className="flex items-center gap-3">
             <div
               className="flex items-center gap-2 px-3 py-2 rounded-lg"
-              style={{ background: '#FFFFFF', border: '1.5px solid #DFE3EB', minWidth: 180 }}
+              style={{ background: 'var(--card)', border: '1.5px solid var(--border)', minWidth: 180 }}
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7C98B6" strokeWidth="2" strokeLinecap="round">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round">
                 <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
               </svg>
               <input
@@ -124,11 +124,11 @@ export default function ReferencesPage() {
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search references…"
                 className="flex-1 bg-transparent outline-none text-sm"
-                style={{ color: '#33475B' }}
+                style={{ color: 'var(--text)' }}
               />
               {search && (
                 <button onClick={() => setSearch('')}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7C98B6" strokeWidth="2.5" strokeLinecap="round">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2.5" strokeLinecap="round">
                     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                   </svg>
                 </button>
@@ -160,17 +160,17 @@ export default function ReferencesPage() {
           <CardSkeletonGrid />
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center py-32 gap-3 text-center">
-            <div className="w-14 h-14 rounded-lg flex items-center justify-center" style={{ background: '#EAF0F6' }}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#516F90" strokeWidth="1.5" strokeLinecap="round">
+            <div className="w-14 h-14 rounded-lg flex items-center justify-center" style={{ background: 'var(--bg-soft2)' }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-2)" strokeWidth="1.5" strokeLinecap="round">
                 <rect x="3" y="3" width="18" height="18" rx="2"/>
                 <circle cx="8.5" cy="8.5" r="1.5"/>
                 <polyline points="21 15 16 10 5 21"/>
               </svg>
             </div>
-            <p className="text-sm font-semibold" style={{ color: '#33475B' }}>
+            <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>
               {references.length === 0 ? 'No references yet' : 'No results'}
             </p>
-            <p className="text-xs" style={{ color: '#7C98B6' }}>
+            <p className="text-xs" style={{ color: 'var(--muted)' }}>
               {references.length === 0 ? 'Save images here with notes on how to use them.' : 'Try clearing the filter.'}
             </p>
             {references.length === 0 && (
@@ -205,18 +205,18 @@ export default function ReferencesPage() {
           <div
             className="w-full max-w-lg rounded-lg overflow-hidden"
             style={{
-              background: '#F5F8FA',
-              border: '1px solid #DFE3EB',
+              background: 'var(--bg-soft)',
+              border: '1px solid var(--border)',
               boxShadow: '0 24px 64px rgba(47,65,86,0.25)',
             }}
           >
             {/* Modal header */}
             <div
               className="flex items-center justify-between px-5 py-4"
-              style={{ borderBottom: '1px solid #DFE3EB' }}
+              style={{ borderBottom: '1px solid var(--border)' }}
             >
-              <h2 className="font-bold text-[15px]" style={{ color: '#33475B' }}>Add Reference</h2>
-              <button onClick={resetForm} style={{ color: '#7C98B6' }}>
+              <h2 className="font-bold text-[15px]" style={{ color: 'var(--text)' }}>Add Reference</h2>
+              <button onClick={resetForm} style={{ color: 'var(--muted)' }}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
@@ -227,7 +227,7 @@ export default function ReferencesPage() {
 
               {/* Image upload / URL */}
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: '#7C98B6' }}>Image</label>
+                <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: 'var(--muted)' }}>Image</label>
                 <input
                   ref={fileRef}
                   type="file"
@@ -259,17 +259,17 @@ export default function ReferencesPage() {
                     <button
                       onClick={() => fileRef.current?.click()}
                       className="flex-1 flex flex-col items-center justify-center gap-2 rounded-md py-6 transition-all"
-                      style={{ background: '#FFFFFF', border: '1.5px dashed #DFE3EB' }}
+                      style={{ background: 'var(--card)', border: '1.5px dashed var(--border)' }}
                     >
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C98B6" strokeWidth="1.5" strokeLinecap="round">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeLinecap="round">
                         <rect x="3" y="3" width="18" height="18" rx="2"/>
                         <circle cx="8.5" cy="8.5" r="1.5"/>
                         <polyline points="21 15 16 10 5 21"/>
                       </svg>
-                      <span className="text-xs font-semibold" style={{ color: '#7C98B6' }}>Upload image</span>
+                      <span className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>Upload image</span>
                     </button>
                     <div className="flex-1 flex flex-col gap-1">
-                      <label className="text-xs" style={{ color: '#7C98B6' }}>Or paste URL</label>
+                      <label className="text-xs" style={{ color: 'var(--muted)' }}>Or paste URL</label>
                       <input
                         className="cs-input"
                         placeholder="https://…"
@@ -284,7 +284,7 @@ export default function ReferencesPage() {
 
               {/* Title */}
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: '#7C98B6' }}>Title *</label>
+                <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: 'var(--muted)' }}>Title *</label>
                 <input
                   className="cs-input"
                   placeholder="e.g. Cinematic close-up shot"
@@ -295,7 +295,7 @@ export default function ReferencesPage() {
 
               {/* Note */}
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: '#7C98B6' }}>Note — where / how to use it</label>
+                <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: 'var(--muted)' }}>Note — where / how to use it</label>
                 <textarea
                   className="cs-input resize-none"
                   rows={3}
@@ -307,7 +307,7 @@ export default function ReferencesPage() {
 
               {/* Category */}
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: '#7C98B6' }}>Category</label>
+                <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: 'var(--muted)' }}>Category</label>
                 <input
                   className="cs-input"
                   placeholder="e.g. cinematics, lighting, transitions…"
@@ -324,7 +324,7 @@ export default function ReferencesPage() {
 
               {/* Tags */}
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: '#7C98B6' }}>Tags (comma separated)</label>
+                <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: 'var(--muted)' }}>Tags (comma separated)</label>
                 <input
                   className="cs-input"
                   placeholder="e.g. close-up, product, dramatic"
@@ -335,7 +335,7 @@ export default function ReferencesPage() {
             </div>
 
             {/* Footer */}
-            <div className="flex gap-3 px-5 py-4" style={{ borderTop: '1px solid #DFE3EB' }}>
+            <div className="flex gap-3 px-5 py-4" style={{ borderTop: '1px solid var(--border)' }}>
               <button className="cs-btn-outline flex-1 py-2.5 rounded-md text-sm font-semibold" onClick={resetForm}>Cancel</button>
               <button
                 className="cs-btn flex-1 py-2.5 rounded-md text-sm"

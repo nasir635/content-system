@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useStore } from '@/lib/store'
-import { getProfile } from '@/lib/profiles'
+import { getProfile, surfaceOf, luminance } from '@/lib/profiles'
 import { PLATFORMS, type Platform } from '@/lib/types'
 import { useMerged, kpis, followerSeries, scoreOf, engagementOf } from '@/lib/analytics'
 import { fmtNum, pct, todayKey, addDays, WEEKDAYS } from '@/lib/dates'
@@ -68,6 +68,20 @@ export default function StrategyPage() {
         <SyncButton />
       </PageTop>
       <div className="pf-body space-y-5">
+
+        {p && (() => {
+          const bg = surfaceOf(p), dark = luminance(bg) < 150, fg = dark ? '#fff' : p.palette.dark
+          return (
+            <div className="pf-hero" style={{ background: bg, color: fg }}>
+              <p className="text-[10px] font-bold tracking-[.22em]" style={{ opacity: .7 }}>{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase()}</p>
+              <h2 className="text-4xl sm:text-5xl mt-2">{p.name}</h2>
+              <p className="text-sm mt-2 max-w-md" style={{ opacity: .8 }}>{p.tagline}</p>
+              <div className="pf-blocks" aria-hidden>
+                {[[p.palette.light, 54], [p.palette.accent1, 30], [p.palette.accent2, 18], [p.palette.dark, 12]].map(([c, w], i) => <span key={i} style={{ background: c as string, width: w as number }} />)}
+              </div>
+            </div>
+          )
+        })()}
 
         {!legacyImported && scripts.length === 0 && inspirations.length === 0 && (
           <div className="pf-card flex items-center justify-between gap-4" style={{ borderLeft: '4px solid var(--pf-a1)' }}>

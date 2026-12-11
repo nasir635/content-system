@@ -58,7 +58,7 @@ export function CoverImage({ value, onChange, onRemove, height = 160, position =
     return (
       <button onClick={() => fileRef.current?.click()}
         className="w-full flex items-center justify-center gap-2 rounded-lg text-xs font-semibold transition-colors"
-        style={{ height: 56, border: '1.5px dashed #CBD6E2', color: '#7C98B6', background: '#FFFFFF' }}>
+        style={{ height: 56, border: '1.5px dashed var(--border-strong)', color: 'var(--muted)', background: 'var(--card)' }}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         {busy ? 'Uploading…' : 'Add cover image'}
         {input}
@@ -91,16 +91,16 @@ export function CoverImage({ value, onChange, onRemove, height = 160, position =
       <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity" style={{ opacity: reposition ? 1 : undefined }}>
         {onPositionChange && (
           reposition ? (
-            <button onClick={() => setReposition(false)} className="text-xs font-semibold px-2.5 py-1 rounded-md" style={{ background: '#33475B', color: '#fff' }}>Save position</button>
+            <button onClick={() => setReposition(false)} className="text-xs font-semibold px-2.5 py-1 rounded-md" style={{ background: 'var(--text)', color: '#fff' }}>Save position</button>
           ) : (
-            <button onClick={() => setReposition(true)} className="text-xs font-semibold px-2.5 py-1 rounded-md flex items-center gap-1" style={{ background: 'rgba(255,255,255,0.94)', color: '#33475B' }}>
+            <button onClick={() => setReposition(true)} className="text-xs font-semibold px-2.5 py-1 rounded-md flex items-center gap-1" style={{ background: 'var(--topbar)', color: 'var(--text)' }}>
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
               Reposition
             </button>
           )
         )}
-        {!reposition && <button onClick={() => fileRef.current?.click()} className="text-xs font-semibold px-2.5 py-1 rounded-md" style={{ background: 'rgba(255,255,255,0.94)', color: '#33475B' }}>{busy ? '…' : 'Change'}</button>}
-        {!reposition && <button onClick={onRemove} className="text-xs font-semibold px-2.5 py-1 rounded-md" style={{ background: 'rgba(255,255,255,0.94)', color: '#B04A4A' }}>Remove</button>}
+        {!reposition && <button onClick={() => fileRef.current?.click()} className="text-xs font-semibold px-2.5 py-1 rounded-md" style={{ background: 'var(--topbar)', color: 'var(--text)' }}>{busy ? '…' : 'Change'}</button>}
+        {!reposition && <button onClick={onRemove} className="text-xs font-semibold px-2.5 py-1 rounded-md" style={{ background: 'var(--topbar)', color: '#B04A4A' }}>Remove</button>}
       </div>
       {input}
     </div>

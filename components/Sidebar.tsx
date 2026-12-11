@@ -132,20 +132,20 @@ export function Sidebar() {
       className="fixed top-0 left-0 h-full flex flex-col z-40"
       style={{
         width: 220,
-        background: '#FFFFFF',
-        borderRight: '1px solid #DFE3EB',
+        background: 'var(--side-bg)',
+        borderRight: '1px solid var(--side-line)',
       }}
     >
       {/* Profile header */}
-      <div className="px-4 py-4" style={{ borderBottom: '1px solid rgba(208,221,230,0.4)' }}>
+      <div className="px-4 py-4" style={{ borderBottom: '1px solid var(--side-line)' }}>
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 font-bold text-sm"
-            style={{ background: profile?.palette.primary ?? '#33475B', color: '#fff' }}>
+            style={{ background: profile?.palette.dominant === profile?.palette.light ? profile?.palette.accent2 : profile?.palette.dominant ?? 'var(--text)', color: '#fff', fontFamily: 'var(--font-display)', fontSize: 17 }}>
             {(profile?.name ?? portalName).charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-bold text-[13px] tracking-tight truncate" style={{ color: 'var(--text)' }}>{profile?.name ?? portalName}</p>
-            <p className="text-[10px] truncate" style={{ color: 'var(--muted)' }}>{profile?.handle ? `@${profile.handle}` : portalName}</p>
+            <p className="text-[15px] tracking-tight truncate" style={{ color: 'var(--side-fg)', fontFamily: 'var(--font-display)', fontWeight: 700 }}>{profile?.name ?? portalName}</p>
+            <p className="text-[10px] truncate" style={{ color: 'var(--side-muted)' }}>{profile?.handle ? `@${profile.handle}` : portalName}</p>
           </div>
         </div>
         {profile && (
@@ -158,7 +158,7 @@ export function Sidebar() {
           </div>
         )}
         <Link href="/" className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold py-1.5 rounded-md transition-colors"
-          style={{ border: '1px solid var(--border)', color: 'var(--text-2)' }}>
+          style={{ border: '1px solid var(--side-line)', color: 'var(--side-fg)' }}>
           ⇄ Switch profile
         </Link>
       </div>
@@ -167,7 +167,7 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" style={{ scrollbarWidth: 'none' }}>
         {NAV_GROUPS.map(group => (
           <div key={group.label}>
-            <p className="px-2 mb-2 text-[9px] font-bold tracking-widest" style={{ color: '#99ACC2' }}>
+            <p className="px-2 mb-2 text-[9px] font-bold tracking-widest" style={{ color: 'var(--side-muted)' }}>
               {group.label}
             </p>
             <div className="space-y-0.5">
@@ -179,8 +179,8 @@ export function Sidebar() {
                     href={href}
                     className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors"
                     style={{
-                      background: active ? 'var(--primary-soft)' : 'transparent',
-                      color: active ? 'var(--primary)' : '#516F90',
+                      background: active ? 'var(--pf-dominant, var(--primary))' : 'transparent',
+                      color: active ? '#fff' : 'var(--side-fg)',
                       fontWeight: active ? 600 : 500,
                       fontSize: 13,
                     }}
@@ -196,9 +196,9 @@ export function Sidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="px-4 py-4" style={{ borderTop: '1px solid rgba(208,221,230,0.4)' }}>
-        <p className="text-[10px] font-medium" style={{ color: '#99ACC2' }}>Content OS · {profile?.name}</p>
-        <p className="text-[9px]" style={{ color: '#CBD6E2' }}>9 profiles · separate data</p>
+      <div className="px-4 py-4" style={{ borderTop: '1px solid var(--side-line)' }}>
+        <p className="text-[10px] font-medium" style={{ color: 'var(--side-muted)' }}>Content OS · {profile?.name}</p>
+        <p className="text-[9px]" style={{ color: 'var(--side-muted)', opacity: .7 }}>9 profiles · separate data</p>
       </div>
     </aside>
   )

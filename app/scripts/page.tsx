@@ -52,10 +52,10 @@ export default function ScriptsPage() {
   ]
 
   return (
-    <div className="min-h-screen" style={{ background: '#F5F8FA' }}>
-      <div className="sticky top-0 z-30" style={{ background: 'rgba(255,255,255,0.94)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderBottom: '1px solid #DFE3EB' }}>
+    <div className="min-h-screen" style={{ background: 'var(--bg-soft)' }}>
+      <div className="sticky top-0 z-30" style={{ background: 'var(--topbar)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderBottom: '1px solid var(--border)' }}>
         <div className="flex items-center justify-between px-6 py-4 max-w-5xl mx-auto gap-3">
-          <h1 className="font-bold text-[18px]" style={{ color: '#33475B' }}>Scripts</h1>
+          <h1 className="font-bold text-[18px]" style={{ color: 'var(--text)' }}>Scripts</h1>
           <div className="flex items-center gap-2.5">
             {categories.length > 0 && (
               <select value={filterCat} onChange={e => setFilterCat(e.target.value)} className="cs-input" style={{ width: 'auto', paddingRight: 28, fontWeight: 600 }}>
@@ -63,9 +63,9 @@ export default function ScriptsPage() {
                 {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
               </select>
             )}
-            <div className="flex items-center gap-2 px-3 rounded-md" style={{ background: '#FFFFFF', border: '1px solid #CBD6E2', height: 38, minWidth: 190 }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7C98B6" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search scripts…" className="flex-1 bg-transparent outline-none text-sm" style={{ color: '#33475B' }} />
+            <div className="flex items-center gap-2 px-3 rounded-md" style={{ background: 'var(--card)', border: '1px solid var(--border-strong)', height: 38, minWidth: 190 }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search scripts…" className="flex-1 bg-transparent outline-none text-sm" style={{ color: 'var(--text)' }} />
             </div>
             <button className="cs-btn flex items-center gap-1.5" onClick={createNew}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -83,11 +83,11 @@ export default function ScriptsPage() {
           <CardSkeletonGrid />
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center py-32 gap-3 text-center">
-            <div className="w-14 h-14 rounded-lg flex items-center justify-center" style={{ background: '#EAF0F6' }}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#516F90" strokeWidth="1.5" strokeLinecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <div className="w-14 h-14 rounded-lg flex items-center justify-center" style={{ background: 'var(--bg-soft2)' }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-2)" strokeWidth="1.5" strokeLinecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             </div>
-            <p className="text-sm font-semibold" style={{ color: '#33475B' }}>{scripts.length === 0 ? 'No scripts yet' : 'No results'}</p>
-            <p className="text-xs" style={{ color: '#7C98B6' }}>{scripts.length === 0 ? 'Write your first script to get started.' : 'Try clearing the filter or search.'}</p>
+            <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{scripts.length === 0 ? 'No scripts yet' : 'No results'}</p>
+            <p className="text-xs" style={{ color: 'var(--muted)' }}>{scripts.length === 0 ? 'Write your first script to get started.' : 'Try clearing the filter or search.'}</p>
             {scripts.length === 0 && <button className="cs-btn mt-1" onClick={createNew}>Write first script</button>}
           </div>
         ) : (

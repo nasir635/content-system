@@ -17,6 +17,7 @@ export interface ProfileDef {
   name: string
   handle: string        // main Instagram handle (editable per profile in Connections)
   tagline: string
+  font: string          // display typeface that gives the profile its character
   palette: Palette
   categories: string[]
   connections: Connection[]
@@ -43,6 +44,7 @@ export const PROFILES: ProfileDef[] = [
   {
     id: 'oyyenasir', name: 'oyyenasir', handle: 'oyyenasir',
     tagline: 'Personal storytelling, nostalgia & life',
+    font: "'Playfair Display', Georgia, serif",
     palette: { primary: '#D95D24', dominant: '#D95D24', light: '#F5EFE6', dark: '#1C1B19', accent1: '#5C6650', accent2: '#C9B79C',
       names: ['Burnt Film Orange', 'Warm Cream', 'Deep Charcoal', 'Faded Olive', 'Dusty Sand'] },
     categories: ['Kissa e Nazr', 'Rozmarah by Design', 'Creativity (Rick Rubin)', 'Vlog', 'Faasle Journey', 'How-to', 'Aesthetic'],
@@ -72,6 +74,7 @@ export const PROFILES: ProfileDef[] = [
   {
     id: 'mic-culture', name: 'Mic Culture', handle: '',
     tagline: 'Audio, podcasts, conversations & vocal storytelling',
+    font: "'Oswald', 'Arial Narrow', sans-serif",
     palette: { primary: '#9E1B24', dominant: '#9E1B24', light: '#E5E5E5', dark: '#121212', accent1: '#E09F3E', accent2: '#3D2432',
       names: ['Studio Crimson', 'Warm Mic Silver', 'Acoustic Black', 'Warm Tungsten', 'Muted Plum'] },
     categories: ['Podcast clips', 'Guest highlights', 'Hot takes', 'Behind the mic'],
@@ -83,6 +86,7 @@ export const PROFILES: ProfileDef[] = [
   {
     id: 'nasir-directs', name: 'Nasir Directs', handle: 'nasirdirects',
     tagline: 'South Asian art history, design archaeology & culture',
+    font: "'Lora', Georgia, serif",
     palette: { primary: '#A62C23', dominant: '#A62C23', light: '#EAE0D0', dark: '#141413', accent1: '#1D426B', accent2: '#C59B49',
       names: ['Mughal Vermilion', 'Aged Manuscript', 'Soot Ink', 'Lapis Lazuli', 'Antique Brass'] },
     categories: ['Design archaeology', 'Art history', 'Craft & textiles', 'Architecture', 'Culture deep-dive'],
@@ -93,6 +97,7 @@ export const PROFILES: ProfileDef[] = [
   {
     id: 'inside-faasle', name: 'Inside Faasle', handle: 'insidefaasle',
     tagline: 'Founder journey, brand building & creative decisions',
+    font: "'Roboto Mono', ui-monospace, monospace",
     palette: { primary: '#1F4E8C', dominant: '#1F4E8C', light: '#F4F4F0', dark: '#262729', accent1: '#DEC99B', accent2: '#E05A47',
       names: ['Blueprint Cobalt', 'Drafting Paper', 'Graphite', 'Masking Tape Buff', 'Marker Coral'] },
     categories: ['Founder journey', 'Sketches & tech packs', 'Behind the scenes', 'Lessons learned'],
@@ -104,6 +109,7 @@ export const PROFILES: ProfileDef[] = [
   {
     id: 'nasirgpt', name: 'NasirGPT', handle: '',
     tagline: 'AI, tools & workflows for creators',
+    font: "'JetBrains Mono', ui-monospace, monospace",
     palette: { primary: '#5B3FD6', dominant: '#5B3FD6', light: '#F6F5FB', dark: '#14131F', accent1: '#2DD4A0', accent2: '#F5B544',
       names: ['Neural Violet', 'Paper Lilac', 'Terminal Ink', 'Signal Mint', 'Prompt Amber'] },
     categories: ['AI tools', 'Workflows', 'Prompts', 'Build in public'],
@@ -114,6 +120,7 @@ export const PROFILES: ProfileDef[] = [
   {
     id: 'assignment-panel', name: 'Assignment Panel', handle: '',
     tagline: 'Education, academic systems & student platform',
+    font: "'Work Sans', system-ui, sans-serif",
     palette: { primary: '#146C43', dominant: '#146C43', light: '#F8FAFC', dark: '#1E293B', accent1: '#F59E0B', accent2: '#D1FAE5',
       names: ['Academic Emerald', 'Crisp Chalk', 'Slate Navy', 'Highlighter Amber', 'Soft Sage'] },
     categories: ['Study tips', 'Deadlines & alerts', 'Student stories', 'How it works'],
@@ -124,6 +131,7 @@ export const PROFILES: ProfileDef[] = [
   {
     id: 'faasle', name: 'Faasle', handle: 'faasle.official',
     tagline: 'Main clothing brand storefront & lookbooks',
+    font: "'Lora', Georgia, serif",
     palette: { primary: '#24344D', dominant: '#F7F5F0', light: '#F7F5F0', dark: '#231F1D', accent1: '#24344D', accent2: '#C8832A',
       names: ['Raw Cotton', 'Khaddar Sand', 'Espresso Noir', 'Heritage Indigo', 'Ochre Thread'] },
     categories: ['Lookbook', 'Fabric & GSM', 'Patchwork', 'Drops', 'Styling'],
@@ -135,6 +143,7 @@ export const PROFILES: ProfileDef[] = [
   {
     id: 'faasle-tv', name: 'Faasle TV', handle: '',
     tagline: 'Episodic shows & long-form from the Faasle universe',
+    font: "'Bebas Neue', 'Oswald', sans-serif",
     palette: { primary: '#14213D', dominant: '#14213D', light: '#F3F4F6', dark: '#0B0F1A', accent1: '#FCA311', accent2: '#E63946',
       names: ['Midnight Broadcast', 'Static White', 'Tube Black', 'Broadcast Gold', 'Rec Red'] },
     categories: ['Episodes', 'Trailers', 'Behind the show', 'Clips'],
@@ -145,6 +154,7 @@ export const PROFILES: ProfileDef[] = [
   {
     id: 'shots-by-salik', name: 'Shots by Salik', handle: '',
     tagline: 'Filmmaking BTS, lighting setups & studio visuals',
+    font: "'Montserrat', system-ui, sans-serif",
     palette: { primary: '#0F5C6E', dominant: '#0F5C6E', light: '#F0F2F5', dark: '#16181A', accent1: '#E8871E', accent2: '#7A828A',
       names: ['Cinema Teal', 'Soft Diffuser White', 'Matte Rig Black', 'Amber Practical', 'Lens Titanium'] },
     categories: ['BTS', 'Lighting setups', 'Gear', 'Shot breakdowns'],
@@ -166,3 +176,13 @@ export function seedCategories(p: ProfileDef): Category[] {
     id: `cat-${p.id}-${i}`, name, description: '', rules: '', shotTypes: '', color: colors[i % colors.length], createdAt: SEED,
   }))
 }
+
+// ── colour helpers ──
+const hex = (c: string) => { const h = c.replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16); return [(n >> 16) & 255, (n >> 8) & 255, (n & 255)] }
+export function mix(a: string, b: string, t: number) {
+  const x = hex(a), y = hex(b)
+  return '#' + x.map((v, i) => Math.round(v * (1 - t) + y[i] * t).toString(16).padStart(2, '0')).join('')
+}
+export const luminance = (c: string) => { const [r, g, b] = hex(c); return (r * 299 + g * 587 + b * 114) / 1000 }
+/** The profile's hero surface: its dominant colour, or its dark neutral when the dominant is a light base (e.g. raw cotton). */
+export const surfaceOf = (p: ProfileDef) => (p.palette.dominant !== p.palette.light ? p.palette.dominant : p.palette.dark)

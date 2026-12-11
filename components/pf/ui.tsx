@@ -32,7 +32,7 @@ export function Modal({ open, onClose, title, children, width = 480 }: {
           onClick={e => { if (e.target === e.currentTarget) onClose() }}>
           <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }}
             className="w-full rounded-xl overflow-hidden flex flex-col"
-            style={{ maxWidth: width, background: '#fff', border: '1px solid var(--border)', boxShadow: '0 24px 64px rgba(0,0,0,.25)', maxHeight: '90vh' }}>
+            style={{ maxWidth: width, background: 'var(--card)', border: '1px solid var(--border)', boxShadow: '0 24px 64px rgba(0,0,0,.25)', maxHeight: '90vh' }}>
             <div className="flex items-center justify-between px-5 py-3.5" style={{ borderBottom: '1px solid var(--border)' }}>
               <h2 className="font-bold text-[15px]" style={{ color: 'var(--text)' }}>{title}</h2>
               <button onClick={onClose} aria-label="Close" style={{ color: 'var(--muted)', fontSize: 20, lineHeight: 1 }}>×</button>

@@ -40,7 +40,7 @@ function Card({ p, i, stats, onPick }: { p: ProfileDef; i: number; stats: Peek |
           <span className="text-[10px] font-bold tracking-[.18em]" style={{ color: sub }}>PROFILE {String(i + 1).padStart(2, '0')}</span>
           <span className="text-lg" style={{ color: sub }}>↗</span>
         </div>
-        <h2 className="text-[22px] font-extrabold tracking-tight mt-4 leading-tight">{p.name}</h2>
+        <h2 className="text-[30px] font-bold tracking-tight mt-4 leading-none" style={{ fontFamily: p.font }}>{p.name}</h2>
         <p className="text-xs mt-0.5 font-medium" style={{ color: sub }}>{p.handle ? `@${p.handle}` : 'handle not set yet'}</p>
         <p className="text-[13px] mt-3 leading-snug" style={{ color: sub }}>{p.tagline}</p>
         <div className="mt-auto pt-4 flex items-center gap-4 text-[11px] font-semibold" style={{ color: sub }}>

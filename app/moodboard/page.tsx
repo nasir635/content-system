@@ -128,7 +128,7 @@ export default function MoodboardPage() {
           ) : (
             <Masonry breakpointCols={{ default: 4, 1100: 3, 700: 2 }} className="my-masonry-grid" columnClassName="my-masonry-grid-column">
               {moodItems.map(it => (
-                <div key={it.id} className="rounded-lg overflow-hidden relative group" style={{ border: '1px solid var(--border)', background: '#fff' }}>
+                <div key={it.id} className="rounded-lg overflow-hidden relative group" style={{ border: '1px solid var(--border)', background: 'var(--card)' }}>
                   {it.image
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <a href={it.url} target="_blank" rel="noreferrer"><img src={it.image} alt={it.title ?? ''} style={{ width: '100%', display: 'block' }} /></a>

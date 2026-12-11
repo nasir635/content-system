@@ -5,11 +5,11 @@ import { Bold, Italic, Underline as U, Strikethrough, Code, Link2, Highlighter, 
 
 const TEXT_COLORS = [
   { name: 'Default', value: '' },
-  { name: 'Gray', value: '#7C98B6' },
+  { name: 'Gray', value: 'var(--muted)' },
   { name: 'Navy', value: '#2F4156' },
   { name: 'Teal', value: '#00A4BD' },
   { name: 'Green', value: '#3a7d44' },
-  { name: 'Orange', value: '#FF7A59' },
+  { name: 'Orange', value: 'var(--primary)' },
   { name: 'Red', value: '#D14343' },
   { name: 'Purple', value: '#9A7BB0' },
 ]

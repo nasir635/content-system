@@ -62,34 +62,34 @@ function RefPicker({
         exit={{ y: 30, opacity: 0 }}
         transition={{ type: 'spring', damping: 30, stiffness: 350 }}
         className="w-full rounded-lg overflow-hidden flex flex-col"
-        style={{ maxWidth: 520, maxHeight: '80vh', background: '#F5F8FA', border: '1px solid #DFE3EB', boxShadow: '0 24px 64px rgba(47,65,86,0.25)' }}
+        style={{ maxWidth: 520, maxHeight: '80vh', background: 'var(--bg-soft)', border: '1px solid var(--border)', boxShadow: '0 24px 64px rgba(47,65,86,0.25)' }}
       >
-        <div className="flex items-center justify-between px-4 py-3 flex-shrink-0" style={{ borderBottom: '1px solid #DFE3EB' }}>
-          <h3 className="font-bold text-[14px]" style={{ color: '#33475B' }}>Add References to Script</h3>
-          <button onClick={onClose} style={{ color: '#7C98B6' }}>
+        <div className="flex items-center justify-between px-4 py-3 flex-shrink-0" style={{ borderBottom: '1px solid var(--border)' }}>
+          <h3 className="font-bold text-[14px]" style={{ color: 'var(--text)' }}>Add References to Script</h3>
+          <button onClick={onClose} style={{ color: 'var(--muted)' }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
 
         {/* Search + filter */}
         <div className="px-4 pt-3 pb-2 flex-shrink-0 space-y-2">
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: '#FFFFFF', border: '1.5px solid #DFE3EB' }}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7C98B6" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search references…" className="flex-1 bg-transparent outline-none text-sm" style={{ color: '#33475B' }} />
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'var(--card)', border: '1.5px solid var(--border)' }}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search references…" className="flex-1 bg-transparent outline-none text-sm" style={{ color: 'var(--text)' }} />
           </div>
           {categories.length > 0 && (
             <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
               <button
                 onClick={() => setFilterCat('')}
                 className="flex-shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition-all"
-                style={{ background: !filterCat ? '#33475B' : 'rgba(200,217,230,0.3)', color: !filterCat ? '#fff' : '#516F90', border: `1px solid ${!filterCat ? '#33475B' : '#DFE3EB'}` }}
+                style={{ background: !filterCat ? 'var(--text)' : 'rgba(200,217,230,0.3)', color: !filterCat ? '#fff' : 'var(--text-2)', border: `1px solid ${!filterCat ? 'var(--text)' : 'var(--border)'}` }}
               >All</button>
               {categories.map(cat => (
                 <button
                   key={cat}
                   onClick={() => setFilterCat(prev => prev === cat ? '' : cat)}
                   className="flex-shrink-0 px-3 py-1 rounded-full text-xs font-semibold capitalize transition-all"
-                  style={{ background: filterCat === cat ? '#516F90' : 'rgba(200,217,230,0.3)', color: filterCat === cat ? '#fff' : '#516F90', border: `1px solid ${filterCat === cat ? '#516F90' : '#DFE3EB'}` }}
+                  style={{ background: filterCat === cat ? 'var(--text-2)' : 'rgba(200,217,230,0.3)', color: filterCat === cat ? '#fff' : 'var(--text-2)', border: `1px solid ${filterCat === cat ? 'var(--text-2)' : 'var(--border)'}` }}
                 >{cat}</button>
               ))}
             </div>
@@ -100,8 +100,8 @@ function RefPicker({
         <div className="flex-1 overflow-y-auto px-4 pb-4">
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center py-12 gap-2">
-              <p className="text-sm font-semibold" style={{ color: '#33475B' }}>No references yet</p>
-              <p className="text-xs" style={{ color: '#7C98B6' }}>Add images in the References tab first</p>
+              <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>No references yet</p>
+              <p className="text-xs" style={{ color: 'var(--muted)' }}>Add images in the References tab first</p>
             </div>
           ) : (
             <div className="grid grid-cols-3 gap-3">
@@ -113,28 +113,28 @@ function RefPicker({
                     onClick={() => toggle(ref.id)}
                     className="rounded-md overflow-hidden text-left relative transition-all"
                     style={{
-                      border: sel ? '2px solid #516F90' : '1px solid #DFE3EB',
+                      border: sel ? '2px solid var(--text-2)' : '1px solid var(--border)',
                       background: sel ? 'rgba(86,124,141,0.06)' : '#FFFFFF',
                     }}
                   >
-                    <div style={{ height: 80, background: '#EAF0F6', position: 'relative' }}>
+                    <div style={{ height: 80, background: 'var(--bg-soft2)', position: 'relative' }}>
                       {ref.imageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={ref.imageUrl} alt={ref.title} className="w-full h-full object-cover" draggable={false} />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center" style={{ color: '#7C98B6' }}>
+                        <div className="w-full h-full flex items-center justify-center" style={{ color: 'var(--muted)' }}>
                           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                         </div>
                       )}
                       {sel && (
-                        <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full flex items-center justify-center" style={{ background: '#516F90' }}>
+                        <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full flex items-center justify-center" style={{ background: 'var(--text-2)' }}>
                           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
                         </div>
                       )}
                     </div>
                     <div className="px-2 py-2">
-                      <p className="text-xs font-semibold truncate" style={{ color: '#33475B' }}>{ref.title}</p>
-                      {ref.category && <p className="text-[10px] capitalize truncate" style={{ color: '#7C98B6' }}>{ref.category}</p>}
+                      <p className="text-xs font-semibold truncate" style={{ color: 'var(--text)' }}>{ref.title}</p>
+                      {ref.category && <p className="text-[10px] capitalize truncate" style={{ color: 'var(--muted)' }}>{ref.category}</p>}
                     </div>
                   </button>
                 )
@@ -143,7 +143,7 @@ function RefPicker({
           )}
         </div>
 
-        <div className="flex gap-3 px-4 py-3 flex-shrink-0" style={{ borderTop: '1px solid #DFE3EB' }}>
+        <div className="flex gap-3 px-4 py-3 flex-shrink-0" style={{ borderTop: '1px solid var(--border)' }}>
           <button className="cs-btn-outline flex-1 py-2.5 rounded-md text-sm font-semibold" onClick={onClose}>Cancel</button>
           <button
             className="cs-btn flex-1 py-2.5 rounded-md text-sm"
@@ -193,7 +193,7 @@ function CategoryDropdown({ value, onChange }: { value: string; onChange: (v: st
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen(o => !o)}
         className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors"
-        style={{ background: current ? `${current.color}14` : 'rgba(200,217,230,0.3)', color: current ? current.color : '#7C98B6', border: `1px solid ${current ? `${current.color}33` : '#DFE3EB'}` }}>
+        style={{ background: current ? `${current.color}14` : 'rgba(200,217,230,0.3)', color: current ? current.color : 'var(--muted)', border: `1px solid ${current ? `${current.color}33` : 'var(--border)'}` }}>
         {current && <span className="rounded-full" style={{ width: 7, height: 7, background: current.color }} />}
         {current ? current.name : 'Set category'}
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}><polyline points="6 9 12 15 18 9"/></svg>
@@ -201,26 +201,26 @@ function CategoryDropdown({ value, onChange }: { value: string; onChange: (v: st
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.12 }}
-            className="absolute left-0 mt-1.5 rounded-lg overflow-hidden z-50" style={{ minWidth: 180, background: '#FFFFFF', border: '1px solid #DFE3EB', boxShadow: '0 8px 28px rgba(47,65,86,0.16)', maxHeight: 240, overflowY: 'auto' }}>
+            className="absolute left-0 mt-1.5 rounded-lg overflow-hidden z-50" style={{ minWidth: 180, background: 'var(--card)', border: '1px solid var(--border)', boxShadow: '0 8px 28px rgba(47,65,86,0.16)', maxHeight: 240, overflowY: 'auto' }}>
             {value && (
-              <button type="button" onClick={() => { onChange(''); setOpen(false) }} className="w-full flex items-center gap-2 px-3 py-2 text-xs text-left transition-colors" style={{ color: '#7C98B6' }}
-                onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = '#F5F8FA'} onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
+              <button type="button" onClick={() => { onChange(''); setOpen(false) }} className="w-full flex items-center gap-2 px-3 py-2 text-xs text-left transition-colors" style={{ color: 'var(--muted)' }}
+                onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--bg-soft)'} onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
                 Clear category
               </button>
             )}
             {categories.map(c => (
               <button key={c.id} type="button" onClick={() => { onChange(c.name); setOpen(false) }}
                 className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left transition-colors"
-                style={{ background: c.name === value ? '#F5F8FA' : 'transparent', color: '#33475B' }}
-                onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = '#F5F8FA'} onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = c.name === value ? '#F5F8FA' : 'transparent'}>
+                style={{ background: c.name === value ? 'var(--bg-soft)' : 'transparent', color: 'var(--text)' }}
+                onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--bg-soft)'} onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = c.name === value ? 'var(--bg-soft)' : 'transparent'}>
                 <span className="rounded-full flex-shrink-0" style={{ width: 8, height: 8, background: c.color }} />
                 {c.name}
               </button>
             ))}
-            {categories.length === 0 && <p className="px-3 pt-2 pb-1 text-xs" style={{ color: '#99ACC2' }}>No categories yet</p>}
+            {categories.length === 0 && <p className="px-3 pt-2 pb-1 text-xs" style={{ color: 'var(--faint)' }}>No categories yet</p>}
 
             {/* Create a custom category inline */}
-            <div style={{ borderTop: '1px solid #EAF0F6', marginTop: 2 }}>
+            <div style={{ borderTop: '1px solid var(--bg-soft2)', marginTop: 2 }}>
               {creating ? (
                 <div className="flex items-center gap-1.5 px-2 py-2">
                   <input
@@ -236,8 +236,8 @@ function CategoryDropdown({ value, onChange }: { value: string; onChange: (v: st
               ) : (
                 <button type="button" onClick={() => setCreating(true)}
                   className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-left transition-colors"
-                  style={{ color: '#516F90' }}
-                  onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = '#F5F8FA'} onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
+                  style={{ color: 'var(--text-2)' }}
+                  onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--bg-soft)'} onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                   Create new category
                 </button>
@@ -466,21 +466,21 @@ export function ScriptEditor({ script, onClose }: Props) {
   function deleteComment(id: string) { setComments(c => c.filter(x => x.id !== id)) }
 
   const statusColors = {
-    draft: { bg: 'rgba(200,217,230,0.4)', color: '#33475B' },
+    draft: { bg: 'rgba(200,217,230,0.4)', color: 'var(--text)' },
     ready: { bg: 'rgba(86,124,141,0.7)', color: '#FFFFFF' },
     shot:  { bg: 'rgba(47,65,86,0.85)', color: '#FFFFFF' },
   }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden" style={{ background: '#F5F8FA' }}>
+    <div className="flex flex-col h-full overflow-hidden" style={{ background: 'var(--bg-soft)' }}>
 
       {/* ── Top bar ── */}
       <div
         className="flex items-center gap-3 px-4 py-3 flex-shrink-0"
-        style={{ background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #DFE3EB' }}
+        style={{ background: 'var(--topbar)', backdropFilter: 'blur(12px)', borderBottom: '1px solid var(--border)' }}
       >
         {onClose && (
-          <button onClick={onClose} style={{ color: '#7C98B6' }} className="flex-shrink-0">
+          <button onClick={onClose} style={{ color: 'var(--muted)' }} className="flex-shrink-0">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         )}
@@ -489,7 +489,7 @@ export function ScriptEditor({ script, onClose }: Props) {
           onChange={e => setTitle(e.target.value)}
           placeholder="Script title…"
           className="flex-1 bg-transparent font-bold text-base outline-none"
-          style={{ color: '#33475B', minWidth: 0 }}
+          style={{ color: 'var(--text)', minWidth: 0 }}
         />
 
         {/* Status pills */}
@@ -501,8 +501,8 @@ export function ScriptEditor({ script, onClose }: Props) {
               className="px-3 py-1.5 rounded-full text-xs font-semibold capitalize transition-all"
               style={{
                 background: status === s ? statusColors[s].bg : 'rgba(200,217,230,0.2)',
-                color: status === s ? statusColors[s].color : '#7C98B6',
-                border: `1px solid ${status === s ? 'transparent' : '#DFE3EB'}`,
+                color: status === s ? statusColors[s].color : 'var(--muted)',
+                border: `1px solid ${status === s ? 'transparent' : 'var(--border)'}`,
               }}
             >
               {s === 'ready' ? 'Ready' : s}
@@ -523,7 +523,7 @@ export function ScriptEditor({ script, onClose }: Props) {
           }}
           title="Download / print as PDF"
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex-shrink-0"
-          style={{ background: '#FFFFFF', color: '#33475B', border: '1px solid #CBD6E2' }}
+          style={{ background: 'var(--card)', color: 'var(--text)', border: '1px solid var(--border-strong)' }}
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           PDF
@@ -533,7 +533,7 @@ export function ScriptEditor({ script, onClose }: Props) {
           onClick={save}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex-shrink-0"
           style={{
-            background: saved ? '#3a7d44' : '#33475B',
+            background: saved ? '#3a7d44' : 'var(--text)',
             color: '#FFFFFF',
           }}
         >
@@ -546,8 +546,8 @@ export function ScriptEditor({ script, onClose }: Props) {
       </div>
 
       {/* Category */}
-      <div className="px-4 py-2 flex-shrink-0 flex items-center gap-2" style={{ borderBottom: '1px solid #DFE3EB', background: '#FFFFFF' }}>
-        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#7C98B6' }}>Category</span>
+      <div className="px-4 py-2 flex-shrink-0 flex items-center gap-2" style={{ borderBottom: '1px solid var(--border)', background: 'var(--card)' }}>
+        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Category</span>
         <CategoryDropdown
           value={category}
           onChange={(v) => { setCategory(v); updateScript(script.id, { category: v, updatedAt: new Date().toISOString() }) }}
@@ -556,18 +556,18 @@ export function ScriptEditor({ script, onClose }: Props) {
 
       {/* Inspiration tag */}
       {inspiration && (
-        <div className="px-4 py-2 flex-shrink-0 flex items-center gap-2" style={{ borderBottom: '1px solid #DFE3EB', background: 'rgba(200,217,230,0.12)' }}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#516F90" strokeWidth="2" strokeLinecap="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 015 11.95V17a1 1 0 01-1 1H8a1 1 0 01-1-1v-3.05A7 7 0 0112 2z"/></svg>
-          <span className="text-xs" style={{ color: '#516F90' }}>Inspired by:</span>
-          <a href={inspiration.url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold truncate hover:underline" style={{ color: '#33475B', maxWidth: 300 }}>
+        <div className="px-4 py-2 flex-shrink-0 flex items-center gap-2" style={{ borderBottom: '1px solid var(--border)', background: 'rgba(200,217,230,0.12)' }}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-2)" strokeWidth="2" strokeLinecap="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 015 11.95V17a1 1 0 01-1 1H8a1 1 0 01-1-1v-3.05A7 7 0 0112 2z"/></svg>
+          <span className="text-xs" style={{ color: 'var(--text-2)' }}>Inspired by:</span>
+          <a href={inspiration.url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold truncate hover:underline" style={{ color: 'var(--text)', maxWidth: 300 }}>
             {inspiration.url}
           </a>
-          <span className="text-xs capitalize" style={{ color: '#7C98B6' }}>({inspiration.category})</span>
+          <span className="text-xs capitalize" style={{ color: 'var(--muted)' }}>({inspiration.category})</span>
         </div>
       )}
 
       {/* ── Toolbar (Google-Docs style) ── */}
-      <div className="flex-shrink-0" style={{ background: '#FFFFFF', borderBottom: '1px solid #DFE3EB' }}>
+      <div className="flex-shrink-0" style={{ background: 'var(--card)', borderBottom: '1px solid var(--border)' }}>
         {editor && <EditorToolbar editor={editor} lineSpacing={lineSpacing} setLineSpacing={setLineSpacing} />}
       </div>
 
@@ -586,17 +586,17 @@ export function ScriptEditor({ script, onClose }: Props) {
         <div className="max-w-2xl mx-auto px-6 pb-10 space-y-4">
 
           {/* Music / SFX */}
-          <div className="rounded-lg" style={{ border: '1px solid #DFE3EB', background: '#FFFFFF' }}>
-            <div className="flex items-center justify-between px-4 py-2.5" style={{ borderBottom: music.length ? '1px solid #EAF0F6' : 'none' }}>
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#7C98B6' }}>Music / SFX</span>
-              <button onClick={addMusicEntry} className="text-xs font-semibold flex items-center gap-1" style={{ color: '#516F90' }}>
+          <div className="rounded-lg" style={{ border: '1px solid var(--border)', background: 'var(--card)' }}>
+            <div className="flex items-center justify-between px-4 py-2.5" style={{ borderBottom: music.length ? '1px solid var(--bg-soft2)' : 'none' }}>
+              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Music / SFX</span>
+              <button onClick={addMusicEntry} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 Add track
               </button>
             </div>
             <div className="p-3">
               {music.length === 0 ? (
-                <p className="text-xs" style={{ color: '#99ACC2' }}>No music yet — add a track, then upload the audio file.</p>
+                <p className="text-xs" style={{ color: 'var(--faint)' }}>No music yet — add a track, then upload the audio file.</p>
               ) : (
                 <div className="space-y-2.5">
                   {music.map(m => (
@@ -607,10 +607,10 @@ export function ScriptEditor({ script, onClose }: Props) {
                           <option value="bgm">BGM</option><option value="sfx">SFX</option><option value="transition">Transition</option>
                         </select>
                         <input value={m.timestamp ?? ''} onChange={e => updateMusicEntry(m.id, { timestamp: e.target.value })} placeholder="0:00" className="cs-input w-14 text-xs py-1.5 text-center" />
-                        <button onClick={() => beginAudioUpload(m.id)} title="Upload audio file" className="flex-shrink-0" style={{ color: m.audioUrl ? '#00A4BD' : '#516F90' }}>
+                        <button onClick={() => beginAudioUpload(m.id)} title="Upload audio file" className="flex-shrink-0" style={{ color: m.audioUrl ? '#00A4BD' : 'var(--text-2)' }}>
                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                         </button>
-                        <button onClick={() => setMusic(x => x.filter(t => t.id !== m.id))} className="flex-shrink-0" style={{ color: '#99ACC2' }}>
+                        <button onClick={() => setMusic(x => x.filter(t => t.id !== m.id))} className="flex-shrink-0" style={{ color: 'var(--faint)' }}>
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                         </button>
                       </div>
@@ -623,17 +623,17 @@ export function ScriptEditor({ script, onClose }: Props) {
           </div>
 
           {/* Visual References */}
-          <div className="rounded-lg" style={{ border: '1px solid #DFE3EB', background: '#FFFFFF' }}>
-            <div className="flex items-center justify-between px-4 py-2.5" style={{ borderBottom: visualRefs.length ? '1px solid #EAF0F6' : 'none' }}>
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#7C98B6' }}>
+          <div className="rounded-lg" style={{ border: '1px solid var(--border)', background: 'var(--card)' }}>
+            <div className="flex items-center justify-between px-4 py-2.5" style={{ borderBottom: visualRefs.length ? '1px solid var(--bg-soft2)' : 'none' }}>
+              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
                 Visual References {visualRefs.length > 0 && `(${visualRefs.length})`}
               </span>
               <div className="flex items-center gap-3">
-                <button onClick={() => imgInputRef.current?.click()} className="text-xs font-semibold flex items-center gap-1" style={{ color: '#516F90' }}>
+                <button onClick={() => imgInputRef.current?.click()} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   {uploadingImg ? 'Uploading…' : 'Upload'}
                 </button>
-                <button onClick={() => setRefPickerOpen(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: '#516F90' }}>
+                <button onClick={() => setRefPickerOpen(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                   Library
                 </button>
@@ -642,11 +642,11 @@ export function ScriptEditor({ script, onClose }: Props) {
             <div className="p-3">
               {visualRefs.length === 0 ? (
                 <div className="flex gap-2">
-                  <button onClick={() => imgInputRef.current?.click()} className="flex-1 py-3 rounded-lg text-xs flex items-center justify-center gap-2" style={{ border: '1.5px dashed #DFE3EB', color: '#7C98B6' }}>
+                  <button onClick={() => imgInputRef.current?.click()} className="flex-1 py-3 rounded-lg text-xs flex items-center justify-center gap-2" style={{ border: '1.5px dashed var(--border)', color: 'var(--muted)' }}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                     Upload image
                   </button>
-                  <button onClick={() => setRefPickerOpen(true)} className="flex-1 py-3 rounded-lg text-xs flex items-center justify-center gap-2" style={{ border: '1.5px dashed #DFE3EB', color: '#7C98B6' }}>
+                  <button onClick={() => setRefPickerOpen(true)} className="flex-1 py-3 rounded-lg text-xs flex items-center justify-center gap-2" style={{ border: '1.5px dashed var(--border)', color: 'var(--muted)' }}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                     Pick from library
                   </button>
@@ -654,25 +654,25 @@ export function ScriptEditor({ script, onClose }: Props) {
               ) : (
                 <div className="space-y-2 max-h-60 overflow-y-auto">
                   {visualRefs.map(ref => (
-                    <div key={ref.id} className="flex items-center gap-2 p-2 rounded-lg" style={{ background: '#F5F8FA', border: '1px solid #DFE3EB' }}>
-                      <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0" style={{ background: '#EAF0F6' }}>
+                    <div key={ref.id} className="flex items-center gap-2 p-2 rounded-lg" style={{ background: 'var(--bg-soft)', border: '1px solid var(--border)' }}>
+                      <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0" style={{ background: 'var(--bg-soft2)' }}>
                         {ref.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={ref.imageUrl} alt="" className="w-full h-full object-cover" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7C98B6" strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                           </div>
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold truncate" style={{ color: '#33475B' }}>{ref.title || 'Reference'}</p>
+                        <p className="text-xs font-semibold truncate" style={{ color: 'var(--text)' }}>{ref.title || 'Reference'}</p>
                         <div className="flex gap-2 mt-1">
                           <input value={ref.timestamp} onChange={e => updateRef(ref.id, { timestamp: e.target.value })} placeholder="0:00" className="cs-input w-14 text-xs py-0.5 text-center" />
                           <input value={ref.note} onChange={e => updateRef(ref.id, { note: e.target.value })} placeholder="Shot note…" className="cs-input flex-1 text-xs py-0.5" />
                         </div>
                       </div>
-                      <button onClick={() => setVisualRefs(v => v.filter(r => r.id !== ref.id))} className="flex-shrink-0" style={{ color: '#99ACC2' }}>
+                      <button onClick={() => setVisualRefs(v => v.filter(r => r.id !== ref.id))} className="flex-shrink-0" style={{ color: 'var(--faint)' }}>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                       </button>
                     </div>
@@ -683,20 +683,20 @@ export function ScriptEditor({ script, onClose }: Props) {
           </div>
 
           {/* Comments */}
-          <div className="rounded-lg" style={{ border: '1px solid #DFE3EB', background: '#FFFFFF' }}>
-            <div className="px-4 py-2.5" style={{ borderBottom: '1px solid #EAF0F6' }}>
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#7C98B6' }}>
+          <div className="rounded-lg" style={{ border: '1px solid var(--border)', background: 'var(--card)' }}>
+            <div className="px-4 py-2.5" style={{ borderBottom: '1px solid var(--bg-soft2)' }}>
+              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
                 Comments {comments.length > 0 && `(${comments.length})`}
               </span>
             </div>
             <div className="p-3 space-y-2">
               {comments.map(c => (
-                <div key={c.id} className="group flex items-start gap-2 px-3 py-2 rounded-md" style={{ background: '#F5F8FA', border: '1px solid #DFE3EB' }}>
+                <div key={c.id} className="group flex items-start gap-2 px-3 py-2 rounded-md" style={{ background: 'var(--bg-soft)', border: '1px solid var(--border)' }}>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs" style={{ color: '#33475B', whiteSpace: 'pre-wrap' }}>{c.text}</p>
-                    <p className="text-[10px] mt-1" style={{ color: '#99ACC2' }}>{new Date(c.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</p>
+                    <p className="text-xs" style={{ color: 'var(--text)', whiteSpace: 'pre-wrap' }}>{c.text}</p>
+                    <p className="text-[10px] mt-1" style={{ color: 'var(--faint)' }}>{new Date(c.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</p>
                   </div>
-                  <button onClick={() => deleteComment(c.id)} className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" style={{ color: '#99ACC2' }}>
+                  <button onClick={() => deleteComment(c.id)} className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" style={{ color: 'var(--faint)' }}>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                   </button>
                 </div>
@@ -712,8 +712,8 @@ export function ScriptEditor({ script, onClose }: Props) {
       </div>
 
       {/* Status bar */}
-      <div className="flex-shrink-0 flex items-center justify-end px-5 py-1.5" style={{ background: '#FFFFFF', borderTop: '1px solid #DFE3EB' }}>
-        <span style={{ fontSize: 11, color: '#7C98B6' }}>
+      <div className="flex-shrink-0 flex items-center justify-end px-5 py-1.5" style={{ background: 'var(--card)', borderTop: '1px solid var(--border)' }}>
+        <span style={{ fontSize: 11, color: 'var(--muted)' }}>
           {editor ? `${editor.storage.characterCount.words()} words · ${editor.storage.characterCount.characters()} characters` : ''}
         </span>
       </div>

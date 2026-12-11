@@ -28,7 +28,7 @@ export function ReferenceCard({ item, onClick, onDelete }: Props) {
           <div
             className="w-full flex items-center justify-center"
             style={{
-              background: 'linear-gradient(160deg, #CBD6E2 0%, #516F90 100%)',
+              background: 'linear-gradient(160deg, var(--border-strong) 0%, var(--text-2) 100%)',
               minHeight: 210,
             }}
           >
@@ -85,7 +85,7 @@ export function ReferenceCard({ item, onClick, onDelete }: Props) {
             className="mb-3 leading-relaxed"
             style={{
               fontSize: 12,
-              color: '#516F90',
+              color: 'var(--text-2)',
               display: '-webkit-box',
               WebkitLineClamp: 2,
               WebkitBoxOrient: 'vertical',
@@ -101,7 +101,7 @@ export function ReferenceCard({ item, onClick, onDelete }: Props) {
             ? <span className="chip capitalize">{item.category}</span>
             : <span />
           }
-          <span style={{ fontSize: 11, color: '#99ACC2' }}>{date}</span>
+          <span style={{ fontSize: 11, color: 'var(--faint)' }}>{date}</span>
         </div>
 
         <button className="glossy-btn" onClick={e => { e.stopPropagation(); onClick(item) }}>
