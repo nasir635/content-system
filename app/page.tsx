@@ -1,4 +1,5 @@
 'use client'
+import { useDesign } from '@/lib/design'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { BarChart3, CalendarDays, Search, ListChecks, LogIn, UserPlus, Play, KeyRound, Camera, Send, FileText, Palette, ShieldCheck, Target, ClipboardCheck } from 'lucide-react'
@@ -32,6 +33,7 @@ const FEAT_IMG = ['strategy', 'research', 'planner', 'shooting', 'posting', 'scr
 const STEP_IMG = ['posting', 'connections', 'overview']
 
 export default function Landing() {
+  useDesign(s => s.rev)
   const [sel, setSel] = useState(0)
   const [auto, setAuto] = useState(true)
   const root = useRef<HTMLDivElement>(null)

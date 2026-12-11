@@ -8,7 +8,7 @@ import { verifyUser, USER_COOKIE, GUEST_COOKIE, OWNER_COOKIE } from '@/lib/token
 //   guest  — cos_guest: the sample-data demo only, a handful of pages, no data APIs
 //   anyone — landing page, login/sign-up, and machine endpoints with their own secrets
 const PUBLIC_PAGES = ['/', '/login', '/demo']
-const PUBLIC_API = ['/api/auth', '/api/me', '/api/account/signup', '/api/account/login', '/api/account/logout', '/api/ingest', '/api/cron/']
+const PUBLIC_API = ['/api/auth', '/api/me', '/api/account/signup', '/api/account/login', '/api/account/logout', '/api/ingest', '/api/cron/', '/api/design']
 const GUEST_PAGES = ['/strategy', '/calendar', '/research', '/before-script', '/locked', '/demo']
 
 const startsAny = (p: string, list: string[]) => list.some(x => p === x || p.startsWith(x.endsWith('/') ? x : x + '/'))

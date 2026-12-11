@@ -1,4 +1,5 @@
 'use client'
+import { useDesign } from '@/lib/design'
 import Link from 'next/link'
 import { profileImg } from '@/lib/cine'
 import { usePathname } from 'next/navigation'
@@ -131,6 +132,7 @@ const NAV_GROUPS = [
 ]
 
 export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: () => void }) {
+  useDesign(s => s.rev)
   const pathname = usePathname()
   const portalName = useStore(s => s.settings.portalName) || 'Content OS'
   const profile = getProfile(useStore(s => s.profileId))

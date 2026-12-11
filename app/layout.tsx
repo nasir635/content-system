@@ -7,6 +7,8 @@ import { Shell } from '@/components/Shell'
 import { StoreHydrator } from '@/components/StoreHydrator'
 import { Toaster } from '@/components/Toaster'
 import { PointerFx } from '@/components/pf/PointerFx'
+import { DesignApplier } from '@/components/design/DesignApplier'
+import { DesignEditor } from '@/components/design/DesignEditor'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', display: 'swap' })
@@ -41,6 +43,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Shell>{children}</Shell>
         <Toaster />
         <PointerFx />
+        <DesignApplier />
+        <DesignEditor />
       </body>
     </html>
   )

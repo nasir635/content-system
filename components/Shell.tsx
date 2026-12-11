@@ -1,4 +1,5 @@
 'use client'
+import { useDesign } from '@/lib/design'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -16,6 +17,7 @@ const isBare = (p: string) => BARE.includes(p) || p === '/admin' || p.startsWith
 // Full app chrome (sidebar + offset main) for profile routes.
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  useDesign(s => s.rev)
   const router = useRouter()
   const profileId = useStore(s => s.profileId)
   const loaded = useStore(s => s.loaded)

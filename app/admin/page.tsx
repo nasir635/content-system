@@ -66,6 +66,7 @@ export default function Admin() {
       <header className="max-w-5xl mx-auto px-6 pt-8 flex items-center justify-between">
         <span className="text-[22px] font-bold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Content OS · Admin</span>
         <div className="flex items-center gap-4 text-[12px] font-semibold">
+          <Link href="/admin/design" className="cs-btn" style={{ minHeight: 36, padding: '0 16px' }}>Design Studio</Link>
           <Link href="/profiles" className="underline underline-offset-2">My profiles</Link>
           <button onClick={signOut} className="underline underline-offset-2">Sign out</button>
         </div>

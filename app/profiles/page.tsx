@@ -1,4 +1,5 @@
 'use client'
+import { useDesign } from '@/lib/design'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -125,6 +126,7 @@ function NewProfileModal({ open, onClose, onCreated }: { open: boolean; onClose:
 }
 
 export default function ProfilePicker() {
+  useDesign(s => s.rev)
   const router = useRouter()
   const switchProfile = useStore(s => s.switchProfile)
   const { loaded, role, active, plan, limit, profiles, email } = useSession()

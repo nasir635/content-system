@@ -29,7 +29,7 @@
 .dev-welcome { margin-top: 6px; font-size: 52px; line-height: 1.02; font-weight: 500; letter-spacing: -.035em; color: #fff; text-shadow: 0 2px 18px rgba(8,32,42,.35); }
 .dev-sub { margin-top: 16px; max-width: 320px; font-size: 15px; line-height: 1.5; color: var(--ink); }
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 34px; border-radius: 999px; font-size: 16px; font-weight: 500; background: var(--teal); color: #fff; box-shadow: 0 14px 24px -12px rgba(47,124,142,.9), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .25s cubic-bezier(.2,.8,.2,1), background .2s, box-shadow .25s; cursor: pointer; white-space: nowrap; }
-.pill:hover { background: #38899C; transform: translateY(-2px); box-shadow: 0 20px 28px -12px rgba(47,124,142,.95), inset 0 1px 0 rgba(255,255,255,.4); }
+.pill:hover { background: var(--teal-2); transform: translateY(-2px); box-shadow: 0 20px 28px -12px rgba(47,124,142,.95), inset 0 1px 0 rgba(255,255,255,.4); }
 .pill:active { transform: scale(.97); }
 .pill.glass { background: rgba(255,255,255,.3); color: var(--ink); border: 1px solid rgba(255,255,255,.7); box-shadow: none; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .pill.glass:hover { background: rgba(255,255,255,.55); }
