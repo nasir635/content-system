@@ -2,12 +2,14 @@
 import { useState } from 'react'
 import { useStore } from '@/lib/store'
 import { toast } from '@/lib/toast'
+import { useSession } from '@/lib/session'
 
 export function SyncButton() {
   const profileId = useStore(s => s.profileId)
   const loadFeed = useStore(s => s.loadFeed)
   const updatedAt = useStore(s => s.feed.updatedAt)
   const [busy, setBusy] = useState(false)
+  const guest = useSession(s => s.role === 'guest')
 
   async function run() {
     setBusy(true)
@@ -28,7 +30,8 @@ export function SyncButton() {
   return (
     <>
       {updatedAt && <span className="text-[11px] hidden md:inline" style={{ color: 'var(--muted)' }}>Data updated {new Date(updatedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>}
-      <button className="cs-btn" disabled={busy} onClick={run}>{busy ? 'Syncing…' : '⟳ Sync now'}</button>
+      {guest ? <button className="cs-btn-outline" disabled title="Live sync is for members">⟳ Sync (members)</button> :
+      <button className="cs-btn" disabled={busy} onClick={run}>{busy ? 'Syncing…' : '⟳ Sync now'}</button>}
     </>
   )
 }

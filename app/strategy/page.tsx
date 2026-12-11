@@ -9,6 +9,7 @@ import { fmtNum, pct, todayKey, addDays, WEEKDAYS } from '@/lib/dates'
 import { PageTop } from '@/components/pf/ui'
 import { LineChart, HBars } from '@/components/pf/charts'
 import { SyncButton } from '@/components/pf/SyncButton'
+import { useSession } from '@/lib/session'
 import { toast } from '@/lib/toast'
 
 function Kpi({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: 'up' | 'down' }) {
@@ -26,6 +27,7 @@ export default function StrategyPage() {
   const p = getProfile(profileId)
   const { scripts, shoots, postSlots, days, checkRuns, connections, inspirations, legacyImported } = useStore()
   const importLegacy = useStore(s => s.importLegacy)
+  const isOwner = useSession(s => s.role === 'owner')
   const { metrics, posts, research } = useMerged()
   const [platform, setPlatform] = useState<Platform | 'all'>('all')
   const [range, setRange] = useState(30)
@@ -83,7 +85,7 @@ export default function StrategyPage() {
           )
         })()}
 
-        {!legacyImported && scripts.length === 0 && inspirations.length === 0 && (
+        {isOwner && !legacyImported && scripts.length === 0 && inspirations.length === 0 && (
           <div className="pf-card flex items-center justify-between gap-4" style={{ borderLeft: '4px solid var(--pf-a1)' }}>
             <div>
               <h3>Bring over your existing workspace?</h3>

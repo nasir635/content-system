@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { put, list, del } from '@vercel/blob'
+import { identify, profileAccess } from '@/lib/identity'
 
 // Single-document cloud store for the whole portal. Small payload (text + image
 // URLs only — the images themselves live as their own blobs). Saved on every
@@ -22,9 +23,19 @@ function isConfigured() {
   return !!process.env.BLOB_READ_WRITE_TOKEN
 }
 
+async function authorize(req: NextRequest) {
+  const who = await identify(req)
+  const profile = req.nextUrl.searchParams.get('profile')
+  // The pre-profiles legacy workspace belongs to the owner only.
+  if (!profile) return who.role === 'owner' ? null : NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const a = profileAccess(who, profile)
+  return a.ok ? null : NextResponse.json({ error: a.error }, { status: a.status })
+}
+
 export async function GET(req: NextRequest) {
   const PREFIX = prefixFor(req)
   if (!PREFIX) return NextResponse.json({ error: 'Bad profile' }, { status: 400 })
+  const denied = await authorize(req); if (denied) return denied
   if (!isConfigured()) {
     return NextResponse.json({ configured: false, data: null })
   }
@@ -45,6 +56,7 @@ export async function GET(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   const PREFIX = prefixFor(req)
   if (!PREFIX || PREFIX === 'app-state/state') return NextResponse.json({ error: 'Profile required' }, { status: 400 })
+  const denied = await authorize(req); if (denied) return denied
   if (!isConfigured()) {
     return NextResponse.json({ configured: false, ok: false })
   }

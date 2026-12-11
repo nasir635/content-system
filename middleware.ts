@@ -1,31 +1,50 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { verifyUser, USER_COOKIE, GUEST_COOKIE, OWNER_COOKIE } from '@/lib/token'
 
-const COOKIE = 'cos_session'
+// Who is who:
+//   owner  — the original password (cos_session == AUTH_SECRET): everything, incl. /admin
+//   member — signed cos_user cookie from an access code: the app, minus /admin
+//   guest  — cos_guest: the sample-data demo only, a handful of pages, no data APIs
+//   anyone — landing page, login/sign-up, and machine endpoints with their own secrets
+const PUBLIC_PAGES = ['/', '/login', '/demo']
+const PUBLIC_API = ['/api/auth', '/api/me', '/api/account/signup', '/api/account/login', '/api/account/logout', '/api/ingest', '/api/cron/']
+const GUEST_PAGES = ['/strategy', '/calendar', '/research', '/before-script', '/locked', '/demo']
 
-export function middleware(req: NextRequest) {
+const startsAny = (p: string, list: string[]) => list.some(x => p === x || p.startsWith(x.endsWith('/') ? x : x + '/'))
+const json = (status: number, error: string) =>
+  new NextResponse(JSON.stringify({ error }), { status, headers: { 'content-type': 'application/json' } })
+
+export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
+  if (PUBLIC_PAGES.includes(pathname) || startsAny(pathname, PUBLIC_API)) return NextResponse.next()
 
-  // Always-public paths: the login screen and the auth API itself.
-  // Machine endpoints authenticate themselves with their own secret header.
-  if (pathname === '/login' || pathname.startsWith('/api/auth') || pathname === '/api/ingest' || pathname.startsWith('/api/cron/')) {
-    return NextResponse.next()
+  const isApi = pathname.startsWith('/api/')
+  const secret = process.env.AUTH_SECRET
+  const owner = req.cookies.get(OWNER_COOKIE)?.value
+  if (secret && owner === secret) return NextResponse.next()
+
+  const adminArea = pathname === '/admin' || pathname.startsWith('/admin/') || pathname.startsWith('/api/admin')
+
+  const uid = await verifyUser(req.cookies.get(USER_COOKIE)?.value)
+  if (uid) {
+    if (!adminArea) return NextResponse.next()
+    if (isApi) return json(403, 'Owner only')
+    const url = req.nextUrl.clone(); url.pathname = '/profiles'; url.search = ''
+    return NextResponse.redirect(url)
   }
 
-  const token = req.cookies.get(COOKIE)?.value
-  const authed = !!token && !!process.env.AUTH_SECRET && token === process.env.AUTH_SECRET
-  if (authed) return NextResponse.next()
-
-  // Block API calls outright; redirect page navigations to the login screen.
-  if (pathname.startsWith('/api/')) {
-    return new NextResponse(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401, headers: { 'content-type': 'application/json' },
-    })
+  if (req.cookies.get(GUEST_COOKIE)?.value && !adminArea) {
+    if (isApi) return json(401, 'Sign in to use this')
+    if (startsAny(pathname, GUEST_PAGES)) return NextResponse.next()
+    const url = req.nextUrl.clone(); url.pathname = '/locked'; url.search = `?f=${encodeURIComponent(pathname)}`
+    return NextResponse.redirect(url)
   }
 
+  if (isApi) return json(401, 'Unauthorized')
   const url = req.nextUrl.clone()
   url.pathname = '/login'
-  url.search = pathname && pathname !== '/' ? `?from=${encodeURIComponent(pathname)}` : ''
+  url.search = pathname !== '/' ? `?from=${encodeURIComponent(pathname)}` : ''
   return NextResponse.redirect(url)
 }
 

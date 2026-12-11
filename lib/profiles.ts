@@ -165,7 +165,14 @@ export const PROFILES: ProfileDef[] = [
 ]
 
 export const PROFILE_IDS = PROFILES.map(p => p.id)
-export const getProfile = (id: string | null | undefined) => PROFILES.find(p => p.id === id) ?? null
+// Member accounts bring their own profiles at runtime; the browser registers them here.
+const custom = new Map<string, ProfileDef>()
+export function registerProfiles(list: ProfileDef[]) {
+  custom.clear()
+  list.forEach(p => custom.set(p.id, p))
+}
+export const getProfile = (id: string | null | undefined): ProfileDef | null =>
+  !id ? null : (custom.get(id) ?? (id === DEMO_ID ? DEMO_PROFILE : null) ?? PROFILES.find(p => p.id === id) ?? null)
 export const envKey = (id: string) => id.toUpperCase().replace(/[^A-Z0-9]/g, '_')
 
 export function seedCategories(p: ProfileDef): Category[] {
@@ -186,3 +193,66 @@ export function mix(a: string, b: string, t: number) {
 export const luminance = (c: string) => { const [r, g, b] = hex(c); return (r * 299 + g * 587 + b * 114) / 1000 }
 /** The profile's hero surface: its dominant colour, or its dark neutral when the dominant is a light base (e.g. raw cotton). */
 export const surfaceOf = (p: ProfileDef) => (p.palette.dominant !== p.palette.light ? p.palette.dominant : p.palette.dark)
+
+// ── Themes for member-created profiles ──
+export interface ThemePreset { id: string; label: string; font: string; palette: Palette }
+const T = (id: string, label: string, font: string, primary: string, light: string, dark: string, a1: string, a2: string, names: Palette['names']): ThemePreset =>
+  ({ id, label, font, palette: { primary, dominant: primary, light, dark, accent1: a1, accent2: a2, names } })
+
+export const THEMES: ThemePreset[] = [
+  T('terracotta', 'Terracotta', "'Playfair Display', Georgia, serif", '#C2552B', '#F6EEE4', '#231A15', '#6B7A5A', '#D9B98A', ['Terracotta', 'Linen', 'Espresso', 'Moss', 'Sand']),
+  T('crimson',    'Ink & Crimson', "'Oswald', 'Arial Narrow', sans-serif", '#B3202E', '#F2EEEA', '#14110F', '#E0A458', '#4A2B33', ['Crimson', 'Bone', 'Ink', 'Amber', 'Wine']),
+  T('harbour',    'Harbour Blue', "'Montserrat', system-ui, sans-serif", '#1E5AA8', '#F3F5F7', '#1B2430', '#E6B65C', '#E4572E', ['Harbour Blue', 'Mist', 'Slate', 'Brass', 'Signal Red']),
+  T('sage',       'Sage Studio', "'Lora', Georgia, serif", '#4F7A5C', '#F1F3EC', '#1D241E', '#C9A66B', '#A8B89A', ['Sage', 'Parchment', 'Forest Ink', 'Honey', 'Fern']),
+  T('midnight',   'Midnight Gold', "'Work Sans', system-ui, sans-serif", '#14213D', '#F4F1EA', '#0E1424', '#E0A526', '#D1495B', ['Midnight', 'Paper', 'Night', 'Gold', 'Coral']),
+  T('plum',       'Plum & Peach', "'Playfair Display', Georgia, serif", '#7A2E5C', '#F8EFEA', '#241320', '#F2A07B', '#C9B6D3', ['Plum', 'Blush Cream', 'Aubergine', 'Peach', 'Lilac']),
+  T('teal',       'Teal Press', "'Montserrat', system-ui, sans-serif", '#0E6B70', '#EEF4F3', '#112325', '#F0A04B', '#8FB8B5', ['Teal', 'Frost', 'Deep Sea', 'Saffron', 'Seafoam']),
+  T('slate',      'Mono Slate', "'JetBrains Mono', ui-monospace, monospace", '#2F3A4A', '#F2F2F0', '#15171A', '#D9692F', '#A9B0B8', ['Slate', 'Chalk', 'Graphite', 'Rust', 'Steel']),
+]
+
+export const FONT_CHOICES = [
+  { label: 'Playfair Display — editorial serif', value: "'Playfair Display', Georgia, serif" },
+  { label: 'Lora — warm serif', value: "'Lora', Georgia, serif" },
+  { label: 'Montserrat — clean sans', value: "'Montserrat', system-ui, sans-serif" },
+  { label: 'Work Sans — neutral sans', value: "'Work Sans', system-ui, sans-serif" },
+  { label: 'Oswald — condensed headline', value: "'Oswald', 'Arial Narrow', sans-serif" },
+  { label: 'Bebas Neue — poster caps', value: "'Bebas Neue', 'Oswald', sans-serif" },
+  { label: 'JetBrains Mono — technical', value: "'JetBrains Mono', ui-monospace, monospace" },
+]
+
+export interface CustomInput { id: string; name: string; handle: string; tagline: string; theme?: string; primary?: string; font?: string }
+
+/** A complete, ready-to-use profile for a member: palette + sensible defaults for every tool. */
+export function buildCustomProfile(i: CustomInput): ProfileDef {
+  const preset = THEMES.find(t => t.id === i.theme)
+  const hexOk = /^#[0-9a-fA-F]{6}$/.test(i.primary ?? '')
+  let palette: Palette
+  let font = FONT_CHOICES.some(f => f.value === i.font) ? i.font! : (preset?.font ?? FONT_CHOICES[2].value)
+  if (preset && !hexOk) { palette = preset.palette; if (!i.font) font = preset.font }
+  else {
+    const p = hexOk ? i.primary! : THEMES[0].palette.primary
+    palette = { primary: p, dominant: p, light: mix('#ffffff', p, 0.07), dark: mix('#000000', p, 0.16), accent1: mix(p, '#ffffff', 0.45), accent2: mix(p, '#000000', 0.45), names: ['Primary', 'Light', 'Dark', 'Accent', 'Accent deep'] }
+  }
+  const handle = i.handle
+  return {
+    id: i.id, name: i.name, handle, tagline: i.tagline || 'Your content, planned in one place',
+    font, palette,
+    categories: ['Educational', 'Storytelling', 'Behind the scenes', 'Trends', 'Promotional'],
+    connections: [
+      { platform: 'instagram', handle, url: handle ? `https://instagram.com/${handle}` : '' },
+      { platform: 'tiktok', handle: '', url: '' }, { platform: 'pinterest', handle: '', url: '' }, { platform: 'facebook', handle: '', url: '' },
+    ],
+    questions: COMMON_Q,
+    research: [i.name, handle].filter(Boolean),
+  }
+}
+
+// ── Guest demo profile (sample data only) ──
+export const DEMO_ID = 'demo'
+export const DEMO_PROFILE: ProfileDef = {
+  id: DEMO_ID, name: 'Demo Studio', handle: 'demo.studio', tagline: 'Sample data — look around, tap things, nothing is saved',
+  font: THEMES[0].font, palette: THEMES[0].palette,
+  categories: ['Educational', 'Storytelling', 'Behind the scenes'],
+  connections: [{ platform: 'instagram', handle: 'demo.studio', url: '' }, { platform: 'tiktok', handle: 'demo.studio', url: '' }, { platform: 'pinterest', handle: '', url: '' }, { platform: 'facebook', handle: '', url: '' }],
+  questions: COMMON_Q, research: [],
+}

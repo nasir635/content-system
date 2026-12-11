@@ -3,6 +3,13 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useStore } from '@/lib/store'
 import { getProfile } from '@/lib/profiles'
+import { useSession, signOut } from '@/lib/session'
+
+// Pages a guest may open; everything else shows a lock.
+const GUEST_OK = ['/strategy', '/calendar', '/research', '/before-script']
+const IcoLock = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+)
 
 const IcoDashboard = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -126,6 +133,8 @@ export function Sidebar() {
   const pathname = usePathname()
   const portalName = useStore(s => s.settings.portalName) || 'Content OS'
   const profile = getProfile(useStore(s => s.profileId))
+  const { role, email } = useSession()
+  const guest = role === 'guest'
 
   return (
     <aside
@@ -157,10 +166,17 @@ export function Sidebar() {
             <span style={{ flex: 0.5, background: profile.palette.accent2 }} />
           </div>
         )}
-        <Link href="/" className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold py-1.5 rounded-md transition-colors"
-          style={{ border: '1px solid var(--side-line)', color: 'var(--side-fg)' }}>
-          ⇄ Switch profile
-        </Link>
+        {guest ? (
+          <Link href="/login?tab=signup" className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-bold py-1.5 rounded-md"
+            style={{ background: 'var(--pf-dominant, var(--primary))', color: '#fff' }}>
+            Create an account
+          </Link>
+        ) : (
+          <Link href="/profiles" className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold py-1.5 rounded-md transition-colors"
+            style={{ border: '1px solid var(--side-line)', color: 'var(--side-fg)' }}>
+            ⇄ Switch profile
+          </Link>
+        )}
       </div>
 
       {/* Nav groups */}
@@ -173,20 +189,23 @@ export function Sidebar() {
             <div className="space-y-0.5">
               {group.items.map(({ href, label, Icon }) => {
                 const active = pathname.startsWith(href)
+                const locked = guest && !GUEST_OK.includes(href)
                 return (
                   <Link
                     key={href}
-                    href={href}
+                    href={locked ? `/locked?f=${encodeURIComponent(href)}` : href}
                     className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors"
                     style={{
                       background: active ? 'var(--pf-dominant, var(--primary))' : 'transparent',
                       color: active ? '#fff' : 'var(--side-fg)',
+                      opacity: locked ? 0.5 : 1,
                       fontWeight: active ? 600 : 500,
                       fontSize: 13,
                     }}
                   >
                     <Icon />
-                    {label}
+                    <span className="flex-1">{label}</span>
+                    {locked && <IcoLock />}
                   </Link>
                 )
               })}
@@ -196,9 +215,16 @@ export function Sidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="px-4 py-4" style={{ borderTop: '1px solid var(--side-line)' }}>
-        <p className="text-[10px] font-medium" style={{ color: 'var(--side-muted)' }}>Content OS · {profile?.name}</p>
-        <p className="text-[9px]" style={{ color: 'var(--side-muted)', opacity: .7 }}>9 profiles · separate data</p>
+      <div className="px-4 py-3 space-y-1.5" style={{ borderTop: '1px solid var(--side-line)' }}>
+        <p className="text-[10px] font-medium truncate" style={{ color: 'var(--side-muted)' }}>
+          {guest ? 'Guest · sample data' : role === 'owner' ? 'Owner' : email}
+        </p>
+        <div className="flex items-center gap-3 text-[11px] font-semibold" style={{ color: 'var(--side-fg)' }}>
+          {role === 'owner' && <Link href="/admin" className="underline underline-offset-2">Admin</Link>}
+          {role === 'user' && <Link href="/account" className="underline underline-offset-2">Account</Link>}
+          {guest && <Link href="/" className="underline underline-offset-2">Home</Link>}
+          <button onClick={signOut} className="underline underline-offset-2">{guest ? 'Exit demo' : 'Sign out'}</button>
+        </div>
       </div>
     </aside>
   )

@@ -9,6 +9,7 @@ import { useMerged } from '@/lib/analytics'
 import { todayKey } from '@/lib/dates'
 import { PageTop, Modal, Field, Empty } from '@/components/pf/ui'
 import { toast } from '@/lib/toast'
+import { useSession } from '@/lib/session'
 
 const TYPES: { id: ResearchType | 'all'; label: string }[] = [
   { id: 'all', label: 'Everything' }, { id: 'hook', label: 'Hooks' }, { id: 'topic', label: 'Topics' },
@@ -18,6 +19,7 @@ const TYPES: { id: ResearchType | 'all'; label: string }[] = [
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 export default function ResearchPage() {
+  const guest = useSession(s => s.role === 'guest')
   const profileId = useStore(s => s.profileId)!
   const p = getProfile(profileId)!
   const patch = useStore(s => s.patch)
@@ -76,8 +78,8 @@ Every research item must name its source video. Aim for ~5 hooks, 5 topics, 3 sc
   return (
     <div className="pf-page">
       <PageTop title="Daily Research" sub={`Fresh hooks, topics, scripts & arcs for ${p.name} — Instagram first`}>
-        <button className="cs-btn-outline" onClick={() => setPromptOpen(true)}>Automate</button>
-        <button className="cs-btn" onClick={() => setAddOpen(true)}>+ Add idea</button>
+        {!guest && <button className="cs-btn-outline" onClick={() => setPromptOpen(true)}>Automate</button>}
+        {!guest && <button className="cs-btn" onClick={() => setAddOpen(true)}>+ Add idea</button>}
       </PageTop>
       <div className="pf-body space-y-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -106,7 +108,7 @@ Every research item must name its source video. Aim for ~5 hooks, 5 topics, 3 sc
                   {r.videoUrl && <a className="pf-pill" href={r.videoUrl} target="_blank" rel="noreferrer">▶ Source video</a>}
                   {r.sourceUrl && r.sourceUrl !== r.videoUrl && <a className="pf-pill" href={r.sourceUrl} target="_blank" rel="noreferrer">Source ↗</a>}
                   <span className="flex-1" />
-                  <button className="pf-pill" onClick={() => toScript(r)}>→ Script</button>
+                  {guest ? <a className="pf-pill" href="/locked?f=%2Fscripts">🔒 Script</a> : <button className="pf-pill" onClick={() => toScript(r)}>→ Script</button>}
                   <button className="pf-pill" onClick={() => setStatus(r.id, r.status === 'saved' ? 'new' : 'saved')}>{r.status === 'saved' ? '★ Saved' : '☆ Save'}</button>
                   <button className="pf-pill" onClick={() => setStatus(r.id, 'dismissed')}>✕</button>
                 </div>

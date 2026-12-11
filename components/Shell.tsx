@@ -1,31 +1,48 @@
 'use client'
 import { useEffect } from 'react'
+import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Sidebar } from './Sidebar'
 import { ThemeApplier } from './pf/ThemeApplier'
 import { useStore } from '@/lib/store'
+import { useSession } from '@/lib/session'
 
-// Full app chrome (sidebar + offset main) for profile routes; bare canvas for
-// standalone screens (login gate, profile picker landing).
+// Standalone screens (landing, login, picker, account, admin) have their own chrome.
+const BARE = ['/', '/login', '/profiles', '/account', '/demo']
+const isBare = (p: string) => BARE.includes(p) || p === '/admin' || p.startsWith('/admin/')
+
+// Full app chrome (sidebar + offset main) for profile routes.
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const profileId = useStore(s => s.profileId)
   const loaded = useStore(s => s.loaded)
-  const bare = pathname === '/login' || pathname === '/'
+  const { loaded: sessionReady, role, active } = useSession()
+  const bare = isBare(pathname)
 
-  // Every workspace route belongs to a profile — no profile chosen yet means go pick one.
   useEffect(() => {
-    if (!bare && loaded && !profileId) router.replace('/')
-  }, [bare, loaded, profileId, router])
+    if (bare || !sessionReady) return
+    if (role === 'none') { router.replace(`/login?from=${encodeURIComponent(pathname)}`); return }
+    if (role === 'user' && !active) { router.replace('/account'); return }
+    if (loaded && !profileId) router.replace(role === 'guest' ? '/demo' : '/profiles')
+  }, [bare, sessionReady, role, active, loaded, profileId, pathname, router])
 
   return (
     <>
-      <ThemeApplier />
+      <ThemeApplier off={bare} />
       {bare ? children : (
         <>
           <Sidebar />
-          <main className="ml-[240px] min-h-screen" style={{ background: 'var(--bg)' }}>{profileId ? children : null}</main>
+          <main className="ml-[240px] min-h-screen" style={{ background: 'var(--bg)' }}>
+            {role === 'guest' && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-6 py-2 text-[12px]" style={{ background: 'var(--pf-dark, #222)', color: 'var(--side-fg, #fff)' }}>
+                <b className="tracking-wide">GUEST DEMO</b>
+                <span style={{ opacity: .75 }}>Sample data, a few features, nothing is saved.</span>
+                <Link href="/login?tab=signup" className="ml-auto font-bold underline underline-offset-2">Get the full system →</Link>
+              </div>
+            )}
+            {profileId ? children : null}
+          </main>
         </>
       )}
     </>

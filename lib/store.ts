@@ -2,7 +2,8 @@ import { create } from 'zustand'
 import { v4 as uuid } from 'uuid'
 import type { Script, Category, Reference, Inspiration, PlanEntry, TimeBlock, TodoItem, AppData, AppSettings, FeedData } from './types'
 import { DEFAULT_SETTINGS } from './types'
-import { getProfile, seedCategories } from './profiles'
+import { getProfile, seedCategories, DEMO_ID } from './profiles'
+import { demoFeed, demoDays } from './demo'
 
 const SEED_DATE = '2026-01-01T00:00:00.000Z'
 
@@ -200,6 +201,12 @@ export const useStore = create<AppState>()((set, get) => ({
     set({ ...blank, profileId: id, loaded: false, feed: EMPTY_FEED })
     if (!id) { set({ loaded: true }); return }
 
+    // Guest demo: fresh sample data every visit, nothing read from or written to storage.
+    if (id === DEMO_ID) {
+      set({ ...blank, days: demoDays(), legacyImported: true, profileId: id, loaded: true, cloud: false, feed: demoFeed() })
+      return
+    }
+
     const local = readLocal(id)
     if (local) set({ ...local })
 
@@ -324,6 +331,7 @@ export const useStore = create<AppState>()((set, get) => ({
 if (typeof window !== 'undefined') {
   useStore.subscribe((state) => {
     if (!state.loaded || !state.profileId) return
+    if (state.profileId === DEMO_ID) return
     const data = snapshot(state)
     const id = state.profileId
     writeLocal(id, data)
