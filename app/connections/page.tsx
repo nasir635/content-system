@@ -32,11 +32,17 @@ export default function ConnectionsPage() {
   const { metrics, posts } = useMerged()
   const [status, setStatus] = useState<{ configured: Record<string, boolean>; ingest: boolean } | null>(null)
   const [logOpen, setLogOpen] = useState(false)
+  const [ig, setIg] = useState<{ appConfigured: boolean; connected: boolean; username: string | null } | null>(null)
   const [draft, setDraft] = useState<Record<string, string>>({ platform: 'instagram', date: todayKey() })
   const key = envKey(profileId)
 
   useEffect(() => {
     fetch(`/api/sync?profile=${profileId}`).then(r => r.json()).then(setStatus).catch(() => {})
+  }, [profileId])
+  useEffect(() => {
+    fetch(`/api/connect/instagram?profile=${profileId}`).then(r => r.ok ? r.json() : null).then(setIg).catch(() => {})
+    const m = new URLSearchParams(window.location.search).get('ig')
+    if (m) { toast(m === 'connected' ? 'Instagram connected. Press Sync now.' : m, m === 'connected' ? undefined : 'error'); window.history.replaceState(null, '', '/connections') }
   }, [profileId])
 
   const conn = (pl: Platform): Connection => connections.find(c => c.platform === pl) ?? { platform: pl, handle: '', url: '' }
@@ -63,7 +69,7 @@ export default function ConnectionsPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {PLATFORMS.map(pl => {
             const c = conn(pl.id)
-            const api = status?.configured?.[pl.id]
+            const api = status?.configured?.[pl.id] || (pl.id === 'instagram' && ig?.connected)
             const n = metrics.filter(m => m.platform === pl.id).length
             const pn = posts.filter(x => x.platform === pl.id).length
             return (
@@ -78,6 +84,20 @@ export default function ConnectionsPage() {
                   <input className="cs-input" placeholder={`@${p?.handle || 'handle'}`} defaultValue={c.handle} key={c.handle}
                     onBlur={e => { if (e.target.value !== c.handle) setConn(pl.id, e.target.value) }} />
                 </Field>
+                {pl.id === 'instagram' && ig && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {ig.connected ? (
+                      <>
+                        <span className="text-[12px]" style={{ color: '#1E8A4C' }}>Connected{ig.username ? ` as @${ig.username}` : ''}</span>
+                        <button className="pf-pill" onClick={async () => { await fetch(`/api/connect/instagram?profile=${profileId}`, { method: 'DELETE' }); setIg({ ...ig, connected: false, username: null }); toast('Disconnected') }}>Disconnect</button>
+                      </>
+                    ) : ig.appConfigured ? (
+                      <a className="cs-btn" href={`/api/connect/instagram/start?profile=${profileId}`}>Connect Instagram</a>
+                    ) : (
+                      <span className="text-[11.5px]" style={{ color: 'var(--muted)' }}>One-click connect turns on once META_APP_ID and META_APP_SECRET are set on the server (see SETUP.md).</span>
+                    )}
+                  </div>
+                )}
                 <div className="flex items-center justify-between mt-3 text-xs" style={{ color: 'var(--muted)' }}>
                   <span>{n} snapshots · {pn} posts stored</span>
                   {c.url && <a href={c.url} target="_blank" rel="noreferrer" style={{ color: 'var(--pf-primary)', fontWeight: 600 }}>Open profile ↗</a>}

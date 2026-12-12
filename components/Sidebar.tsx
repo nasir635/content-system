@@ -91,6 +91,7 @@ const NAV_GROUPS = [
     items: [
       { href: '/strategy',      label: 'Strategy Dashboard', Icon: IcoChart  },
       { href: '/research',      label: 'Daily Research',     Icon: IcoSearch },
+      { href: '/video-lab',     label: 'Video lab',          Icon: IcoCam },
       { href: '/overview',      label: 'Workspace Overview', Icon: IcoDashboard },
     ],
   },

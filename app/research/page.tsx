@@ -28,6 +28,8 @@ export default function ResearchPage() {
   const [type, setType] = useState<ResearchType | 'all'>('all')
   const [scope, setScope] = useState<'today' | 'new' | 'saved' | 'all'>('new')
   const [addOpen, setAddOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const loadFeed = useStore(s => s.loadFeed)
   const [promptOpen, setPromptOpen] = useState(false)
   const [draft, setDraft] = useState({ type: 'hook' as ResearchType, title: '', body: '', sourceUrl: '', videoUrl: '' })
 
@@ -50,6 +52,17 @@ export default function ResearchPage() {
     setStatus(r.id, 'used')
     toast('Draft script created')
     router.push(`/scripts/${s.id}`)
+  }
+
+  async function refresh() {
+    setBusy(true)
+    try {
+      const res = await fetch(`/api/research?profile=${profileId}`, { method: 'POST' }); const j = await res.json()
+      if (!res.ok) throw new Error(j.error || 'Failed')
+      await loadFeed(); setScope('today')
+      toast(j.added ? `Added ${j.added} items (${j.sources.trends} trends, ${j.sources.news} news, ${j.sources.videos} videos, ${j.sources.ideas} ideas)` : 'Nothing new found right now', j.added ? undefined : 'error')
+    } catch (e) { toast((e as Error).message, 'error') }
+    setBusy(false)
   }
 
   function add() {
@@ -78,6 +91,7 @@ Every research item must name its source video. Aim for ~5 hooks, 5 topics, 3 sc
   return (
     <div className="pf-page">
       <PageTop title="Daily Research" sub={`Fresh hooks, topics, scripts & arcs for ${p.name} — Instagram first`}>
+        {!guest && <button className="cs-btn-outline" disabled={busy} onClick={refresh}>{busy ? 'Researching…' : '⟳ Refresh research'}</button>}
         {!guest && <button className="cs-btn-outline" onClick={() => setPromptOpen(true)}>Automate</button>}
         {!guest && <button className="cs-btn" onClick={() => setAddOpen(true)}>+ Add idea</button>}
       </PageTop>

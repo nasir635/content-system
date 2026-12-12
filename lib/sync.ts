@@ -2,6 +2,7 @@ import type { MetricSnapshot, PostRecord, FeedData } from './types'
 import { envKey } from './profiles'
 import { mergeFeed } from './feedStore'
 import { syncWindsor } from './windsor'
+import { getIgConn } from './connect'
 
 // Pulls real account + post analytics through Meta's Graph API.
 // Per profile (id upper-cased, "-" → "_"), set these env vars on the server:
@@ -36,9 +37,9 @@ async function totalValue(id: string, token: string, metric: string, since: numb
   } catch { return undefined }
 }
 
-export async function syncInstagram(profile: string): Promise<Partial<FeedData> & { errors: string[] }> {
+export async function syncInstagram(profile: string, creds?: { token: string; uid: string }): Promise<Partial<FeedData> & { errors: string[] }> {
   const k = envKey(profile)
-  const token = process.env[`IG_TOKEN_${k}`]!, uid = process.env[`IG_USER_ID_${k}`]!
+  const token = creds?.token ?? process.env[`IG_TOKEN_${k}`]!, uid = creds?.uid ?? process.env[`IG_USER_ID_${k}`]!
   const errors: string[] = []
   const now = Math.floor(Date.now() / 1000), day = 86400
   const snap: MetricSnapshot = { id: `ig-${today()}`, platform: 'instagram', date: today(), source: 'graph-api' }
@@ -122,11 +123,14 @@ export async function syncProfile(profile: string) {
   const results: Record<string, { ok: boolean; errors: string[] }> = {}
   const merged: FeedData = { metrics: [], posts: [], research: [] }
   const k = envKey(profile)
-  const hasGraph = !!(process.env[`IG_TOKEN_${k}`] && process.env[`IG_USER_ID_${k}`])
-  for (const [name, fn] of [['instagram', hasGraph ? syncInstagram : syncWindsor], ['facebook', syncFacebook]] as const) {
-    if (!cfg[name]) continue
+  const stored = await getIgConn(profile)
+  const hasGraph = !!stored || !!(process.env[`IG_TOKEN_${k}`] && process.env[`IG_USER_ID_${k}`])
+  const run = (name: 'instagram' | 'facebook') => name === 'facebook' ? syncFacebook(profile)
+    : stored ? syncInstagram(profile, stored) : hasGraph ? syncInstagram(profile) : syncWindsor(profile)
+  for (const name of ['instagram', 'facebook'] as const) {
+    if (name === 'instagram' ? !(cfg.instagram || stored) : !cfg[name]) continue
     try {
-      const r = await fn(profile)
+      const r = await run(name)
       merged.metrics.push(...(r.metrics ?? [])); merged.posts.push(...(r.posts ?? []))
       results[name] = { ok: true, errors: r.errors }
     } catch (e) { results[name] = { ok: false, errors: [(e as Error).message] } }

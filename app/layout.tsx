@@ -9,6 +9,7 @@ import { Toaster } from '@/components/Toaster'
 import { PointerFx } from '@/components/pf/PointerFx'
 import { DesignApplier } from '@/components/design/DesignApplier'
 import { DesignEditor } from '@/components/design/DesignEditor'
+import { PwaRegister } from '@/components/PwaRegister'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', display: 'swap' })
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'Content OS', statusBarStyle: 'default' },
   formatDetection: { telephone: false },
+  icons: { icon: [{ url: '/icons/icon-192.png', sizes: '192x192' }, { url: '/icon.svg' }] },
 }
 
 // iOS: draw under the notch/home bar (safe areas handled in CSS), allow pinch zoom for accessibility.
@@ -45,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PointerFx />
         <DesignApplier />
         <DesignEditor />
+        <PwaRegister />
       </body>
     </html>
   )

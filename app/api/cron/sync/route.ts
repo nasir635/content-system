@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { allSyncableProfileIds } from '@/lib/profileServer'
-import { configFor, syncProfile } from '@/lib/sync'
+import { syncProfile } from '@/lib/sync'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -14,8 +14,7 @@ export async function GET(req: NextRequest) {
   }
   const out: Record<string, unknown> = {}
   for (const id of await allSyncableProfileIds()) {
-    const c = configFor(id)
-    if (c.instagram || c.facebook) out[id] = await syncProfile(id)
+    out[id] = await syncProfile(id)
   }
   return NextResponse.json({ ok: true, out })
 }
