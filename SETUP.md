@@ -56,13 +56,14 @@ Settings → **Export backup (JSON)** downloads everything in one file at any ti
 Open the live site in Safari, tap Share, then "Add to Home Screen". It opens full-screen with its own icon. On Android/Chrome an "Install" prompt appears in-app.
 
 ## Zero-cost add-ons (all optional, set in Vercel > Settings > Environment Variables, then redeploy)
+Works with no keys at all: "Refresh research" uses Google Trends and Google News for your region plus built-in hook templates, and Video lab measures cuts, pacing and the opening right on the phone. Keys only make it richer.
+
 | Variable | Free source | Unlocks |
 |---|---|---|
-| `GEMINI_API_KEY` | aistudio.google.com/apikey (free tier) | AI hook/script ideas in research, and the whole Video lab |
-| `YOUTUBE_API_KEY` | Google Cloud Console, YouTube Data API v3 (10k units/day free) | Top recent short videos per keyword |
+| `OPENROUTER_API_KEY` or `GROQ_API_KEY` | openrouter.ai/keys, console.groq.com/keys (free sign-up, no card) | AI-written ideas and the written video breakdown (OpenRouter free models can also read frames) |
+| `YOUTUBE_API_KEY` | Google Cloud Console, YouTube Data API v3 | Top recent short videos per keyword |
 | `DEFAULT_REGION` | none | Country for "what's trending" (default PK) |
-| `META_APP_ID` + `META_APP_SECRET` | developers.facebook.com, create an app with Facebook Login | The "Connect Instagram" button (your own account works in development mode, no review) |
+| `META_APP_ID` + `META_APP_SECRET` | developers.facebook.com, app with Facebook Login | The "Connect Instagram" button (your own account works in development mode, no review) |
 | `CRON_SECRET` | any random string | Lets the daily 05:00 research job and 04:00 sync job run |
 
-Without any keys, "Refresh research" still works using Google Trends and Google News for your region.
 Redirect URI to register in the Meta app: `https://<your-site>/api/connect/instagram/callback`.

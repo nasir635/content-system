@@ -3,6 +3,7 @@ import { identify, profileAccess } from '@/lib/identity'
 import { resolveProfile } from '@/lib/profileServer'
 import { mergeFeed, validProfile } from '@/lib/feedStore'
 import { runResearch } from '@/lib/research'
+import { aiProvider } from '@/lib/ai'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -18,5 +19,5 @@ export async function POST(req: NextRequest) {
   if (!p) return NextResponse.json({ error: 'Unknown profile' }, { status: 404 })
   const r = await runResearch(p, req.nextUrl.searchParams.get('region') ?? undefined)
   if (r.items.length) await mergeFeed(id!, { research: r.items })
-  return NextResponse.json({ ok: true, added: r.items.length, sources: r.sources, keys: { youtube: !!process.env.YOUTUBE_API_KEY, gemini: !!process.env.GEMINI_API_KEY } })
+  return NextResponse.json({ ok: true, added: r.items.length, sources: r.sources, keys: { youtube: !!process.env.YOUTUBE_API_KEY, ai: aiProvider() } })
 }

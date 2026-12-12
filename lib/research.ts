@@ -1,11 +1,12 @@
 import { createHash } from 'crypto'
 import type { ResearchItem } from './types'
 import type { ProfileDef } from './profiles'
+import { ai, jsonOf } from './ai'
 
 // Free research engine. Uses only open sources, nothing scraped from Instagram/TikTok:
 //   Google Trends daily RSS (what is trending in a region), Google News RSS (per topic),
 //   YouTube Data API (optional free key: top recent videos per topic, public stats),
-//   Gemini free tier (optional free key: turns the raw signals into hooks and script ideas).
+//   Any free AI provider (optional, see lib/ai.ts) to turn signals into hooks and script ideas; without one, built-in templates are used.
 // Every source fails soft: a missing key or a blocked request just means fewer items.
 
 const day = () => new Date().toISOString().slice(0, 10)
@@ -73,39 +74,41 @@ export async function topVideos(seed: string, region: string): Promise<ResearchI
   } catch { return [] }
 }
 
-export async function gemini(prompt: string, opts: { json?: boolean; parts?: unknown[] } = {}): Promise<string | null> {
-  const key = process.env.GEMINI_API_KEY
-  if (!key) return null
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
-  try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(90000),
-      body: JSON.stringify({
-        contents: [{ parts: [...(opts.parts ?? []), { text: prompt }] }],
-        generationConfig: opts.json ? { responseMimeType: 'application/json', temperature: 0.8 } : { temperature: 0.7 },
-      }),
-    })
-    const j = await r.json()
-    return j.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? null
-  } catch { return null }
-}
-
 async function ideas(p: ProfileDef, signals: ResearchItem[], region: string): Promise<ResearchItem[]> {
   if (!signals.length) return []
   const sig = signals.slice(0, 14).map((s, i) => `${i + 1}. ${s.title}${s.stats ? ` (${s.stats})` : ''}`).join('\n')
-  const out = await gemini(
+  const out = await ai(
     `You are a short-form content strategist for "${p.name}" (${p.tagline}). Categories: ${p.categories.join(', ')}. Audience region: ${region}.\n` +
-    `Today's real signals:\n${sig}\n\nReturn JSON array of 6 objects {"type":"hook"|"topic"|"script","title":string,"body":string}. ` +
+    `Today's real signals:\n${sig}\n\nReturn JSON {"ideas":[6 objects {"type":"hook"|"topic"|"script","title":string,"body":string}]}. ` +
     `Hooks are one opening line (max 14 words). Topics are a content angle with why it fits this profile. Scripts are a 4 to 6 beat outline. Only use the signals above as inspiration, never invent statistics.`,
     { json: true })
-  if (!out) return []
-  try {
-    const arr = JSON.parse(out) as { type: string; title: string; body: string }[]
-    return arr.filter(a => a.title && ['hook', 'topic', 'script'].includes(a.type)).slice(0, 6).map(a => ({
-      id: `idea-${day()}-${hash(p.id + a.title)}`, date: day(), type: a.type as ResearchItem['type'],
-      title: a.title.slice(0, 140), body: (a.body ?? '').slice(0, 900), platform: 'instagram' as const,
-    }))
-  } catch { return [] }
+  const parsed = jsonOf(out) as { ideas?: { type: string; title: string; body: string }[] } | { type: string; title: string; body: string }[] | null
+  const arr = Array.isArray(parsed) ? parsed : parsed?.ideas
+  if (!arr) return templateIdeas(p, signals)
+  return arr.filter(a => a.title && ['hook', 'topic', 'script'].includes(a.type)).slice(0, 6).map(a => ({
+    id: `idea-${day()}-${hash(p.id + a.title)}`, date: day(), type: a.type as ResearchItem['type'],
+    title: a.title.slice(0, 140), body: (a.body ?? '').slice(0, 900), platform: 'instagram' as const,
+  }))
+}
+
+// No AI key: proven hook formulas filled with today's real signals. Starters to rewrite in your own voice.
+const HOOKS = [
+  (t: string) => `Everyone is talking about ${t}. Here is the part nobody mentions.`,
+  (t: string) => `I ignored ${t} for a week. Here is what changed my mind.`,
+  (t: string) => `3 things ${t} teaches you about your own content.`,
+  (t: string) => `Stop scrolling: what ${t} means for your next post.`,
+]
+function templateIdeas(p: ProfileDef, signals: ResearchItem[]): ResearchItem[] {
+  const topics = signals.filter(s => s.type === 'topic').slice(0, 4)
+  return topics.map((s, i) => {
+    const t = s.title.replace(/^Trending in \w+: /, '').slice(0, 60)
+    const cat = p.categories[i % p.categories.length]
+    return {
+      id: `tpl-${day()}-${hash(p.id + t)}`, date: day(), type: 'hook' as const, title: HOOKS[i % HOOKS.length](t),
+      body: `Template starter for your “${cat}” category, built on a real signal from today. Rewrite it in your own voice before using.`,
+      sourceUrl: s.sourceUrl, platform: 'instagram' as const,
+    }
+  })
 }
 
 export async function runResearch(p: ProfileDef, regionIn?: string): Promise<{ items: ResearchItem[]; sources: Record<string, number> }> {
