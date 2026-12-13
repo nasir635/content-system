@@ -11,6 +11,7 @@ import { LineChart, HBars } from '@/components/pf/charts'
 import { SyncButton } from '@/components/pf/SyncButton'
 import { useSession } from '@/lib/session'
 import { toast } from '@/lib/toast'
+import { strategyContext } from '@/lib/strategyClient'
 
 function Kpi({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: 'up' | 'down' }) {
   return (
@@ -28,9 +29,22 @@ export default function StrategyPage() {
   const { scripts, shoots, postSlots, days, checkRuns, connections, inspirations, legacyImported } = useStore()
   const importLegacy = useStore(s => s.importLegacy)
   const isOwner = useSession(s => s.role === 'owner')
+  const guest = useSession(s => s.role === 'guest')
   const { metrics, posts, research } = useMerged()
   const [platform, setPlatform] = useState<Platform | 'all'>('all')
   const [range, setRange] = useState(30)
+  const [writing, setWriting] = useState(false)
+  const latestStrategy = research.filter(r => r.id.startsWith('strat-')).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0]
+  async function writeStrategy() {
+    setWriting(true)
+    try {
+      const r = await fetch(`/api/strategy?profile=${profileId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ context: strategyContext(metrics, posts, research) }) })
+      const j = await r.json()
+      if (j.noAi) { toast('Writing a strategy needs a free AI key (Gemini, OpenRouter or Groq) added in Vercel.', 'error'); return }
+      if (!r.ok) throw new Error(j.error || 'Failed')
+      await useStore.getState().loadFeed(); toast('Strategy updated')
+    } catch (e) { toast((e as Error).message, 'error') } finally { setWriting(false) }
+  }
 
   const k = kpis(metrics, posts, platform, range)
   const series = followerSeries(metrics, platform, Math.max(range, 30))
@@ -70,6 +84,18 @@ export default function StrategyPage() {
         <SyncButton />
       </PageTop>
       <div className="pf-body space-y-5">
+
+        <div className="pf-card">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3>Strategy from your numbers</h3>
+              <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>Written from your snapshots, posts and research, and your creative identity.{latestStrategy ? ` Last updated ${latestStrategy.date}.` : ''}</p>
+            </div>
+            <button className="cs-btn" disabled={writing || guest} onClick={writeStrategy}>{writing ? 'Writing…' : latestStrategy ? 'Update strategy' : 'Write my strategy'}</button>
+          </div>
+          {latestStrategy ? <p className="text-[13.5px] mt-3 whitespace-pre-wrap leading-relaxed" style={{ color: 'var(--text)' }}>{latestStrategy.body}</p>
+            : <p className="text-[13px] mt-3" style={{ color: 'var(--text-2)' }}>No strategy yet. Log a snapshot with your screenshots on the Connections page, or press the button.</p>}
+        </div>
 
         {isOwner && !legacyImported && scripts.length === 0 && inspirations.length === 0 && (
           <div className="pf-card flex flex-wrap items-center justify-between gap-4">

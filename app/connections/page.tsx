@@ -9,6 +9,7 @@ import { PageTop, Modal, Field, num } from '@/components/pf/ui'
 import { SyncButton } from '@/components/pf/SyncButton'
 import { useMerged } from '@/lib/analytics'
 import { toast } from '@/lib/toast'
+import { shrinkImage, strategyContext } from '@/lib/strategyClient'
 
 const URLS: Record<Platform, (h: string) => string> = {
   instagram: h => `https://instagram.com/${h}`,
@@ -69,7 +70,11 @@ export default function ConnectionsPage() {
   const p = getProfile(profileId)
   const connections = useStore(s => s.connections)
   const patch = useStore(s => s.patch)
-  const { metrics, posts } = useMerged()
+  const { metrics, posts, research } = useMerged()
+  const [shots, setShots] = useState<File[]>([])
+  const [reading, setReading] = useState(false)
+  const [readNote, setReadNote] = useState('')
+  const [alsoStrategy, setAlsoStrategy] = useState(true)
   const [status, setStatus] = useState<{ configured: Record<string, boolean>; ingest: boolean } | null>(null)
   const [logOpen, setLogOpen] = useState(false)
   const [ig, setIg] = useState<{ appConfigured: boolean; connected: boolean; username: string | null } | null>(null)
@@ -92,11 +97,39 @@ export default function ConnectionsPage() {
     patch(d => ({ connections: [...d.connections.filter(c => c.platform !== pl), next] }))
   }
 
+  async function readShots(files: File[]) {
+    if (!files.length) return
+    setReading(true); setReadNote('')
+    try {
+      const images = await Promise.all(files.slice(0, 6).map(f => shrinkImage(f)))
+      const r = await fetch(`/api/snapshot-read?profile=${profileId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ platform: draft.platform, images }) })
+      const j = await r.json()
+      if (j.noAi) { setReadNote('Reading screenshots needs a free AI key (Gemini, OpenRouter or Groq) added in Vercel. Until then, type the numbers into the boxes below.'); return }
+      if (!r.ok) throw new Error(j.error || 'Could not read the screenshots')
+      const filled: Record<string, string> = {}
+      Object.entries(j.values as Record<string, number>).forEach(([k, v]) => { filled[k] = String(v) })
+      setDraft(d => ({ ...d, ...filled }))
+      setReadNote(j.found ? `Read ${j.found} number${j.found === 1 ? '' : 's'}${j.range ? ` (${j.range})` : ''}. Check them against your screenshots, fix anything wrong, then save.${j.note ? ' ' + j.note : ''}` : 'No numbers could be read. Try clearer, full-screen screenshots.')
+    } catch (e) { setReadNote((e as Error).message) } finally { setReading(false) }
+  }
+
+  async function updateStrategy(metricsNow: MetricSnapshot[]) {
+    try {
+      const r = await fetch(`/api/strategy?profile=${profileId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ context: strategyContext(metricsNow, posts, research) }) })
+      const j = await r.json()
+      if (j.noAi) { toast('Snapshot saved. A strategy needs a free AI key in Vercel.'); return }
+      if (!r.ok) throw new Error(j.error || 'Failed')
+      await useStore.getState().loadFeed()
+      toast('Strategy updated. See it on the Strategy page.')
+    } catch (e) { toast((e as Error).message, 'error') }
+  }
+
   function saveLog() {
     const snap: MetricSnapshot = { id: uuid(), platform: draft.platform as Platform, date: draft.date || todayKey(), source: 'manual' }
     FIELDS.forEach(([f]) => { const v = num(draft[f] ?? ''); if (v !== undefined) (snap as unknown as Record<string, unknown>)[f] = v })
     patch(d => ({ metrics: [...d.metrics.filter(m => !(m.platform === snap.platform && m.date === snap.date)), snap] }))
-    toast('Snapshot saved'); setLogOpen(false); setDraft({ platform: draft.platform, date: todayKey() })
+    toast('Snapshot saved'); setLogOpen(false); setDraft({ platform: draft.platform, date: todayKey() }); setShots([]); setReadNote('')
+    if (alsoStrategy) updateStrategy([...metrics.filter(m => !(m.platform === snap.platform && m.date === snap.date)), snap])
   }
 
   return (
@@ -187,6 +220,15 @@ export default function ConnectionsPage() {
             </div>
           )
         })()}
+        <div className="rounded-lg p-3 mb-3" style={{ background: 'var(--card)', border: '1.5px dashed var(--border-strong)' }}>
+          <p className="text-[13px] font-bold mb-1" style={{ color: 'var(--pf-dark)' }}>Upload your screenshots</p>
+          <p className="text-[12px] mb-2" style={{ color: 'var(--text-2)' }}>Add the screens listed above (up to 6). The numbers are read for you and filled in below. You review them, then save.</p>
+          <input type="file" accept="image/*" multiple className="cs-input" disabled={reading}
+            onChange={e => { const f = Array.from(e.target.files ?? []).slice(0, 6); setShots(f); e.target.value = ''; readShots(f) }} />
+          {shots.length > 0 && <p className="text-[11px] mt-1.5" style={{ color: 'var(--muted)' }}>{shots.map(f => f.name).join(', ')}</p>}
+          {reading && <p className="text-[12px] mt-2 font-semibold" style={{ color: 'var(--pf-primary)' }}>Reading your screenshots…</p>}
+          {readNote && !reading && <p className="text-[12px] mt-2" style={{ color: 'var(--text-2)' }}>{readNote}</p>}
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Platform">
             <select className="cs-input" value={draft.platform} onChange={e => setDraft({ ...draft, platform: e.target.value })}>
@@ -204,7 +246,11 @@ export default function ConnectionsPage() {
             )
           })}
         </div>
-        <button className="cs-btn w-full" onClick={saveLog}>Save snapshot</button>
+        <label className="flex items-center gap-2 text-[12.5px] mb-3" style={{ color: 'var(--text-2)' }}>
+          <input type="checkbox" checked={alsoStrategy} onChange={e => setAlsoStrategy(e.target.checked)} />
+          Also write a fresh strategy from this data after saving
+        </label>
+        <button className="cs-btn w-full" onClick={saveLog} disabled={reading}>Save snapshot</button>
       </Modal>
     </div>
   )
