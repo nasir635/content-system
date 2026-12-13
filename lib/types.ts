@@ -236,6 +236,20 @@ export interface PostRecord {
 
 export type ResearchType = 'hook' | 'topic' | 'script' | 'arc' | 'viral'
 export type ResearchStatus = 'new' | 'saved' | 'used' | 'dismissed'
+// A "no-shoot" content idea: built from stock footage or text, no filming. Written by the daily research.
+export interface TipData {
+  format: string                                   // e.g. "Text over stock B-roll", "Quote carousel", "Reshare with commentary"
+  concept: string                                  // one line: what the post is
+  why: string                                      // why it works, citing the viral reference
+  refUrl?: string; refStats?: string; refHandle?: string   // the viral video this is modelled on
+  stock?: { label: string; url: string }[]         // footage / image picks (real pages)
+  overlay?: string[]                               // text lines to put on screen, in order
+  music?: { name: string; url: string; licence?: string }[]
+  steps?: string[]                                 // how to build it in a phone editor
+  durationSec?: number
+  caption?: string
+}
+
 export interface ResearchItem {
   id: string
   date: string            // YYYY-MM-DD batch
@@ -248,6 +262,7 @@ export interface ResearchItem {
   stats?: string
   platform?: Platform
   manual?: boolean
+  tip?: TipData           // present on daily no-shoot tips
 }
 
 // ── CALENDAR / SHOOTING / POSTING ────────────────────────────

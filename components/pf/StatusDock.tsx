@@ -19,19 +19,15 @@ const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 type Row = { key: string; label: string; detail: string; state: 'done' | 'todo' | 'info'; href: string }
 
 /** A transparent floating panel with today's status for the active profile. Open on every visit; close and reopen with the tab. */
-export function StatusDock() {
+export function StatusDock({ open, setOpen, onSummary }: { open: boolean; setOpen: (v: boolean) => void; onSummary: (s: { done: number; total: number } | null) => void }) {
   const profileId = useStore(s => s.profileId)
   const { scripts, shoots, postSlots, days, loaded } = useStore()
   const { metrics, research } = useMerged()
   const role = useSession(s => s.role)
   const p = getProfile(profileId)
-  const [open, setOpen] = useState(false)
   const [dir, setDir] = useState<Direction | null>(null)
   const [dirOk, setDirOk] = useState(true)
   const today = todayKey()
-
-  // Open by default on every load (on wide screens; on phones it stays a tab so it never covers the page).
-  useEffect(() => { setOpen(window.innerWidth >= 1100) }, [])
 
   const loadDir = useCallback(async () => {
     if (!profileId || profileId === DEMO_ID || role === 'guest') { setDirOk(false); return }
@@ -100,17 +96,11 @@ export function StatusDock() {
     return { rows, done, total: counted.length, week }
   }, [research, scripts, shoots, postSlots, days, metrics, dir, dirOk, today])
 
-  if (!profileId || !loaded || !p) return null
+  useEffect(() => { onSummary(profileId && loaded && p ? { done: data.done, total: data.total } : null) }, [data.done, data.total, profileId, loaded, p]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!profileId || !loaded || !p || !open) return null
   const pctDone = data.total ? Math.round((data.done / data.total) * 100) : 0
   const missing = data.rows.filter(r => r.state === 'todo').map(r => r.label.toLowerCase())
 
-  if (!open) {
-    return (
-      <button className="sd-tab" onClick={() => setOpen(true)} aria-label="Open today's status" aria-expanded={false}>
-        <span>Status</span><b>{data.done}/{data.total}</b>
-      </button>
-    )
-  }
   return (
     <aside className="sd" aria-label={`Today's status for ${p.name}`}>
       <div className="sd-head">
