@@ -88,19 +88,18 @@ export function extractPalette(samples: ArrayLike<number>): { palette: Pal; stat
   // Accents stay in the same rich family as the primary: slightly deeper, never neon.
   const accent = (p: { h: number; s: number } | undefined, fallbackShift: number, l: number) => {
     let h = p ? p.h : h1 + fallbackShift
-    if (hueDist(h, h1) < 28) h = h1 + 40                       // never the same colour twice
+    if (hueDist(h, h1) < 24) h = h1 + 32                       // never the same colour twice
     return hslToHex(h, clamp((p?.s ?? 0.6) * 0.95, 0.46, 0.72), l)
   }
   const second = picks[1], third = picks[2]
-  const accent1 = accent(second, 24, 0.47)                         // analogous when the grid has a single colour family
+  const accent1 = accent(second, 30, 0.47)                         // analogous when the grid has a single colour family
   const accent2 = accent(third, second ? 168 : 150, 0.42)          // split-complement: contrast that still feels related
-  const h2 = second ? second.h : h1 + 24, h3 = third ? third.h : h1 + (second ? 168 : 150)
   const palette: Pal = {
     primary, dominant: primary,
     light: hslToHex(h1, 0.32, 0.94),
     dark: hslToHex(h1, 0.4, 0.09),
     accent1, accent2,
-    names: [`Rich ${hueName(h1)}`, `${hueName(h1)} Mist`, `${hueName(h1)} Ink`, hueName(h2), hueName(h3)],
+    names: [`Rich ${hueName(h1)}`, `${hueName(h1)} Mist`, `${hueName(h1)} Ink`, hueName(hexToHsl(accent1)[0]), hueName(hexToHsl(accent2)[0])],
   }
   return { palette, stats: { hues: picks.map(p => Math.round(p.h)), neutralShare: Math.round(neutralShare * 100) / 100, meanLightness: Math.round(meanL * 100) / 100, samples: n } }
 }
