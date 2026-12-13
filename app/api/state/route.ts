@@ -16,6 +16,10 @@ function prefixFor(req: NextRequest) {
   return `app-state/p-${profile}/`
 }
 
+// The feed (research/analytics) lives beside the state under the same folder, so only
+// ever read or clean up the `state*` blobs — never the feed — or one clobbers the other.
+const stateOnly = (prefix: string) => (prefix.endsWith('/') ? `${prefix}state` : prefix)
+
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
@@ -40,7 +44,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ configured: false, data: null })
   }
   try {
-    const { blobs } = await list({ prefix: PREFIX })
+    const { blobs } = await list({ prefix: stateOnly(PREFIX) })
     if (!blobs.length) return NextResponse.json({ configured: true, data: null })
     const newest = [...blobs].sort(
       (a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime()
@@ -70,7 +74,7 @@ export async function PUT(req: NextRequest) {
     })
     // Drop older snapshots so the store doesn't accumulate.
     try {
-      const { blobs } = await list({ prefix: PREFIX })
+      const { blobs } = await list({ prefix: stateOnly(PREFIX) })
       await Promise.all(
         blobs.filter(b => b.url !== written.url).map(b => del(b.url).catch(() => {}))
       )
