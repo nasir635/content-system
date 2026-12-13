@@ -1121,3 +1121,18 @@ html, body { max-width: 100%; overflow-x: clip; }
 .sd-mini { margin-left: 6px; font-size: 10px; padding: 1px 7px; border-radius: 99px; border: 1px solid rgba(0,0,0,.2); background: rgba(255,255,255,.5); cursor: pointer; text-transform: none; letter-spacing: 0; }
 .sd-tipbody small { color: var(--muted); }
 @media print { .sd-col, .sd-tabs { display: none; } }
+
+/* ── Phone fixes ── */
+/* Hero headers are position: relative on phones; the sticky offset that was meant for the old sticky bar pushed them down
+   (blank band above, and the hero covered the cards below). */
+.app-main .sticky.top-0.z-30, .app-main .pf-top { top: auto !important; }
+@media (max-width: 900px) {
+  /* Header rows that hold a title and a button stack instead of squeezing. */
+  .app-main .sticky.top-0.z-30 { flex-direction: column !important; align-items: flex-start !important; justify-content: flex-end !important; gap: 10px; height: auto; }
+  .app-main .sticky.top-0.z-30 .cs-btn, .app-main .sticky.top-0.z-30 .cs-btn-outline { width: auto; max-width: 100%; }
+  /* Status / tip docks: bottom-left chips and a bottom sheet, so they never sit on top of page content. */
+  .sd-tabs { top: auto; right: auto; left: 10px; bottom: calc(14px + env(safe-area-inset-bottom)); transform: none; display: flex; flex-direction: row; gap: 8px; }
+  .sd-tab { display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border-right: 1px solid rgba(255,255,255,.45); }
+  .sd-tab span { writing-mode: horizontal-tb; transform: none; }
+  .sd-col { top: auto; right: 8px; left: 8px; width: auto; bottom: calc(66px + env(safe-area-inset-bottom)); transform: none; max-height: 62vh; }
+}

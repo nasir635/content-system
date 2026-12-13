@@ -8,7 +8,6 @@ import { printScriptPdf } from '@/components/editor/exportPdf'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStore } from '@/lib/store'
 import { toast } from '@/lib/toast'
-import { getProfile } from '@/lib/profiles'
 import { CoverImage } from '@/components/CoverImage'
 import type { Script, VisualRef, MusicEntry, Reference, ScriptComment } from '@/lib/types'
 import { CATEGORY_COLORS } from '@/lib/types'
@@ -260,7 +259,7 @@ interface Props {
 export function ScriptEditor({ script, onClose }: Props) {
   const { updateScript, references, inspirations, addReference } = useStore()
   const profileId = useStore(s => s.profileId)
-  const cards = getProfile(profileId)?.questions ?? []
+  const cards = useStore(s => s.shoots)
   const [shootCard, setShootCard] = useState(script.shootCard ?? '')
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [title, setTitle]       = useState(script.title)
@@ -541,16 +540,16 @@ export function ScriptEditor({ script, onClose }: Props) {
           </label>
           {cards.length > 0 && (
             <label className="flex items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Shooting card</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Category card</span>
               <select
                 className="cs-input"
                 style={{ width: 'auto', maxWidth: 260, paddingRight: 28, fontWeight: 600 }}
                 value={shootCard}
-                aria-label="Which shooting requirement card this script belongs to"
+                aria-label="Which category card this script belongs to"
                 onChange={e => { const v = e.target.value; setShootCard(v); updateScript(script.id, { shootCard: v || undefined, updatedAt: new Date().toISOString() }) }}
               >
                 <option value="">Not assigned</option>
-                {cards.map((q, i) => <option key={q.id} value={q.id}>Card {i + 1} — {q.q.length > 40 ? q.q.slice(0, 40) + '…' : q.q}</option>)}
+                {cards.map(c => { const t = c.title || 'Untitled requirement'; return <option key={c.id} value={c.id}>{t.length > 46 ? t.slice(0, 46) + '…' : t}</option> })}
               </select>
             </label>
           )}

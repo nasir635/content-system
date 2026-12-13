@@ -100,7 +100,7 @@ const NAV_GROUPS = [
     label: 'Plan',
     items: [
       { href: '/calendar',      label: 'Goals Calendar',     Icon: IcoCalendar },
-      { href: '/shooting',      label: 'Shooting Requirements', Icon: IcoCam },
+      { href: '/shooting',      label: 'Categories',         Icon: IcoTags },
       { href: '/posting',       label: 'Posting Calendar',   Icon: IcoSend },
       { href: '/today',         label: 'Today',              Icon: IcoToday      },
     ],

@@ -23,17 +23,19 @@ export default function ShootingCardScripts() {
   const { card } = useParams<{ card: string }>()
   const router = useRouter()
   const profileId = useStore(s => s.profileId)
-  const { scripts, loaded } = useStore()
+  const { scripts, shoots, loaded } = useStore()
   const p = getProfile(profileId)
+  const shoot = shoots.find(x => x.id === card)
   const idx = p?.questions.findIndex(q => q.id === card) ?? -1
   const q = idx >= 0 ? p!.questions[idx] : null
+  const label = shoot ? { title: `${shoot.title || 'Category'} · Scripts`, sub: [shoot.details, shoot.location].filter(Boolean).join(' · ') || 'Scripts assigned to this category card' } : q ? { title: `Card ${idx + 1} · Scripts`, sub: q.q } : null
   const mine = scripts.filter(s => s.shootCard === card)
 
   return (
     <div className="pf-page">
-      <PageTop title={q ? `Card ${idx + 1} · Scripts` : 'Scripts'} sub={q ? q.q : 'This card was not found for the active profile'} />
+      <PageTop title={label?.title ?? 'Scripts'} sub={label?.sub ?? 'This card was not found for the active profile'} />
       <div className="pf-body wide">
-        {!loaded ? <CardSkeletonGrid /> : !q ? (
+        {!loaded ? <CardSkeletonGrid /> : !label ? (
           <div className="pf-card"><Empty title="Card not found" hint="Open this from the Shooting Requirements page of the profile you are working in." /></div>
         ) : mine.length === 0 ? (
           <div className="pf-card"><Empty title="No scripts on this card yet" hint="Open a script and pick this card in its Shooting card selector." /></div>

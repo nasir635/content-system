@@ -6,9 +6,9 @@ import { useDesign } from '@/lib/design'
 const src = (p: string) => (/^(https?:|\/|data:)/.test(p) ? p : img(p))
 
 /** Tall photo card: the picture fades into a tinted base with title, price-style pill, text, tags and one big button. */
-export function PosterCard({ photo, title, badge, desc, tags, action, onAction, onClick, onDelete }: {
+export function PosterCard({ photo, title, badge, desc, tags, action, onAction, onClick, onDelete, extra }: {
   photo: string; title: string; badge?: React.ReactNode; desc?: string; tags?: React.ReactNode[]
-  action: string; onAction?: () => void; onClick?: () => void; onDelete?: () => void
+  action: string; onAction?: () => void; onClick?: () => void; onDelete?: () => void; extra?: React.ReactNode
 }) {
   useDesign(s => s.rev)
   return (
@@ -19,6 +19,7 @@ export function PosterCard({ photo, title, badge, desc, tags, action, onAction, 
         {desc && <p className="pc-desc">{desc}</p>}
         {!!tags?.length && <div className="pc-tags">{tags.map((t, i) => <span key={i}>{t}</span>)}</div>}
         <button className="pc-btn" onClick={e => { e.stopPropagation(); onAction?.() }}>{action}</button>
+        {extra}
       </div>
     </div>
   )
