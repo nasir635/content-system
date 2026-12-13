@@ -1,5 +1,6 @@
 import { put, list, del } from '@vercel/blob'
 import type { FeedData, MetricSnapshot, PostRecord, ResearchItem } from './types'
+import { isMillionViral } from './viral'
 
 // Server-written data (API syncs, ingests from the daily research task) lives in
 // its own blob so it can never be clobbered by the browser's whole-state saves.
@@ -41,8 +42,11 @@ export async function mergeFeed(id: string, inc: Partial<FeedData>): Promise<Fee
     .sort((a, b) => a.date.localeCompare(b.date)).slice(-400)
   const posts = dedupe<PostRecord>([...cur.posts, ...(inc.posts ?? [])], p => `${p.platform}|${p.id}`)
     .sort((a, b) => b.postedAt.localeCompare(a.postedAt)).slice(0, 300)
-  const research = dedupe<ResearchItem>([...cur.research, ...(inc.research ?? [])], r => r.id)
-    .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 600)
+  const all = dedupe<ResearchItem>([...cur.research, ...(inc.research ?? [])], r => r.id)
+    .sort((a, b) => b.date.localeCompare(a.date))
+  // Million-view viral examples are never trimmed, so the viral shelf only grows.
+  const research = [...all.filter(isMillionViral), ...all.filter(r => !isMillionViral(r)).slice(0, 600)]
+    .sort((a, b) => b.date.localeCompare(a.date))
   const next = { metrics, posts, research }
   await writeFeed(id, next)
   return next

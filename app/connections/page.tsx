@@ -24,6 +24,46 @@ const FIELDS: [keyof MetricSnapshot, string][] = [
   ['newFollowers', 'New followers'], ['unfollows', 'Unfollows'], ['websiteClicks', 'Website clicks'],
 ]
 
+// Where to find each number, per platform. Menu names change now and then; the order below is what the apps show today.
+type Guide = { open: string[]; shots: string[]; where: Partial<Record<keyof MetricSnapshot, string>> }
+const GUIDE: Record<Platform, Guide> = {
+  instagram: {
+    open: ['Open Instagram on your phone and go to your profile.', 'Tap the Professional dashboard, then Account insights.', 'Set the range to Last 30 days (use the same range every time).'],
+    shots: ['Overview: accounts reached, accounts engaged, followers', 'Views tab: total views', 'Interactions tab: likes, comments, shares, saves', 'Followers tab: follows and unfollows', 'Profile activity: profile visits and link taps'],
+    where: {
+      followers: 'Profile header, or Overview', following: 'Profile header', reach: 'Overview: accounts reached', views: 'Views tab: total views',
+      profileVisits: 'Profile activity: profile visits', accountsEngaged: 'Overview: accounts engaged', interactions: 'Interactions tab: total',
+      likes: 'Interactions tab', comments: 'Interactions tab', shares: 'Interactions tab', saves: 'Interactions tab',
+      newFollowers: 'Followers tab: follows', unfollows: 'Followers tab: unfollows', websiteClicks: 'Profile activity: link taps',
+    },
+  },
+  tiktok: {
+    open: ['Open TikTok, go to your profile, tap the menu (three lines).', 'Tap Creator tools, then Analytics (or open studio.tiktok.com on a computer and click Analytics).', 'Set the range to Last 28 days.'],
+    shots: ['Overview: video views, profile views, likes, comments, shares', 'Followers tab: total followers and net growth', 'Content tab: your top videos'],
+    where: {
+      followers: 'Followers tab: total', views: 'Overview: video views', profileVisits: 'Overview: profile views', likes: 'Overview: likes',
+      comments: 'Overview: comments', shares: 'Overview: shares', newFollowers: 'Followers tab: new followers',
+    },
+  },
+  pinterest: {
+    open: ['Open Pinterest and switch to your business account.', 'Go to Business hub, then Analytics, then Overview.', 'Set the date range to Last 30 days.'],
+    shots: ['Overview: impressions, engagements, pin clicks, saves', 'Overview: outbound clicks', 'Audience: total audience and engaged audience'],
+    where: {
+      followers: 'Your profile page', views: 'Overview: impressions', reach: 'Audience: total audience', accountsEngaged: 'Audience: engaged audience',
+      interactions: 'Overview: engagements', saves: 'Overview: saves', websiteClicks: 'Overview: outbound clicks',
+    },
+  },
+  facebook: {
+    open: ['Open your Facebook Page, then Professional dashboard (or Meta Business Suite).', 'Go to Insights, then Overview.', 'Set the range to Last 28 days.'],
+    shots: ['Overview: reach, views, visits, interactions', 'Followers: total and net follows', 'Content: top posts with reactions, comments, shares'],
+    where: {
+      followers: 'Followers: total', reach: 'Overview: reach', views: 'Overview: views', profileVisits: 'Overview: Page visits',
+      interactions: 'Overview: interactions', likes: 'Content: reactions', comments: 'Content: comments', shares: 'Content: shares',
+      newFollowers: 'Followers: follows', unfollows: 'Followers: unfollows', websiteClicks: 'Overview: link clicks',
+    },
+  },
+}
+
 export default function ConnectionsPage() {
   const profileId = useStore(s => s.profileId)!
   const p = getProfile(profileId)
@@ -134,6 +174,19 @@ export default function ConnectionsPage() {
       </div>
 
       <Modal open={logOpen} onClose={() => setLogOpen(false)} title="Log a platform snapshot" width={560}>
+        {(() => {
+          const g = GUIDE[draft.platform as Platform]
+          const pl = PLATFORMS.find(x => x.id === draft.platform)
+          return (
+            <div className="rounded-lg p-3 mb-3 text-[12.5px] leading-relaxed" style={{ background: 'var(--pf-light)', border: '1px solid var(--border)', color: 'var(--text-2)' }}>
+              <p className="font-bold mb-1" style={{ color: 'var(--pf-dark)' }}>Where to go on {pl?.label}</p>
+              <ol className="list-decimal pl-5 space-y-0.5">{g.open.map((t, i) => <li key={i}>{t}</li>)}</ol>
+              <p className="font-bold mt-2 mb-1" style={{ color: 'var(--pf-dark)' }}>Screenshot these screens</p>
+              <ul className="list-disc pl-5 space-y-0.5">{g.shots.map((t, i) => <li key={i}>{t}</li>)}</ul>
+              <p className="mt-2" style={{ color: 'var(--muted)' }}>Keep the screenshots as your proof, then copy each number into the matching box below. Leave a box empty if the app does not show it. Menu names can differ slightly between app versions.</p>
+            </div>
+          )
+        })()}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Platform">
             <select className="cs-input" value={draft.platform} onChange={e => setDraft({ ...draft, platform: e.target.value })}>
@@ -141,9 +194,15 @@ export default function ConnectionsPage() {
             </select>
           </Field>
           <Field label="Date"><input type="date" className="cs-input" value={draft.date} onChange={e => setDraft({ ...draft, date: e.target.value })} /></Field>
-          {FIELDS.map(([f, label]) => (
-            <Field key={f} label={label}><input className="cs-input" inputMode="numeric" value={draft[f] ?? ''} onChange={e => setDraft({ ...draft, [f]: e.target.value })} /></Field>
-          ))}
+          {FIELDS.map(([f, label]) => {
+            const hint = GUIDE[draft.platform as Platform].where[f]
+            return (
+              <Field key={f} label={label}>
+                <input className="cs-input" inputMode="numeric" value={draft[f] ?? ''} onChange={e => setDraft({ ...draft, [f]: e.target.value })} placeholder={hint ? '' : 'not shown by this app'} />
+                <p className="text-[11px] mt-1" style={{ color: 'var(--muted)' }}>{hint ?? 'Skip unless you track it elsewhere'}</p>
+              </Field>
+            )
+          })}
         </div>
         <button className="cs-btn w-full" onClick={saveLog}>Save snapshot</button>
       </Modal>

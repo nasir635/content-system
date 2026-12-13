@@ -3,6 +3,8 @@ import { list } from '@vercel/blob'
 import { timingSafeEqual } from 'node:crypto'
 import { readFeed, validProfile, EMPTY } from '@/lib/feedStore'
 import { PROFILE_IDS } from '@/lib/profiles'
+import { readDirection } from '@/lib/directionStore'
+import { EMPTY_DIRECTION } from '@/lib/direction'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -32,7 +34,8 @@ export async function GET(req: NextRequest) {
       stateUpdatedAt = new Date(newest.uploadedAt).toISOString()
     }
     const feed = await readFeed(id!).catch(() => EMPTY)
-    return NextResponse.json({ profile: id, state, stateUpdatedAt, feed })
+    const direction = await readDirection(id!).catch(() => EMPTY_DIRECTION)
+    return NextResponse.json({ profile: id, state, stateUpdatedAt, feed, direction })
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 })
   }

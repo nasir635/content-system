@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { isMillionViral } from './viral'
 import { useStore } from './store'
 import type { MetricSnapshot, Platform, PostRecord, ResearchItem, ResearchStatus } from './types'
 import { addDays, todayKey } from './dates'
@@ -15,7 +16,7 @@ export function useMerged() {
     const metrics = byKey<MetricSnapshot>([...feed.metrics, ...metricsM], m => `${m.platform}|${m.date}`).sort((a, b) => a.date.localeCompare(b.date))
     const posts = byKey<PostRecord>([...feed.posts, ...postsM], p => `${p.platform}|${p.id}`).sort((a, b) => b.postedAt.localeCompare(a.postedAt))
     const research = byKey<ResearchItem>([...feed.research, ...researchM], r => r.id)
-      .map(r => ({ ...r, status: (rState[r.id] ?? 'new') as ResearchStatus }))
+      .map(r => ({ ...r, status: (rState[r.id] ?? (isMillionViral(r) ? 'saved' : 'new')) as ResearchStatus }))
       .sort((a, b) => b.date.localeCompare(a.date))
     return { metrics, posts, research, feedUpdatedAt: feed.updatedAt }
   }, [feed, metricsM, postsM, researchM, rState])

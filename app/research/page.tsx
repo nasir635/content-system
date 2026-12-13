@@ -10,6 +10,7 @@ import { todayKey } from '@/lib/dates'
 import { PageTop, Modal, Field, Empty } from '@/components/pf/ui'
 import { toast } from '@/lib/toast'
 import { useSession } from '@/lib/session'
+import { isMillionViral } from '@/lib/viral'
 
 const TYPES: { id: ResearchType | 'all'; label: string }[] = [
   { id: 'all', label: 'Everything' }, { id: 'hook', label: 'Hooks' }, { id: 'topic', label: 'Topics' },
@@ -26,7 +27,7 @@ export default function ResearchPage() {
   const router = useRouter()
   const { research } = useMerged()
   const [type, setType] = useState<ResearchType | 'all'>('all')
-  const [scope, setScope] = useState<'today' | 'new' | 'saved' | 'all'>('new')
+  const [scope, setScope] = useState<'viral' | 'today' | 'new' | 'saved' | 'all'>('new')
   const [addOpen, setAddOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const loadFeed = useStore(s => s.loadFeed)
@@ -36,7 +37,8 @@ export default function ResearchPage() {
   const today = todayKey()
   const shown = research.filter(r =>
     (type === 'all' || r.type === type) &&
-    (scope === 'all' ? r.status !== 'dismissed'
+    (scope === 'viral' ? isMillionViral(r) && r.status !== 'dismissed'
+      : scope === 'all' ? r.status !== 'dismissed'
       : scope === 'today' ? r.date === today && r.status !== 'dismissed'
       : scope === 'saved' ? r.status === 'saved' || r.status === 'used'
       : r.status === 'new'))
@@ -99,7 +101,7 @@ Every research item must name its source video. Aim for ~5 hooks, 5 topics, 3 sc
         <div className="flex flex-wrap items-center gap-2">
           {TYPES.map(t => <button key={t.id} className="pf-pill" data-on={type === t.id} onClick={() => setType(t.id)}>{t.label}</button>)}
           <span className="flex-1" />
-          {(['today', 'new', 'saved', 'all'] as const).map(s => <button key={s} className="pf-pill" data-on={scope === s} onClick={() => setScope(s)} style={{ textTransform: 'capitalize' }}>{s}</button>)}
+          {(['viral', 'today', 'new', 'saved', 'all'] as const).map(s => <button key={s} className="pf-pill" data-on={scope === s} onClick={() => setScope(s)} style={{ textTransform: 'capitalize' }}>{s === 'viral' ? '🔥 Viral 1M+' : s}</button>)}
         </div>
 
         {shown.length === 0 ? (
