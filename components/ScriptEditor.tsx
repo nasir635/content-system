@@ -8,6 +8,7 @@ import { printScriptPdf } from '@/components/editor/exportPdf'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStore } from '@/lib/store'
 import { toast } from '@/lib/toast'
+import { getProfile } from '@/lib/profiles'
 import { CoverImage } from '@/components/CoverImage'
 import type { Script, VisualRef, MusicEntry, Reference, ScriptComment } from '@/lib/types'
 import { CATEGORY_COLORS } from '@/lib/types'
@@ -258,6 +259,10 @@ interface Props {
 
 export function ScriptEditor({ script, onClose }: Props) {
   const { updateScript, references, inspirations, addReference } = useStore()
+  const profileId = useStore(s => s.profileId)
+  const cards = getProfile(profileId)?.questions ?? []
+  const [shootCard, setShootCard] = useState(script.shootCard ?? '')
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const [title, setTitle]       = useState(script.title)
   const [status, setStatus]     = useState(script.status)
   const [category, setCategory] = useState(script.category)
@@ -288,6 +293,7 @@ export function ScriptEditor({ script, onClose }: Props) {
     setTitle(script.title)
     setStatus(script.status)
     setCategory(script.category)
+    setShootCard(script.shootCard ?? '')
     setVisualRefs(script.visualRefs ?? [])
     setMusic(script.music ?? [])
     setComments(script.comments ?? [])
@@ -366,10 +372,10 @@ export function ScriptEditor({ script, onClose }: Props) {
     let content = script.content
     try { if (editor && !editor.isDestroyed) content = JSON.stringify(editor.getJSON()) } catch { /* keep prior */ }
     updateScript(script.id, {
-      title, status, category, content, coverImage: cover || undefined, coverPosition: coverPos, lineSpacing, visualRefs, music, comments,
+      title, status, category, shootCard: shootCard || undefined, content, coverImage: cover || undefined, coverPosition: coverPos, lineSpacing, visualRefs, music, comments,
       updatedAt: new Date().toISOString(),
     })
-  }, [script.id, title, status, category, cover, coverPos, lineSpacing, editor, visualRefs, music, comments, updateScript, script.content])
+  }, [script.id, title, status, category, shootCard, cover, coverPos, lineSpacing, editor, visualRefs, music, comments, updateScript, script.content])
 
   const save = useCallback(() => {
     persist()
@@ -385,7 +391,7 @@ export function ScriptEditor({ script, onClose }: Props) {
   useEffect(() => {
     if (skipAutosave.current) { skipAutosave.current = false; return }
     scheduleAutosave()
-  }, [title, status, category, cover, coverPos, lineSpacing, visualRefs, music, comments]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [title, status, category, shootCard, cover, coverPos, lineSpacing, visualRefs, music, comments]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Flush any pending save on unmount (e.g. navigating away).
   useEffect(() => () => {
@@ -474,241 +480,245 @@ export function ScriptEditor({ script, onClose }: Props) {
   return (
     <div className="flex flex-col h-full overflow-hidden" style={{ background: 'var(--bg-soft)' }}>
 
-      {/* ── Top bar ── */}
-      <div
-        className="flex items-center gap-3 px-4 py-3 flex-shrink-0"
-        style={{ background: 'var(--topbar)', backdropFilter: 'blur(12px)', borderBottom: '1px solid var(--border)' }}
-      >
-        {onClose && (
-          <button onClick={onClose} style={{ color: 'var(--muted)' }} className="flex-shrink-0">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        )}
-        <input
-          value={title}
-          onChange={e => setTitle(e.target.value)}
-          placeholder="Script title…"
-          className="flex-1 bg-transparent font-bold text-base outline-none"
-          style={{ color: 'var(--text)', minWidth: 0 }}
-        />
-
-        {/* Status pills */}
-        <div className="flex gap-1.5 flex-shrink-0">
-          {(['draft', 'ready', 'shot'] as const).map(s => (
-            <button
-              key={s}
-              onClick={() => setStatus(s)}
-              className="px-3 py-1.5 rounded-full text-xs font-semibold capitalize transition-all"
-              style={{
-                background: status === s ? statusColors[s].bg : 'rgba(200,217,230,0.2)',
-                color: status === s ? statusColors[s].color : 'var(--muted)',
-                border: `1px solid ${status === s ? 'transparent' : 'var(--border)'}`,
-              }}
-            >
-              {s === 'ready' ? 'Ready' : s}
-            </button>
-          ))}
-        </div>
-
-        <button
-          onClick={() => {
-            if (!editor) return
-            printScriptPdf({
-              title,
-              bodyHtml: editor.getHTML(),
-              coverImage: cover || undefined,
-              coverPosition: coverPos,
-              meta: [category, status === 'ready' ? 'Ready to shoot' : status === 'shot' ? 'Shot' : 'Draft'].filter(Boolean).join('  ·  '),
-            })
-          }}
-          title="Download / print as PDF"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex-shrink-0"
-          style={{ background: 'var(--card)', color: 'var(--text)', border: '1px solid var(--border-strong)' }}
-        >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          PDF
-        </button>
-
-        <button
-          onClick={save}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex-shrink-0"
-          style={{
-            background: saved ? '#3a7d44' : 'var(--text)',
-            color: '#FFFFFF',
-          }}
-        >
-          {saved ? (
-            <><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg> Saved</>
-          ) : (
-            <><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save</>
-          )}
-        </button>
-      </div>
-
-      {/* Category */}
-      <div className="px-4 py-2 flex-shrink-0 flex items-center gap-2" style={{ borderBottom: '1px solid var(--border)', background: 'var(--card)' }}>
-        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Category</span>
-        <CategoryDropdown
-          value={category}
-          onChange={(v) => { setCategory(v); updateScript(script.id, { category: v, updatedAt: new Date().toISOString() }) }}
-        />
-      </div>
-
-      {/* Inspiration tag */}
-      {inspiration && (
-        <div className="px-4 py-2 flex-shrink-0 flex items-center gap-2" style={{ borderBottom: '1px solid var(--border)', background: 'rgba(200,217,230,0.12)' }}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-2)" strokeWidth="2" strokeLinecap="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 015 11.95V17a1 1 0 01-1 1H8a1 1 0 01-1-1v-3.05A7 7 0 0112 2z"/></svg>
-          <span className="text-xs" style={{ color: 'var(--text-2)' }}>Inspired by:</span>
-          <a href={inspiration.url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold truncate hover:underline" style={{ color: 'var(--text)', maxWidth: 300 }}>
-            {inspiration.url}
-          </a>
-          <span className="text-xs capitalize" style={{ color: 'var(--muted)' }}>({inspiration.category})</span>
-        </div>
-      )}
-
-      {/* ── Toolbar (Google-Docs style) ── */}
+      {/* ── Header: title + status + actions (one slim row) ── */}
       <div className="flex-shrink-0" style={{ background: 'var(--card)', borderBottom: '1px solid var(--border)' }}>
-        {editor && <EditorToolbar editor={editor} lineSpacing={lineSpacing} setLineSpacing={setLineSpacing} />}
+        <div className="flex items-center gap-3 px-4 pt-2.5 pb-1">
+          {onClose && (
+            <button onClick={onClose} aria-label="Back to scripts" className="flex-shrink-0 rounded-md p-1.5 hover:bg-[var(--bg-soft2)]" style={{ color: 'var(--text-2)' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+          )}
+          <input
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            placeholder="Untitled script"
+            aria-label="Script title"
+            className="flex-1 bg-transparent outline-none rounded-md px-2 py-1 hover:bg-[var(--bg-soft)] focus:bg-[var(--bg-soft)]"
+            style={{ color: 'var(--text)', minWidth: 0, fontSize: 19, fontWeight: 600 }}
+          />
+          <span className="text-xs flex-shrink-0 hidden sm:inline" style={{ color: saved ? '#3a7d44' : 'var(--muted)' }}>{saved ? 'Saved ✓' : 'Autosaves'}</span>
+          <select
+            value={status}
+            onChange={e => setStatus(e.target.value as typeof status)}
+            aria-label="Script status"
+            className="cs-input flex-shrink-0"
+            style={{ width: 'auto', paddingRight: 28, fontWeight: 600, background: statusColors[status].bg, color: statusColors[status].color }}
+          >
+            <option value="draft">Draft</option><option value="ready">Ready to shoot</option><option value="shot">Shot</option>
+          </select>
+          <button
+            onClick={() => {
+              if (!editor) return
+              printScriptPdf({
+                title,
+                bodyHtml: editor.getHTML(),
+                coverImage: cover || undefined,
+                coverPosition: coverPos,
+                meta: [category, status === 'ready' ? 'Ready to shoot' : status === 'shot' ? 'Shot' : 'Draft'].filter(Boolean).join('  ·  '),
+              })
+            }}
+            title="Download / print as PDF"
+            className="cs-btn-outline flex-shrink-0"
+            style={{ fontSize: 12, padding: '7px 12px' }}
+          >PDF</button>
+          <button
+            onClick={() => setDetailsOpen(v => !v)}
+            aria-pressed={detailsOpen}
+            title="Music, visual references, comments, cover"
+            className={detailsOpen ? 'cs-btn flex-shrink-0' : 'cs-btn-outline flex-shrink-0'}
+            style={{ fontSize: 12, padding: '7px 12px' }}
+          >Details{(music.length + visualRefs.length + comments.length) > 0 ? ` · ${music.length + visualRefs.length + comments.length}` : ''}</button>
+        </div>
+
+        {/* Where this script belongs (small, quiet) */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-2" style={{ paddingLeft: onClose ? 56 : 24 }}>
+          <label className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Category</span>
+            <CategoryDropdown
+              value={category}
+              onChange={(v) => { setCategory(v); updateScript(script.id, { category: v, updatedAt: new Date().toISOString() }) }}
+            />
+          </label>
+          {cards.length > 0 && (
+            <label className="flex items-center gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Shooting card</span>
+              <select
+                className="cs-input"
+                style={{ width: 'auto', maxWidth: 260, paddingRight: 28, fontWeight: 600 }}
+                value={shootCard}
+                aria-label="Which shooting requirement card this script belongs to"
+                onChange={e => { const v = e.target.value; setShootCard(v); updateScript(script.id, { shootCard: v || undefined, updatedAt: new Date().toISOString() }) }}
+              >
+                <option value="">Not assigned</option>
+                {cards.map((q, i) => <option key={q.id} value={q.id}>Card {i + 1} — {q.q.length > 40 ? q.q.slice(0, 40) + '…' : q.q}</option>)}
+              </select>
+            </label>
+          )}
+          {inspiration && (
+            <a href={inspiration.url} target="_blank" rel="noopener noreferrer" className="text-xs hover:underline truncate" style={{ color: 'var(--text-2)', maxWidth: 320 }}>
+              Inspired by {inspiration.url}
+            </a>
+          )}
+        </div>
+
+        {/* Formatting toolbar */}
+        <div style={{ borderTop: '1px solid var(--border)' }}>
+          {editor && <EditorToolbar editor={editor} lineSpacing={lineSpacing} setLineSpacing={setLineSpacing} />}
+        </div>
       </div>
 
-      {/* ── Document canvas + sections (scroll together) ── */}
-      <div className="flex-1 overflow-y-auto" style={{ background: '#E9EDF2' }}>
-        <div className="cs-page" style={{ ['--cs-lh' as string]: String(lineSpacing) } as React.CSSProperties}>
-          <div className="cs-page-cover">
-            <CoverImage value={cover} onChange={setCover} onRemove={() => setCover('')} height={220} position={coverPos} onPositionChange={setCoverPos} />
-          </div>
-          <div className="cs-page-body">
-            <EditorContent editor={editor} />
-            {editor && <BubbleToolbar editor={editor} />}
+      <div className="flex-1 flex overflow-hidden">
+        {/* ── Page canvas ── */}
+        <div className="flex-1 overflow-y-auto" style={{ background: '#E9EDF2' }}>
+          <div className="cs-page" style={{ ['--cs-lh' as string]: String(lineSpacing) } as React.CSSProperties}>
+            {cover && (
+              <div className="cs-page-cover">
+                <CoverImage value={cover} onChange={setCover} onRemove={() => setCover('')} height={220} position={coverPos} onPositionChange={setCoverPos} />
+              </div>
+            )}
+            <div className="cs-page-body">
+              <EditorContent editor={editor} />
+              {editor && <BubbleToolbar editor={editor} />}
+            </div>
           </div>
         </div>
 
-        <div className="max-w-2xl mx-auto px-6 pb-10 space-y-4">
-
-          {/* Music / SFX */}
-          <div className="rounded-lg" style={{ border: '1px solid var(--border)', background: 'var(--card)' }}>
-            <div className="flex items-center justify-between px-4 py-2.5" style={{ borderBottom: music.length ? '1px solid var(--bg-soft2)' : 'none' }}>
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Music / SFX</span>
-              <button onClick={addMusicEntry} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Add track
-              </button>
-            </div>
-            <div className="p-3">
-              {music.length === 0 ? (
-                <p className="text-xs" style={{ color: 'var(--faint)' }}>No music yet — add a track, then upload the audio file.</p>
-              ) : (
-                <div className="space-y-2.5">
-                  {music.map(m => (
-                    <div key={m.id} className="space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <input value={m.title} onChange={e => updateMusicEntry(m.id, { title: e.target.value })} placeholder="Track name…" className="cs-input flex-1 text-xs py-1.5" />
-                        <select value={m.type} onChange={e => updateMusicEntry(m.id, { type: e.target.value as MusicEntry['type'] })} className="cs-input text-xs py-1.5" style={{ width: 'auto' }}>
-                          <option value="bgm">BGM</option><option value="sfx">SFX</option><option value="transition">Transition</option>
-                        </select>
-                        <input value={m.timestamp ?? ''} onChange={e => updateMusicEntry(m.id, { timestamp: e.target.value })} placeholder="0:00" className="cs-input w-14 text-xs py-1.5 text-center" />
-                        <button onClick={() => beginAudioUpload(m.id)} title="Upload audio file" className="flex-shrink-0" style={{ color: m.audioUrl ? '#00A4BD' : 'var(--text-2)' }}>
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                        </button>
-                        <button onClick={() => setMusic(x => x.filter(t => t.id !== m.id))} className="flex-shrink-0" style={{ color: 'var(--faint)' }}>
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                        </button>
-                      </div>
-                      {m.audioUrl && <audio controls src={m.audioUrl} style={{ width: '100%', height: 34 }} />}
-                    </div>
-                  ))}
+        {/* ── Details side panel (closed by default so the page stays clean) ── */}
+        {detailsOpen && (
+          <aside className="flex-shrink-0 overflow-y-auto p-4 space-y-4" style={{ width: 360, maxWidth: '88vw', background: 'var(--card)', borderLeft: '1px solid var(--border)' }}>
+            {!cover && (
+              <div className="rounded-lg" style={{ border: '1px solid var(--border)', background: 'var(--card)' }}>
+                <div className="px-4 py-2.5" style={{ borderBottom: '1px solid var(--bg-soft2)' }}>
+                  <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Cover image</span>
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Visual References */}
-          <div className="rounded-lg" style={{ border: '1px solid var(--border)', background: 'var(--card)' }}>
-            <div className="flex items-center justify-between px-4 py-2.5" style={{ borderBottom: visualRefs.length ? '1px solid var(--bg-soft2)' : 'none' }}>
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
-                Visual References {visualRefs.length > 0 && `(${visualRefs.length})`}
-              </span>
-              <div className="flex items-center gap-3">
-                <button onClick={() => imgInputRef.current?.click()} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  {uploadingImg ? 'Uploading…' : 'Upload'}
-                </button>
-                <button onClick={() => setRefPickerOpen(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                  Library
-                </button>
+                <div className="p-3"><CoverImage value={cover} onChange={setCover} onRemove={() => setCover('')} height={120} position={coverPos} onPositionChange={setCoverPos} /></div>
               </div>
-            </div>
-            <div className="p-3">
-              {visualRefs.length === 0 ? (
-                <div className="flex gap-2">
-                  <button onClick={() => imgInputRef.current?.click()} className="flex-1 py-3 rounded-lg text-xs flex items-center justify-center gap-2" style={{ border: '1.5px dashed var(--border)', color: 'var(--muted)' }}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    Upload image
+            )}
+    {/* Music / SFX */}
+    <div className="rounded-lg" style={{ border: '1px solid var(--border)', background: 'var(--card)' }}>
+      <div className="flex items-center justify-between px-4 py-2.5" style={{ borderBottom: music.length ? '1px solid var(--bg-soft2)' : 'none' }}>
+        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Music / SFX</span>
+        <button onClick={addMusicEntry} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add track
+        </button>
+      </div>
+      <div className="p-3">
+        {music.length === 0 ? (
+          <p className="text-xs" style={{ color: 'var(--faint)' }}>No music yet — add a track, then upload the audio file.</p>
+        ) : (
+          <div className="space-y-2.5">
+            {music.map(m => (
+              <div key={m.id} className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <input value={m.title} onChange={e => updateMusicEntry(m.id, { title: e.target.value })} placeholder="Track name…" className="cs-input flex-1 text-xs py-1.5" />
+                  <select value={m.type} onChange={e => updateMusicEntry(m.id, { type: e.target.value as MusicEntry['type'] })} className="cs-input text-xs py-1.5" style={{ width: 'auto' }}>
+                    <option value="bgm">BGM</option><option value="sfx">SFX</option><option value="transition">Transition</option>
+                  </select>
+                  <input value={m.timestamp ?? ''} onChange={e => updateMusicEntry(m.id, { timestamp: e.target.value })} placeholder="0:00" className="cs-input w-14 text-xs py-1.5 text-center" />
+                  <button onClick={() => beginAudioUpload(m.id)} title="Upload audio file" className="flex-shrink-0" style={{ color: m.audioUrl ? '#00A4BD' : 'var(--text-2)' }}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   </button>
-                  <button onClick={() => setRefPickerOpen(true)} className="flex-1 py-3 rounded-lg text-xs flex items-center justify-center gap-2" style={{ border: '1.5px dashed var(--border)', color: 'var(--muted)' }}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                    Pick from library
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-2 max-h-60 overflow-y-auto">
-                  {visualRefs.map(ref => (
-                    <div key={ref.id} className="flex items-center gap-2 p-2 rounded-lg" style={{ background: 'var(--bg-soft)', border: '1px solid var(--border)' }}>
-                      <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0" style={{ background: 'var(--bg-soft2)' }}>
-                        {ref.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={ref.imageUrl} alt="" className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold truncate" style={{ color: 'var(--text)' }}>{ref.title || 'Reference'}</p>
-                        <div className="flex gap-2 mt-1">
-                          <input value={ref.timestamp} onChange={e => updateRef(ref.id, { timestamp: e.target.value })} placeholder="0:00" className="cs-input w-14 text-xs py-0.5 text-center" />
-                          <input value={ref.note} onChange={e => updateRef(ref.id, { note: e.target.value })} placeholder="Shot note…" className="cs-input flex-1 text-xs py-0.5" />
-                        </div>
-                      </div>
-                      <button onClick={() => setVisualRefs(v => v.filter(r => r.id !== ref.id))} className="flex-shrink-0" style={{ color: 'var(--faint)' }}>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Comments */}
-          <div className="rounded-lg" style={{ border: '1px solid var(--border)', background: 'var(--card)' }}>
-            <div className="px-4 py-2.5" style={{ borderBottom: '1px solid var(--bg-soft2)' }}>
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
-                Comments {comments.length > 0 && `(${comments.length})`}
-              </span>
-            </div>
-            <div className="p-3 space-y-2">
-              {comments.map(c => (
-                <div key={c.id} className="group flex items-start gap-2 px-3 py-2 rounded-md" style={{ background: 'var(--bg-soft)', border: '1px solid var(--border)' }}>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs" style={{ color: 'var(--text)', whiteSpace: 'pre-wrap' }}>{c.text}</p>
-                    <p className="text-[10px] mt-1" style={{ color: 'var(--faint)' }}>{new Date(c.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</p>
-                  </div>
-                  <button onClick={() => deleteComment(c.id)} className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" style={{ color: 'var(--faint)' }}>
+                  <button onClick={() => setMusic(x => x.filter(t => t.id !== m.id))} className="flex-shrink-0" style={{ color: 'var(--faint)' }}>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                   </button>
                 </div>
-              ))}
-              <div className="flex items-center gap-2">
-                <input value={commentText} onChange={e => setCommentText(e.target.value)} onKeyDown={e => e.key === 'Enter' && addComment()} placeholder="Add a comment…" className="cs-input flex-1 text-xs" />
-                <button className="cs-btn flex-shrink-0" style={{ fontSize: 12, padding: '7px 14px' }} onClick={addComment} disabled={!commentText.trim()}>Post</button>
+                {m.audioUrl && <audio controls src={m.audioUrl} style={{ width: '100%', height: 34 }} />}
               </div>
-            </div>
+            ))}
           </div>
+        )}
+      </div>
+    </div>
 
+    {/* Visual References */}
+    <div className="rounded-lg" style={{ border: '1px solid var(--border)', background: 'var(--card)' }}>
+      <div className="flex items-center justify-between px-4 py-2.5" style={{ borderBottom: visualRefs.length ? '1px solid var(--bg-soft2)' : 'none' }}>
+        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
+          Visual References {visualRefs.length > 0 && `(${visualRefs.length})`}
+        </span>
+        <div className="flex items-center gap-3">
+          <button onClick={() => imgInputRef.current?.click()} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            {uploadingImg ? 'Uploading…' : 'Upload'}
+          </button>
+          <button onClick={() => setRefPickerOpen(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Library
+          </button>
         </div>
+      </div>
+      <div className="p-3">
+        {visualRefs.length === 0 ? (
+          <div className="flex gap-2">
+            <button onClick={() => imgInputRef.current?.click()} className="flex-1 py-3 rounded-lg text-xs flex items-center justify-center gap-2" style={{ border: '1.5px dashed var(--border)', color: 'var(--muted)' }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload image
+            </button>
+            <button onClick={() => setRefPickerOpen(true)} className="flex-1 py-3 rounded-lg text-xs flex items-center justify-center gap-2" style={{ border: '1.5px dashed var(--border)', color: 'var(--muted)' }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Pick from library
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-2 max-h-60 overflow-y-auto">
+            {visualRefs.map(ref => (
+              <div key={ref.id} className="flex items-center gap-2 p-2 rounded-lg" style={{ background: 'var(--bg-soft)', border: '1px solid var(--border)' }}>
+                <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0" style={{ background: 'var(--bg-soft2)' }}>
+                  {ref.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={ref.imageUrl} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold truncate" style={{ color: 'var(--text)' }}>{ref.title || 'Reference'}</p>
+                  <div className="flex gap-2 mt-1">
+                    <input value={ref.timestamp} onChange={e => updateRef(ref.id, { timestamp: e.target.value })} placeholder="0:00" className="cs-input w-14 text-xs py-0.5 text-center" />
+                    <input value={ref.note} onChange={e => updateRef(ref.id, { note: e.target.value })} placeholder="Shot note…" className="cs-input flex-1 text-xs py-0.5" />
+                  </div>
+                </div>
+                <button onClick={() => setVisualRefs(v => v.filter(r => r.id !== ref.id))} className="flex-shrink-0" style={{ color: 'var(--faint)' }}>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+
+    {/* Comments */}
+    <div className="rounded-lg" style={{ border: '1px solid var(--border)', background: 'var(--card)' }}>
+      <div className="px-4 py-2.5" style={{ borderBottom: '1px solid var(--bg-soft2)' }}>
+        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
+          Comments {comments.length > 0 && `(${comments.length})`}
+        </span>
+      </div>
+      <div className="p-3 space-y-2">
+        {comments.map(c => (
+          <div key={c.id} className="group flex items-start gap-2 px-3 py-2 rounded-md" style={{ background: 'var(--bg-soft)', border: '1px solid var(--border)' }}>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs" style={{ color: 'var(--text)', whiteSpace: 'pre-wrap' }}>{c.text}</p>
+              <p className="text-[10px] mt-1" style={{ color: 'var(--faint)' }}>{new Date(c.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</p>
+            </div>
+            <button onClick={() => deleteComment(c.id)} className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" style={{ color: 'var(--faint)' }}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        ))}
+        <div className="flex items-center gap-2">
+          <input value={commentText} onChange={e => setCommentText(e.target.value)} onKeyDown={e => e.key === 'Enter' && addComment()} placeholder="Add a comment…" className="cs-input flex-1 text-xs" />
+          <button className="cs-btn flex-shrink-0" style={{ fontSize: 12, padding: '7px 14px' }} onClick={addComment} disabled={!commentText.trim()}>Post</button>
+        </div>
+      </div>
+    </div>
+
+          </aside>
+        )}
       </div>
 
       {/* Status bar */}

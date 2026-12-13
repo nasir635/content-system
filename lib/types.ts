@@ -59,6 +59,7 @@ export interface Script {
   title: string
   category: string
   status: 'draft' | 'ready' | 'shot'
+  shootCard?: string       // id of the shooting-brief card (question) this script belongs to
   content: string
   coverImage?: string
   coverPosition?: number   // vertical focal point 0–100 (%) for the cover crop
