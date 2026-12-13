@@ -59,7 +59,7 @@ export default function DirectionPage() {
       const r = await fetch(`/api/direction?profile=${profileId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       const j = await r.json()
       if (!r.ok) throw new Error(j.error || 'Failed')
-      setD(j); toast(ok)
+      setD(j); toast(ok); window.dispatchEvent(new Event('cos-direction-updated'))
     } catch (e) { toast((e as Error).message, 'error') }
     setBusy(false)
   }
