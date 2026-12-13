@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     const q = b.questions as { date?: unknown; questions?: { id?: unknown; q?: unknown }[] } | undefined
     if (q && Array.isArray(q.questions)) {
       const date = cleanText(q.date, 10) || now.slice(0, 10)
-      const questions = q.questions.slice(0, 6).map(x => ({ id: cleanText(x.id, 40) || `q${Math.random().toString(36).slice(2, 7)}`, q: cleanText(x.q, 400) })).filter(x => x.q)
+      const questions = q.questions.slice(0, 14).map(x => ({ id: cleanText(x.id, 40) || `q${Math.random().toString(36).slice(2, 7)}`, q: cleanText(x.q, 400) })).filter(x => x.q)
       // A new day replaces the old questions; the same day only refreshes unanswered ones.
       if (questions.length && (!d.today || d.today.date !== date || !d.today.answeredAt)) d.today = { date, questions, answers: d.today?.date === date ? d.today.answers : {} }
     }

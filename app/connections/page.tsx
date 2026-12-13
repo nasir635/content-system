@@ -211,7 +211,7 @@ export default function ConnectionsPage() {
           const g = GUIDE[draft.platform as Platform]
           const pl = PLATFORMS.find(x => x.id === draft.platform)
           return (
-            <div className="rounded-lg p-3 mb-3 text-[12.5px] leading-relaxed" style={{ background: 'var(--pf-light)', border: '1px solid var(--border)', color: 'var(--text-2)' }}>
+            <div className="rounded-lg p-3 mb-3 text-[12.5px] leading-relaxed" style={{ background: 'transparent', border: '1px solid var(--border-strong)', color: 'var(--text-2)' }}>
               <p className="font-bold mb-1" style={{ color: 'var(--pf-dark)' }}>Where to go on {pl?.label}</p>
               <ol className="list-decimal pl-5 space-y-0.5">{g.open.map((t, i) => <li key={i}>{t}</li>)}</ol>
               <p className="font-bold mt-2 mb-1" style={{ color: 'var(--pf-dark)' }}>Screenshot these screens</p>

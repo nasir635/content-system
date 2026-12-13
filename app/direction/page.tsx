@@ -5,14 +5,15 @@ import { getProfile } from '@/lib/profiles'
 import { PageTop, Field } from '@/components/pf/ui'
 import { toast } from '@/lib/toast'
 import { todayKey } from '@/lib/dates'
-import { EMPTY_DIRECTION, fallbackQuestions, type Direction, type Identity } from '@/lib/direction'
+import { EMPTY_DIRECTION, type Direction, type Identity } from '@/lib/direction'
+import { profileQuestions } from '@/lib/directionQuestions'
 
 const blankIdentity = (): Omit<Identity, 'setAt'> => ({ statement: '', pillars: '', tone: '', look: '' })
 
 function IdentityCard({ title, id, tint }: { title: string; id: Identity; tint?: string }) {
   const rows: [string, string][] = [['Pillars', id.pillars], ['Tone', id.tone], ['Look', id.look]]
   return (
-    <div className="rounded-lg p-4" style={{ background: tint ?? 'var(--pf-light)', border: '1px solid var(--border)' }}>
+    <div className="rounded-lg p-4" style={{ background: tint ?? 'transparent', border: '1px solid var(--border-strong)' }}>
       <p className="text-[10px] font-bold tracking-widest" style={{ color: 'var(--pf-primary)' }}>{title.toUpperCase()}</p>
       <p className="text-[16px] font-bold mt-1" style={{ color: 'var(--pf-dark)' }}>{id.statement}</p>
       {rows.filter(r => r[1]).map(([k, v]) => (
@@ -34,8 +35,8 @@ export default function DirectionPage() {
   const today = todayKey()
 
   const questions = useMemo(
-    () => (d.today && d.today.date === today && d.today.questions.length ? d.today.questions : fallbackQuestions(today)),
-    [d.today, today],
+    () => (d.today && d.today.date === today && d.today.questions.length ? d.today.questions : p ? profileQuestions(today, p) : []),
+    [d.today, today, p],
   )
 
   const load = useCallback(async () => {
@@ -84,7 +85,7 @@ export default function DirectionPage() {
               <h3>Identity</h3>
               <p className="text-xs mt-1 mb-3" style={{ color: 'var(--muted)' }}>The single direction this profile follows right now. Everything you make should be recognisably this.</p>
               {d.identity ? <IdentityCard title="Current identity" id={d.identity} /> : (
-                <div className="rounded-lg p-4 text-sm" style={{ background: 'var(--pf-light)', border: '1px dashed var(--border-strong)', color: 'var(--text-2)' }}>
+                <div className="rounded-lg p-4 text-sm" style={{ background: 'transparent', border: '1px dashed var(--border-strong)', color: 'var(--text-2)' }}>
                   No direction set yet. Answer today&apos;s questions below or press <b>Set identity</b> and write it in your own words.
                 </div>
               )}
@@ -93,13 +94,13 @@ export default function DirectionPage() {
             {/* 2. Daily questions */}
             <div className="pf-card">
               <div className="flex items-center gap-2">
-                <h3>Today&apos;s creative questions</h3>
+                <h3>Today&apos;s creative questions ({questions.length})</h3>
                 {answeredToday && <span className="chip">answered</span>}
               </div>
               <p className="text-xs mt-1 mb-3" style={{ color: 'var(--muted)' }}>Answer honestly, in a few lines each. Your answers are compared with the current identity at the next review (morning and evening).</p>
               <div className="space-y-3">
                 {questions.map((q, i) => (
-                  <div key={q.id} className="rounded-lg p-3" style={{ background: 'var(--pf-light)', border: '1px solid var(--border)' }}>
+                  <div key={q.id} className="rounded-lg p-3" style={{ background: 'transparent', border: '1px solid var(--border-strong)' }}>
                     <p className="text-[10px] font-bold tracking-widest" style={{ color: 'var(--pf-primary)' }}>QUESTION {i + 1}</p>
                     <p className="text-[13px] font-bold mt-1" style={{ color: 'var(--pf-dark)' }}>{q.q}</p>
                     <textarea className="cs-input mt-2" rows={3} value={answers[q.id] ?? ''} onChange={e => setAnswers(v => ({ ...v, [q.id]: e.target.value }))} placeholder="Your answer…" />
@@ -124,7 +125,7 @@ export default function DirectionPage() {
                     <p className="text-[13px] font-semibold mb-2" style={{ color: 'var(--pf-dark)' }}>Your answers pull away from your current identity. Which one do you want?</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <IdentityCard title="Previous identity" id={d.identity} />
-                      <IdentityCard title="New identity" id={a.proposed} tint="#fff6e8" />
+                      <IdentityCard title="New identity" id={a.proposed} tint="rgba(255,255,255,0.28)" />
                     </div>
                     <div className="flex flex-wrap gap-2 mt-3">
                       <button className="cs-btn-outline" disabled={busy} onClick={() => act({ action: 'decide', choice: 'keep' }, 'Kept your previous identity')}>Keep previous identity</button>

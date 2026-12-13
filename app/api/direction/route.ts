@@ -36,7 +36,7 @@ export async function PUT(req: NextRequest) {
       d.identity = ident
       if (d.analysis?.decision === 'pending') d.analysis = { ...d.analysis, decision: 'kept' }
     } else if (b.action === 'answer') {
-      const qs = (Array.isArray(b.questions) ? b.questions : []).slice(0, 8).map((q: { id?: unknown; q?: unknown }) => ({ id: cleanText(q.id, 40), q: cleanText(q.q, 400) })).filter(q => q.id && q.q)
+      const qs = (Array.isArray(b.questions) ? b.questions : []).slice(0, 14).map((q: { id?: unknown; q?: unknown }) => ({ id: cleanText(q.id, 40), q: cleanText(q.q, 400) })).filter(q => q.id && q.q)
       const answers: Record<string, string> = {}
       const raw = (b.answers ?? {}) as Record<string, unknown>
       for (const q of qs) answers[q.id] = cleanText(raw[q.id], 2000)
