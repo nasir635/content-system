@@ -44,15 +44,24 @@ export function themeVars(p: ProfileDef): Record<string, string> {
     '--pf-primary': mix(c.primary, '#0B2530', 0.0), '--pf-dominant': c.dominant, '--pf-light': c.light, '--pf-dark': c.dark, '--pf-a1': c.accent1, '--pf-a2': c.accent2,
   }
   if (!p.themed) return base
-  // Palette from the Instagram grid (or the user's own): the whole interface follows it, always in rich shades.
+  // Palette from the Instagram grid (or the user's own). Colour goes into buttons, highlights and the soft page tint;
+  // reading text stays a near-neutral ink, checked against the page so it is always crisp (never a saturated brown).
   const [h, sat] = hexToHsl(c.primary)
-  const prim = readableAccent(c.primary, '#FFFFFF', 4.5)
-  const tint = (l: number, s2 = Math.min(0.34, Math.max(0.18, sat * 0.4))) => hslToHex(h, s2, l)
+  const prim = readableAccent(c.primary, '#FFFFFF', 4.6)
+  const bg = hslToHex(h, Math.min(0.14, Math.max(0.06, sat * 0.2)), 0.77)      // soft, light, low-saturation fog
+  const ink = (l: number, s2: number, min: number) => {                         // darken until it clears `min`:1 on the page tint
+    let lo = l, col = hslToHex(h, s2, lo)
+    for (let i = 0; i < 30 && contrast(col, bg) < min; i++) { lo = Math.max(0.03, lo - 0.01); col = hslToHex(h, s2, lo) }
+    return col
+  }
+  const text = ink(0.08, 0.1, 10), text2 = ink(0.16, 0.09, 8), muted = ink(0.2, 0.08, 7), faint = ink(0.25, 0.07, 6)
   return {
     ...base,
     '--primary': prim, '--primary-hover': mix(prim, '#000000', 0.14), '--primary-soft': rgba(prim, 0.14), '--accent': prim,
-    '--bg': tint(0.66), '--topbar': rgba(tint(0.78), 0.55),
-    '--text': hslToHex(h, 0.5, 0.09), '--text-2': hslToHex(h, 0.42, 0.18), '--muted': hslToHex(h, 0.38, 0.2), '--faint': hslToHex(h, 0.34, 0.24),
-    '--side-fg': hslToHex(h, 0.5, 0.09), '--side-muted': hslToHex(h, 0.38, 0.2),
+    '--bg': bg, '--topbar': rgba(hslToHex(h, 0.1, 0.88), 0.6),
+    '--text': text, '--text-2': text2, '--muted': muted, '--faint': faint,
+    '--side-fg': text, '--side-muted': muted,
+    '--pf-primary': prim, '--pf-dark': hslToHex(h, 0.12, 0.1), '--pf-light': hslToHex(h, 0.1, 0.96),
+    '--accent-2': readableAccent(c.accent1, '#FFFFFF', 3),
   }
 }

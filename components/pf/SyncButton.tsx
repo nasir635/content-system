@@ -17,7 +17,12 @@ export function SyncButton() {
       const res = await fetch(`/api/sync?profile=${profileId}`, { method: 'POST' })
       const j = await res.json()
       const used = Object.keys(j.results ?? {})
-      if (!used.length) toast('No API credentials set for this profile yet — see Connections', 'error')
+      if (!used.length) {
+        const r2 = await fetch(`/api/handle?profile=${profileId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'sync' }) })
+        const j2 = await r2.json().catch(() => ({}))
+        if (r2.ok) { toast('Sync requested. Fresh stats will appear here within about 30 minutes.'); window.dispatchEvent(new Event('cos-handle-updated')) }
+        else toast(j2.error === 'Add an Instagram handle first' ? 'Add this profile\'s Instagram handle on Connections first.' : (j2.error || 'Could not request a sync'), 'error')
+      }
       else {
         const bad = Object.entries(j.results as Record<string, { ok: boolean; errors: string[] }>).filter(([, v]) => !v.ok || v.errors.length)
         toast(bad.length ? `Synced with warnings: ${bad[0][1].errors[0]}` : `Synced ${used.join(' + ')}`, bad.length ? 'error' : undefined)

@@ -1,6 +1,7 @@
 import type { MetricSnapshot, PostRecord, FeedData } from './types'
 import { resolveProfile } from './profileServer'
 import { PROFILES, reservedHandles } from './profiles'
+import { readHandle } from './handleStore'
 
 // Pulls Instagram analytics through Windsor.ai, so the portal needs no Meta app review and no AI subscription.
 // One server env var: WINDSOR_API_KEY (Windsor.ai → API key). Each Instagram account connected in Windsor is
@@ -22,7 +23,7 @@ const TYPE: Record<string, string> = { REELS: 'reel', REEL: 'reel', CAROUSEL_ALB
 
 export async function syncWindsor(profile: string): Promise<Partial<FeedData> & { errors: string[] }> {
   const def = await resolveProfile(profile)
-  const handle = (def?.handle ?? '').replace(/^@/, '').toLowerCase()
+  const handle = ((def?.handle || (await readHandle(profile).catch(() => null))?.handle) ?? '').replace(/^@/, '').toLowerCase()
   // Windsor holds the owner's connected accounts: a member-created profile may never pull one of the built-in handles.
   if (def && !PROFILES.some(p => p.id === def.id) && reservedHandles().includes(handle)) {
     return { metrics: [], posts: [], errors: ['this handle is reserved'] }

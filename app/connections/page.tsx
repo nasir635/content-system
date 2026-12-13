@@ -71,6 +71,7 @@ export default function ConnectionsPage() {
   const connections = useStore(s => s.connections)
   const patch = useStore(s => s.patch)
   const { metrics, posts, research } = useMerged()
+  const [handleRec, setHandleRec] = useState<{ handle: string; status: string; lastSyncAt?: string; source?: string } | null>(null)
   const [shots, setShots] = useState<File[]>([])
   const [reading, setReading] = useState(false)
   const [readNote, setReadNote] = useState('')
@@ -83,6 +84,9 @@ export default function ConnectionsPage() {
 
   useEffect(() => {
     fetch(`/api/sync?profile=${profileId}`).then(r => r.json()).then(setStatus).catch(() => {})
+    const load = () => fetch(`/api/handle?profile=${profileId}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => setHandleRec(j && j.handle ? j : null)).catch(() => {})
+    load(); const f = () => load(); window.addEventListener('cos-handle-updated', f); const t = setInterval(load, 60_000)
+    return () => { window.removeEventListener('cos-handle-updated', f); clearInterval(t) }
   }, [profileId])
   useEffect(() => {
     fetch(`/api/connect/instagram?profile=${profileId}`).then(r => r.ok ? r.json() : null).then(setIg).catch(() => {})
@@ -95,6 +99,13 @@ export default function ConnectionsPage() {
     const clean = handle.replace(/^@/, '').trim()
     const next: Connection = { ...conn(pl), platform: pl, handle: clean, url: clean ? URLS[pl](clean) : '' }
     patch(d => ({ connections: [...d.connections.filter(c => c.platform !== pl), next] }))
+    if (pl === 'instagram') {
+      fetch(`/api/handle?profile=${profileId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ handle: clean }) })
+        .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Could not attach the account'); try { localStorage.setItem(`cos-handle:${profileId}`, clean.toLowerCase()) } catch { /* ignore */ }
+          if (clean) { toast(`@${clean} is attached. Stats, colours and research for this profile are being set up now.`); window.dispatchEvent(new Event('cos-handle-updated')); setTimeout(() => window.dispatchEvent(new Event('cos-palette-updated')), 20000) }
+          setHandleRec(clean ? j : null) })
+        .catch(e => toast((e as Error).message, 'error'))
+    }
   }
 
   async function readShots(files: File[]) {
@@ -143,14 +154,15 @@ export default function ConnectionsPage() {
           {PLATFORMS.map(pl => {
             const c = conn(pl.id)
             const api = status?.configured?.[pl.id] || (pl.id === 'instagram' && ig?.connected)
+            const attached = pl.id === 'instagram' && !!handleRec
             const n = metrics.filter(m => m.platform === pl.id).length
             const pn = posts.filter(x => x.platform === pl.id).length
             return (
               <div key={pl.id} className="pf-card">
                 <div className="flex items-center justify-between mb-3">
                   <h3>{pl.label}</h3>
-                  <span className="chip" style={{ background: api ? 'rgba(30,138,76,.1)' : undefined, color: api ? '#1E8A4C' : undefined }}>
-                    {api ? 'API connected' : n || pn ? 'Fed by ingest / manual' : 'Not connected'}
+                  <span className="chip" style={{ background: api || attached ? 'rgba(30,138,76,.1)' : undefined, color: api || attached ? '#1E8A4C' : undefined }}>
+                    {api ? 'Connected' : attached ? (handleRec!.status === 'synced' ? `Attached · synced ${handleRec!.lastSyncAt ? new Date(handleRec!.lastSyncAt).toLocaleDateString() : ''}` : handleRec!.status === 'error' ? 'Attached · retrying' : 'Attached · syncing…') : n || pn ? 'Receiving data' : 'Not connected'}
                   </span>
                 </div>
                 <Field label="Handle">
