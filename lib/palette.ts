@@ -92,7 +92,7 @@ export function extractPalette(samples: ArrayLike<number>): { palette: Pal; stat
     return hslToHex(h, clamp((p?.s ?? 0.6) * 0.95, 0.46, 0.72), l)
   }
   const second = picks[1], third = picks[2]
-  const accent1 = accent(second, 30, 0.47)                         // analogous when the grid has a single colour family
+  const accent1 = accent(second, h1 > 18 && h1 < 110 ? -28 : 30, 0.47)   // warm hues lean toward brick/rust, not neon yellow                         // analogous when the grid has a single colour family
   const accent2 = accent(third, second ? 168 : 150, 0.42)          // split-complement: contrast that still feels related
   const palette: Pal = {
     primary, dominant: primary,
