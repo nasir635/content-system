@@ -11,15 +11,19 @@ export function useMerged() {
   const postsM = useStore(s => s.posts)
   const researchM = useStore(s => s.research)
   const rState = useStore(s => s.researchState)
+  const cats = useStore(s => s.categories)
   return useMemo(() => {
     const byKey = <T,>(xs: T[], k: (x: T) => string) => [...new Map(xs.map(x => [k(x), x])).values()]
     const metrics = byKey<MetricSnapshot>([...feed.metrics, ...metricsM], m => `${m.platform}|${m.date}`).sort((a, b) => a.date.localeCompare(b.date))
     const posts = byKey<PostRecord>([...feed.posts, ...postsM], p => `${p.platform}|${p.id}`).sort((a, b) => b.postedAt.localeCompare(a.postedAt))
-    const research = byKey<ResearchItem>([...feed.research, ...researchM], r => r.id)
+    const names = new Set(cats.map(c => c.name.trim().toLowerCase()))
+    // Research follows the profile's current categories: items from a category that was removed or renamed drop out of view.
+    const current = (r: ResearchItem) => !r.category || r.category === 'General' || names.has(r.category.trim().toLowerCase())
+    const research = byKey<ResearchItem>([...feed.research, ...researchM], r => r.id).filter(current)
       .map(r => ({ ...r, status: (rState[r.id] ?? (isMillionViral(r) ? 'saved' : 'new')) as ResearchStatus }))
       .sort((a, b) => b.date.localeCompare(a.date))
     return { metrics, posts, research, feedUpdatedAt: feed.updatedAt }
-  }, [feed, metricsM, postsM, researchM, rState])
+  }, [feed, metricsM, postsM, researchM, rState, cats])
 }
 
 export const sum = (xs: (number | undefined)[]) => xs.reduce<number>((a, b) => a + (b ?? 0), 0)

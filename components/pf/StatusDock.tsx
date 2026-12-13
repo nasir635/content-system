@@ -7,6 +7,7 @@ import { useMerged } from '@/lib/analytics'
 import { getProfile, DEMO_ID } from '@/lib/profiles'
 import { todayKey, addDays } from '@/lib/dates'
 import type { Direction } from '@/lib/direction'
+import { toast } from '@/lib/toast'
 
 // Local calendar day of an ISO timestamp.
 const localDay = (iso?: string) => {
@@ -22,6 +23,7 @@ type Row = { key: string; label: string; detail: string; state: 'done' | 'todo' 
 export function StatusDock({ open, setOpen, onSummary }: { open: boolean; setOpen: (v: boolean) => void; onSummary: (s: { done: number; total: number } | null) => void }) {
   const profileId = useStore(s => s.profileId)
   const { scripts, shoots, postSlots, days, loaded } = useStore()
+  const categories = useStore(s => s.categories)
   const { metrics, research } = useMerged()
   const role = useSession(s => s.role)
   const p = getProfile(profileId)
@@ -45,6 +47,28 @@ export function StatusDock({ open, setOpen, onSummary }: { open: boolean; setOpe
     return () => { clearInterval(t); window.removeEventListener('focus', f); window.removeEventListener('cos-direction-updated', f) }
   }, [loadDir])
 
+  // Research is built on the profile's categories and creative identity. When either changes (here or on another device),
+  // refresh it right away so the whole feed follows the new direction.
+  const ctxSig = useMemo(() => JSON.stringify([categories.map(c => [c.name, c.description, c.rules, c.shotTypes]), dir?.identity ? [dir.identity.statement, dir.identity.pillars, dir.identity.tone, dir.identity.look] : null]), [categories, dir])
+  const settled = dir !== null || !dirOk
+  useEffect(() => {
+    if (!profileId || !loaded || !settled || profileId === DEMO_ID || role === 'guest') return
+    const key = `cos-ctx-sig:${profileId}`
+    let seen: string | null = null
+    try { seen = localStorage.getItem(key) } catch { /* ignore */ }
+    if (seen === null) { try { localStorage.setItem(key, ctxSig) } catch { /* ignore */ } return }
+    if (seen === ctxSig) return
+    const t = setTimeout(async () => {
+      try {
+        try { localStorage.setItem(key, ctxSig) } catch { /* ignore */ }
+        toast('Categories or identity changed: refreshing research for them…')
+        const r = await fetch(`/api/research?profile=${profileId}`, { method: 'POST' })
+        if (r.ok) { await useStore.getState().loadFeed(); toast('Research refreshed for your updated categories') }
+      } catch { /* the next scheduled run will catch up */ }
+    }, 4000)
+    return () => clearTimeout(t)
+  }, [ctxSig, settled, profileId, loaded, role])
+
   const data = useMemo(() => {
     const rows: Row[] = []
     const todays = research.filter(r => r.date === today)
@@ -53,6 +77,13 @@ export function StatusDock({ open, setOpen, onSummary }: { open: boolean; setOpe
       ? { key: 'collected', label: 'Research collected', detail: `${todays.length} new item${todays.length === 1 ? '' : 's'} today`, state: 'done', href: '/research' }
       : { key: 'collected', label: 'Research collected', detail: 'nothing new yet today', state: 'info', href: '/research' })
     if (todays.length) rows.push({ key: 'reviewed', label: 'Research reviewed', detail: `${triaged} of ${todays.length} handled`, state: triaged > 0 ? 'done' : 'todo', href: '/research' })
+
+    if (categories.length) {
+      const names = categories.map(c => c.name)
+      const covered = names.filter(n => todays.some(r => (r.category ?? '').toLowerCase() === n.toLowerCase()))
+      const missing = names.filter(n => !covered.includes(n))
+      rows.push({ key: 'coverage', label: 'Category coverage', detail: todays.length ? (missing.length ? `${covered.length} of ${names.length} · missing ${missing.slice(0, 2).join(', ')}${missing.length > 2 ? '…' : ''}` : `all ${names.length} categories covered`) : 'no research yet today', state: todays.length ? (missing.length ? 'todo' : 'done') : 'info', href: '/research' })
+    }
 
     const wrote = scripts.filter(s => localDay(s.createdAt) === today || localDay(s.updatedAt) === today)
     const created = scripts.filter(s => localDay(s.createdAt) === today).length
@@ -94,7 +125,7 @@ export function StatusDock({ open, setOpen, onSummary }: { open: boolean; setOpe
       return { day, n: c, dow: DAYS[new Date(day + 'T12:00:00').getDay()], today: day === today }
     })
     return { rows, done, total: counted.length, week }
-  }, [research, scripts, shoots, postSlots, days, metrics, dir, dirOk, today])
+  }, [research, scripts, shoots, postSlots, days, metrics, dir, dirOk, today, categories])
 
   useEffect(() => { onSummary(profileId && loaded && p ? { done: data.done, total: data.total } : null) }, [data.done, data.total, profileId, loaded, p]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!profileId || !loaded || !p || !open) return null

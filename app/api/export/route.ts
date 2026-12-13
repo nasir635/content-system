@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { list } from '@vercel/blob'
 import { timingSafeEqual } from 'node:crypto'
 import { readFeed, validProfile, EMPTY } from '@/lib/feedStore'
-import { PROFILE_IDS } from '@/lib/profiles'
+import { PROFILE_IDS, PROFILES } from '@/lib/profiles'
+import { getProfileContext } from '@/lib/profileContext'
 import { readDirection } from '@/lib/directionStore'
 import { EMPTY_DIRECTION } from '@/lib/direction'
 
@@ -35,7 +36,9 @@ export async function GET(req: NextRequest) {
     }
     const feed = await readFeed(id!).catch(() => EMPTY)
     const direction = await readDirection(id!).catch(() => EMPTY_DIRECTION)
-    return NextResponse.json({ profile: id, state, stateUpdatedAt, feed, direction })
+    const def = PROFILES.find(x => x.id === id)
+    const context = def ? await getProfileContext(def).catch(() => null) : null
+    return NextResponse.json({ profile: id, state, stateUpdatedAt, feed, direction, context })
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 })
   }

@@ -263,6 +263,7 @@ export interface ResearchItem {
   platform?: Platform
   manual?: boolean
   tip?: TipData           // present on daily no-shoot tips
+  category?: string       // which content category of the profile this idea serves ("General" = overall identity)
 }
 
 // ── CALENDAR / SHOOTING / POSTING ────────────────────────────

@@ -27,6 +27,8 @@ export default function ResearchPage() {
   const router = useRouter()
   const { research } = useMerged()
   const [type, setType] = useState<ResearchType | 'all'>('all')
+  const categories = useStore(s => s.categories)
+  const [cat, setCat] = useState<string>('all')
   const [scope, setScope] = useState<'viral' | 'today' | 'new' | 'saved' | 'all'>('new')
   const [addOpen, setAddOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -37,6 +39,7 @@ export default function ResearchPage() {
   const today = todayKey()
   const shown = research.filter(r =>
     (type === 'all' || r.type === type) &&
+    (cat === 'all' || (r.category ?? 'General').toLowerCase() === cat.toLowerCase()) &&
     (scope === 'viral' ? isMillionViral(r) && r.status !== 'dismissed'
       : scope === 'all' ? r.status !== 'dismissed'
       : scope === 'today' ? r.date === today && r.status !== 'dismissed'
@@ -104,6 +107,15 @@ Every research item must name its source video. Aim for ~5 hooks, 5 topics, 3 sc
           {(['viral', 'today', 'new', 'saved', 'all'] as const).map(s => <button key={s} className="pf-pill" data-on={scope === s} onClick={() => setScope(s)} style={{ textTransform: 'capitalize' }}>{s === 'viral' ? '🔥 Viral 1M+' : s}</button>)}
         </div>
 
+        {categories.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2" aria-label="Filter by category">
+            <span className="text-[11px] font-bold tracking-widest" style={{ color: 'var(--muted)' }}>CATEGORY</span>
+            <button className="pf-pill" data-on={cat === 'all'} onClick={() => setCat('all')}>All</button>
+            {categories.map(c => <button key={c.id} className="pf-pill" data-on={cat === c.name} onClick={() => setCat(c.name)}>{c.name} ({research.filter(r => r.status !== 'dismissed' && (r.category ?? '').toLowerCase() === c.name.toLowerCase()).length})</button>)}
+            <button className="pf-pill" data-on={cat === 'General'} onClick={() => setCat('General')}>General</button>
+          </div>
+        )}
+
         {shown.length === 0 ? (
           <div className="pf-card"><Empty title="Nothing here yet" hint="Ideas appear when the daily research agent ingests them, or when you add your own. Click Automate for the one-time setup.">
             <button className="cs-btn mt-2" onClick={() => setPromptOpen(true)}>Set up daily research</button>
@@ -114,6 +126,7 @@ Every research item must name its source video. Aim for ~5 hooks, 5 topics, 3 sc
               <div key={r.id} className="pf-card">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="chip" style={{ textTransform: 'capitalize' }}>{r.type}</span>
+                  <span className="chip" title="Content category this idea serves">{r.category ?? 'General'}</span>
                   <span className="text-[11px]" style={{ color: 'var(--muted)' }}>{r.date}{r.sourceHandle ? ` · @${r.sourceHandle}` : ''}</span>
                   {r.stats && <span className="text-[11px] font-semibold" style={{ color: 'var(--pf-primary)' }}>{r.stats}</span>}
                   {r.status !== 'new' && <span className="chip ml-auto">{r.status}</span>}

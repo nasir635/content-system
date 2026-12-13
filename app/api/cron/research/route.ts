@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { allSyncableProfileIds, resolveProfile } from '@/lib/profileServer'
 import { mergeFeed } from '@/lib/feedStore'
 import { runResearch } from '@/lib/research'
+import { getProfileContext } from '@/lib/profileContext'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -17,7 +18,7 @@ export async function GET(req: NextRequest) {
     if (Date.now() - t0 > 240000) break
     const p = await resolveProfile(id)
     if (!p) continue
-    const r = await runResearch(p)
+    const r = await runResearch(p, undefined, await getProfileContext(p))
     if (r.items.length) await mergeFeed(id, { research: r.items })
     out[id] = r.items.length
   }

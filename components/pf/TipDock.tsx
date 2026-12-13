@@ -48,10 +48,11 @@ export function TipDock({ open, setOpen, onSummary }: { open: boolean; setOpen: 
               <li key={r.id} className="sd-tipcard" data-on={on}>
                 <button className="sd-tiphead" onClick={() => setSel(on ? null : r.id)} aria-expanded={on}>
                   <span className="sd-num">{i + 1}</span>
-                  <span className="sd-txt"><b>{r.title}</b><em>{t.format}{t.durationSec ? ` · ${t.durationSec}s` : ''}</em></span>
+                  <span className="sd-txt"><b>{r.title}</b><em>{r.category ?? 'General'} · {t.format}{t.durationSec ? ` · ${t.durationSec}s` : ''}</em></span>
                 </button>
                 {on && (
                   <div className="sd-tipbody">
+                    <p className="sd-lab">Category: {r.category ?? 'General'}</p>
                     <p>{t.concept}</p>
                     <p className="sd-lab">Why it works</p>
                     <p>{t.why}</p>
