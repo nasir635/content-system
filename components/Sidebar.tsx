@@ -126,6 +126,7 @@ const NAV_GROUPS = [
     label: 'System',
     items: [
       { href: '/categories',    label: 'Content Categories', Icon: IcoTags     },
+      { href: '/palette',       label: 'Color palette',      Icon: IcoPalette  },
       { href: '/planner',       label: 'Category Planner',   Icon: IcoCalendar },
       { href: '/connections',   label: 'Connections',        Icon: IcoPlug     },
       { href: '/settings',      label: 'Settings',           Icon: IcoSettings },

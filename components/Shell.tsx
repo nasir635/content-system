@@ -10,6 +10,7 @@ import { useSession } from '@/lib/session'
 import { getProfile } from '@/lib/profiles'
 import { routeImg } from '@/lib/cine'
 import { Docks } from './pf/Docks'
+import { PaletteSync } from './pf/PaletteSync'
 
 // Standalone screens (landing, login, picker, account, admin) have their own chrome.
 const BARE = ['/', '/login', '/profiles', '/account', '/demo']
@@ -76,6 +77,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             {profileId ? children : null}
           </main>
           {profileId && <Docks />}
+          {profileId && <PaletteSync />}
         </>
       )}
     </>

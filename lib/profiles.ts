@@ -25,6 +25,7 @@ export interface ProfileDef {
   shoots?: Omit<ShootItem, 'id' | 'createdAt'>[]
   template?: Omit<TemplateSlot, 'id'>[]
   research: string[]    // search seeds used by the daily research task
+  themed?: boolean      // true when palette comes from the Instagram grid or the user's own palette (not the built-in one)
 }
 
 const ig = (handle: string): Connection => ({ platform: 'instagram', handle, url: handle ? `https://instagram.com/${handle}` : '' })
@@ -171,8 +172,24 @@ export function registerProfiles(list: ProfileDef[]) {
   custom.clear()
   list.forEach(p => custom.set(p.id, p))
 }
-export const getProfile = (id: string | null | undefined): ProfileDef | null =>
-  !id ? null : (custom.get(id) ?? (id === DEMO_ID ? DEMO_PROFILE : null) ?? PROFILES.find(p => p.id === id) ?? null)
+// Palette overrides (from the Instagram grid or the user's own colours): the profile keeps its identity, only its colours change.
+const paletteOv = new Map<string, { pal: Palette; merged: ProfileDef | null }>()
+export function setPaletteOverride(id: string, pal: Palette | null): boolean {
+  const cur = paletteOv.get(id)
+  if (!pal) { const had = !!cur; paletteOv.delete(id); return had }
+  if (cur && JSON.stringify(cur.pal) === JSON.stringify(pal)) return false
+  paletteOv.set(id, { pal, merged: null })
+  return true
+}
+const baseProfile = (id: string): ProfileDef | null => custom.get(id) ?? (id === DEMO_ID ? DEMO_PROFILE : null) ?? PROFILES.find(p => p.id === id) ?? null
+export const getProfile = (id: string | null | undefined): ProfileDef | null => {
+  if (!id) return null
+  const base = baseProfile(id)
+  const ov = paletteOv.get(id)
+  if (!base || !ov) return base
+  if (!ov.merged || (ov.merged as { __base?: ProfileDef }).__base !== base) { const m = { ...base, palette: ov.pal, themed: true } as ProfileDef & { __base?: ProfileDef }; m.__base = base; ov.merged = m }
+  return ov.merged
+}
 export const envKey = (id: string) => id.toUpperCase().replace(/[^A-Z0-9]/g, '_')
 
 export function seedCategories(p: ProfileDef): Category[] {

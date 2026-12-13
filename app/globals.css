@@ -1136,3 +1136,27 @@ html, body { max-width: 100%; overflow-x: clip; }
   .sd-tab span { writing-mode: horizontal-tb; transform: none; }
   .sd-col { top: auto; right: 8px; left: 8px; width: auto; bottom: calc(66px + env(safe-area-inset-bottom)); transform: none; max-height: 62vh; }
 }
+
+/* ── Cinematic palette changes ── */
+@property --pf-primary { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --pf-dominant { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --pf-light { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --pf-dark { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --pf-a1 { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --pf-a2 { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --primary { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --primary-hover { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --accent-2 { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --topbar { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --text { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --text-2 { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+@property --faint { syntax: '<color>'; inherits: true; initial-value: #2f7c8e; }
+:root { transition: --pf-primary 1.9s cubic-bezier(.4,0,.2,1), --pf-dominant 1.9s cubic-bezier(.4,0,.2,1), --pf-light 1.9s cubic-bezier(.4,0,.2,1), --pf-dark 1.9s cubic-bezier(.4,0,.2,1), --pf-a1 1.9s cubic-bezier(.4,0,.2,1), --pf-a2 1.9s cubic-bezier(.4,0,.2,1), --primary 1.9s cubic-bezier(.4,0,.2,1), --primary-hover 1.9s cubic-bezier(.4,0,.2,1), --accent 1.9s cubic-bezier(.4,0,.2,1), --accent-2 1.9s cubic-bezier(.4,0,.2,1), --bg 1.9s cubic-bezier(.4,0,.2,1), --topbar 1.9s cubic-bezier(.4,0,.2,1), --text 1.9s cubic-bezier(.4,0,.2,1), --text-2 1.9s cubic-bezier(.4,0,.2,1), --muted 1.9s cubic-bezier(.4,0,.2,1), --faint 1.9s cubic-bezier(.4,0,.2,1); }
+@media (prefers-reduced-motion: reduce) { :root { transition: none; } .palette-wash { display: none; } }
+.palette-wash { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
+  background: radial-gradient(120% 90% at 50% 35%, var(--wash) 0%, color-mix(in srgb, var(--wash) 55%, transparent) 45%, transparent 78%);
+  animation: palette-wash 2.4s cubic-bezier(.3,.1,.2,1) forwards; }
+@keyframes palette-wash { 0% { opacity: 0; transform: scale(1.08); } 28% { opacity: .85; } 100% { opacity: 0; transform: scale(1); } }

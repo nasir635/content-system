@@ -1,4 +1,5 @@
 import { mix, type ProfileDef } from './profiles'
+import { hexToHsl, hslToHex } from './palette'
 
 export function rgba(hex: string, a: number) {
   const h = hex.replace('#', '')
@@ -31,7 +32,7 @@ export const THEME_VARS = ['--primary', '--primary-hover', '--primary-soft', '--
 export function themeVars(p: ProfileDef): Record<string, string> {
   const c = p.palette
   const accent = '#2F7C8E'
-  return {
+  const base: Record<string, string> = {
     '--primary': accent, '--primary-hover': '#266B7B', '--primary-soft': 'rgba(47,124,142,0.14)', '--accent': accent,
     '--accent-2': readableAccent(c.accent1, '#FFFFFF', 3),
     '--bg': '#9FB7C0', '--bg-soft': 'rgba(255,255,255,0.35)', '--bg-soft2': 'rgba(255,255,255,0.28)',
@@ -41,5 +42,17 @@ export function themeVars(p: ProfileDef): Record<string, string> {
     '--side-bg': 'rgba(255,255,255,0.26)', '--side-fg': '#0B2530', '--side-muted': '#223F4A', '--side-line': 'rgba(255,255,255,0.55)',
     '--font-display': "var(--font-outfit), var(--font-inter), -apple-system, 'Segoe UI', sans-serif", '--grain': 'none',
     '--pf-primary': mix(c.primary, '#0B2530', 0.0), '--pf-dominant': c.dominant, '--pf-light': c.light, '--pf-dark': c.dark, '--pf-a1': c.accent1, '--pf-a2': c.accent2,
+  }
+  if (!p.themed) return base
+  // Palette from the Instagram grid (or the user's own): the whole interface follows it, always in rich shades.
+  const [h, sat] = hexToHsl(c.primary)
+  const prim = readableAccent(c.primary, '#FFFFFF', 4.5)
+  const tint = (l: number, s2 = Math.min(0.34, Math.max(0.18, sat * 0.4))) => hslToHex(h, s2, l)
+  return {
+    ...base,
+    '--primary': prim, '--primary-hover': mix(prim, '#000000', 0.14), '--primary-soft': rgba(prim, 0.14), '--accent': prim,
+    '--bg': tint(0.66), '--topbar': rgba(tint(0.78), 0.55),
+    '--text': hslToHex(h, 0.5, 0.09), '--text-2': hslToHex(h, 0.42, 0.18), '--muted': hslToHex(h, 0.38, 0.2), '--faint': hslToHex(h, 0.34, 0.24),
+    '--side-fg': hslToHex(h, 0.5, 0.09), '--side-muted': hslToHex(h, 0.38, 0.2),
   }
 }
